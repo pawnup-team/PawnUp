@@ -30,6 +30,8 @@ const LAST = POSITIONS.length - 1;
 // The loop starts here (after 10...cxb5), so the first paint is already an interesting position.
 const LOOP_START = 20;
 const MOVE_MS = 1100;
+const SLIDE_MS = 280; // react-chessboard animationDuration
+const SETTLE_MS = SLIDE_MS + 120;
 const HOLD_MS = 5000;
 
 /**
@@ -41,6 +43,7 @@ export default function HeroBoard() {
   const pieces = useMemo(() => getCustomPieces(pieceSet), [pieceSet]);
   const [ply, setPly] = useState(LOOP_START);
   const [still, setStill] = useState(false);
+  const [settled, setSettled] = useState(true);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -48,6 +51,13 @@ export default function HeroBoard() {
       setPly(LAST);
     }
   }, []);
+
+  // `settled` is false while a piece is sliding, so screenshots and tests can wait for it.
+  useEffect(() => {
+    setSettled(false);
+    const timer = setTimeout(() => setSettled(true), still ? 0 : SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [ply, still]);
 
   useEffect(() => {
     if (still) return;
@@ -62,6 +72,8 @@ export default function HeroBoard() {
     <Box sx={{ width: "100%", maxWidth: 560, mx: "auto" }}>
       <Box
         role="img"
+        data-ply={ply}
+        data-settled={settled}
         aria-label="A chessboard replaying Morphy's Opera Game, which ends in checkmate."
         sx={(theme) => ({
           borderRadius: "6px",
@@ -76,7 +88,7 @@ export default function HeroBoard() {
           id="landing-hero"
           position={POSITIONS[ply]}
           arePiecesDraggable={false}
-          animationDuration={still ? 0 : 280}
+          animationDuration={still ? 0 : SLIDE_MS}
           customPieces={pieces}
           customLightSquareStyle={{ backgroundColor: boardColors.light }}
           customDarkSquareStyle={{ backgroundColor: boardColors.dark }}
