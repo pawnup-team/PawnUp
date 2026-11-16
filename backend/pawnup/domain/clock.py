@@ -12,6 +12,28 @@ class Clock:
         self._running: Color | None = None
         self._since_ms = 0
 
+    @classmethod
+    def restore(
+        cls,
+        white_ms: int,
+        black_ms: int,
+        increment_ms: int,
+        time_source: TimeSource,
+        running: Color,
+    ) -> "Clock":
+        """Rebuild a clock from saved remaining times (after a server restart); `running`
+        starts counting from now, so the downtime is not charged."""
+        clock = cls(0, increment_ms, time_source)
+        clock._left = {Color.WHITE: white_ms, Color.BLACK: black_ms}
+        clock.start(running)
+        return clock
+
+    def stop(self) -> None:
+        """Freeze both times (the game is over)."""
+        if self._running is not None:
+            self._left[self._running] = self.remaining_ms(self._running)
+            self._running = None
+
     def start(self, color: Color) -> None:
         self._running = color
         self._since_ms = self._time.now_ms()

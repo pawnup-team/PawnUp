@@ -80,3 +80,21 @@ def test_flag_after_game_finished_changes_nothing():
     game.resign(Color.WHITE)
     game.flag(Color.BLACK)
     assert game.termination is Termination.RESIGNATION
+
+
+def test_restore_does_not_charge_the_time_the_server_was_down():
+    time = FakeTimeSource(start_ms=1_000_000)
+    clock = Clock.restore(40_000, 50_000, 2_000, time, running=Color.BLACK)
+    assert clock.remaining_ms(Color.BLACK) == 50_000
+    time.advance(7_000)
+    assert clock.remaining_ms(Color.BLACK) == 43_000
+    assert clock.remaining_ms(Color.WHITE) == 40_000
+
+
+def test_stop_freezes_both_times():
+    clock, time = make_clock()
+    time.advance(10_000)
+    clock.stop()
+    time.advance(30_000)
+    assert clock.remaining_ms(Color.WHITE) == 50_000
+    assert clock.flagged() is None
