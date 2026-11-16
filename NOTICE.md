@@ -61,14 +61,14 @@ of these licences ourselves.
 | AGPLv3+ | letter, pirouetti, pixel |
 | Apache 2.0 | chessnut |
 | MIT | fantasy, spatial, celtic |
-| "free for personal non-commercial use" (non-free) | alpha |
-| "freeware" (non-free) | chess7, companion, leipzig |
-| no licence stated upstream (non-free/unknown) | reillycraig, symmetric, riohacha |
-| **not listed upstream at all (unverified)** | governor, kosal |
 
-Authors are listed in upstream's `COPYING.md`. The non-commercial (NC) and non-free
-sets limit commercial redistribution; PawnUp is a course project, but remove those
-sets before any commercial use.
+Authors are listed in upstream's `COPYING.md`. The CC BY-NC-SA sets (and xkcd, CC BY-NC-SA 2.5)
+forbid commercial use; PawnUp is a non-commercial course project. The CC BY-ND sets
+(chicago, iowa, oslo) are kept unmodified.
+
+Removed from this fork because upstream marks them non-free, gives no licence, or does
+not list them: alpha, chess7, companion, leipzig, reillycraig, symmetric, riohacha,
+governor, kosal.
 
 **Sounds (`public/sounds/*`)**: from Lichess (https://github.com/lichess-org/lila),
 AGPL-3.0, as stated upstream.
