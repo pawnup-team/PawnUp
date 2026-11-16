@@ -186,3 +186,34 @@ describe("canStillMate agrees with the backend fixtures", () => {
     expect(canStillMate(game, Color.Black)).toBe(black_can_mate);
   });
 });
+
+// Same file the backend reads (backend/tests/domain/test_terminations.py).
+const terminations: {
+  cases: {
+    name: string;
+    fen?: string;
+    moves?: string[];
+    event?: { type: "resign" | "timeout"; color: Color };
+    result: Result | null;
+    termination: Termination | null;
+  }[];
+} = JSON.parse(readFileSync("shared/fixtures/terminations.json", "utf8"));
+
+describe("deriveTermination agrees with the backend fixtures (R4)", () => {
+  it.each(terminations.cases)("$name", (c) => {
+    const game = new Chess(c.fen);
+    for (const uci of c.moves ?? [])
+      game.move({
+        from: uci.slice(0, 2),
+        to: uci.slice(2, 4),
+        promotion: uci[4],
+      });
+    const end = deriveTermination(game, {
+      resigned: c.event?.type === "resign" ? c.event.color : undefined,
+      timedOut: c.event?.type === "timeout" ? c.event.color : undefined,
+    });
+    if (c.result === null) return expect(end).toBeUndefined();
+    expect(end).toEqual({ result: c.result, termination: c.termination });
+    expect(agrees(end as GameEnd)).toBe(true);
+  });
+});
