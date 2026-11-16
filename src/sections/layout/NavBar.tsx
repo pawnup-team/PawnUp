@@ -1,148 +1,125 @@
+import { AppIcon } from "@/components/icons";
+import { BRAND_NAME, SOURCE_URL } from "@/constants";
+import { Box, Button, IconButton, Toolbar, Tooltip } from "@mui/material";
 import AppBar from "@mui/material/AppBar";
-import Box from "@mui/material/Box";
-import Toolbar from "@mui/material/Toolbar";
-import Typography from "@mui/material/Typography";
-import IconButton from "@mui/material/IconButton";
-import { useEffect, useState } from "react";
-import NavMenu from "./NavMenu";
-import { Icon } from "@iconify/react";
-import { useRouter } from "next/router";
-import NavLink from "@/components/NavLink";
 import Image from "next/image";
-import { styled } from "@mui/material/styles";
-import { BRAND_NAME, SOURCE_URL, UPSTREAM_URL } from "@/constants";
-import { useSession } from "@/hooks/useSession";
-import Button from "@mui/material/Button";
-import Link from "next/link";
+import NextLink from "next/link";
+import { useRouter } from "next/router";
+import AccountMenu from "./AccountMenu";
+import { NAV_ITEMS, activeIndex } from "./navItems";
 
 interface Props {
   darkMode: boolean;
   switchDarkMode: () => void;
 }
 
-// Styled component to make the link look like a button
-const StyledIconButtonLink = styled("a")({
-  color: "inherit",
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  textDecoration: "none", // Remove underline from link
-  "&:hover": {
-    cursor: "pointer", // Change cursor on hover
-  },
-});
-
+/**
+ * Top bar. Desktop: logo, the four destinations, Source, theme, account.
+ * Phones: logo, theme, account only; the destinations live in the bottom tab bar (BottomNav).
+ */
 export default function NavBar({ darkMode, switchDarkMode }: Props) {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const router = useRouter();
-  const { session, ready, signOut } = useSession();
-
-  useEffect(() => {
-    setDrawerOpen(false);
-  }, [router.pathname]);
+  const { pathname } = useRouter();
+  const active = activeIndex(pathname);
 
   return (
-    <Box sx={{ flexGrow: 1, display: "flex" }}>
-      <AppBar
-        position="static"
-        sx={{
-          zIndex: (theme) => theme.zIndex.drawer + 1,
-          backgroundColor: darkMode ? "#19191c" : "white",
-          color: darkMode ? "white" : "black",
-        }}
-        enableColorOnDark
-      >
-        <Toolbar variant="dense">
-          <IconButton
-            size="large"
-            edge="start"
-            color="inherit"
-            aria-label="menu"
-            sx={{ mr: "min(0.5vw, 0.6rem)", padding: 1, my: 1 }}
-            onClick={() => setDrawerOpen((val) => !val)}
+    <AppBar position="sticky" component="header">
+      <Toolbar sx={{ gap: { xs: 1, sm: 2 }, minHeight: { xs: 56, sm: 64 } }}>
+        <Box
+          component={NextLink}
+          href="/"
+          aria-label={`${BRAND_NAME} home`}
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1.25,
+            color: "text.primary",
+            textDecoration: "none",
+            borderRadius: 1,
+          }}
+        >
+          <Image src="/logo.svg" alt="" width={32} height={32} priority />
+          <Box
+            component="span"
+            sx={{
+              fontFamily: "Archivo Variable, system-ui, sans-serif",
+              fontWeight: 800,
+              fontSize: "1.25rem",
+              letterSpacing: "-0.02em",
+            }}
           >
-            <Icon icon="mdi:menu" />
-          </IconButton>
+            {BRAND_NAME}
+          </Box>
+        </Box>
 
-          <Image
-            src="/logo.svg"
-            alt={`${BRAND_NAME} logo`}
-            width={32}
-            height={32}
-          />
-
-          <NavLink href="/">
-            <Typography
-              variant="h6"
-              component="div"
+        <Box
+          component="nav"
+          aria-label="Primary"
+          sx={{ display: { xs: "none", sm: "flex" }, gap: 0.5, ml: 2 }}
+        >
+          {NAV_ITEMS.map(({ label, href }, index) => (
+            <Button
+              key={href}
+              component={NextLink}
+              href={href}
+              color="inherit"
+              aria-current={index === active ? "page" : undefined}
               sx={{
-                flexGrow: 1,
-                ml: 1,
-                fontSize: { xs: "1rem", sm: "1.25rem" },
+                px: 1.5,
+                color: index === active ? "text.primary" : "text.secondary",
+                position: "relative",
+                "&::after": {
+                  content: '""',
+                  position: "absolute",
+                  left: 12,
+                  right: 12,
+                  bottom: 2,
+                  height: 3,
+                  borderRadius: 2,
+                  backgroundColor: "primary.main",
+                  transform: index === active ? "scaleX(1)" : "scaleX(0)",
+                  transition: "transform 160ms ease-out",
+                },
+                "&:hover": { color: "text.primary" },
               }}
             >
-              {BRAND_NAME}
-            </Typography>
-          </NavLink>
+              {label}
+            </Button>
+          ))}
+        </Box>
 
-          {ready &&
-            (session ? (
-              <>
-                <Typography variant="body2" sx={{ ml: 1 }}>
-                  {session.participant.username ?? "Guest"}
-                </Typography>
-                <Button color="inherit" size="small" onClick={signOut}>
-                  Log out
-                </Button>
-              </>
-            ) : (
-              <Button
-                color="inherit"
-                size="small"
-                component={Link}
-                href="/login"
-              >
-                Log in
-              </Button>
-            ))}
+        <Box sx={{ flex: 1 }} />
 
-          <StyledIconButtonLink
-            href={SOURCE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{ fontSize: "0.875rem", ml: 1 }}
-          >
-            Source
-          </StyledIconButtonLink>
+        <Button
+          href={SOURCE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          color="inherit"
+          size="small"
+          startIcon={<AppIcon name="code" fontSize="small" />}
+          sx={{
+            display: { xs: "none", sm: "inline-flex" },
+            color: "text.secondary",
+          }}
+        >
+          Source
+        </Button>
 
-          <StyledIconButtonLink
-            href={UPSTREAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Based on Chesskit by GuillaumeSD"
-            aria-label="Based on Chesskit by GuillaumeSD"
-            sx={{ ml: "min(0.6rem, 0.8vw)" }}
-          >
-            <IconButton color="inherit" component="span">
-              <Icon icon="mdi:github" />
-            </IconButton>
-          </StyledIconButtonLink>
-
+        <Tooltip
+          title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+        >
           <IconButton
-            sx={{ ml: "min(0.6rem, 0.8vw)" }}
             onClick={switchDarkMode}
             color="inherit"
-            edge="end"
+            aria-label={
+              darkMode ? "Switch to light mode" : "Switch to dark mode"
+            }
           >
-            {darkMode ? (
-              <Icon icon="mdi:brightness-7" />
-            ) : (
-              <Icon icon="mdi:brightness-4" />
-            )}
+            <AppIcon name={darkMode ? "sun" : "moon"} />
           </IconButton>
-        </Toolbar>
-      </AppBar>
-      <NavMenu open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-    </Box>
+        </Tooltip>
+
+        <AccountMenu />
+      </Toolbar>
+    </AppBar>
   );
 }
