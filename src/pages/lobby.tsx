@@ -12,10 +12,37 @@ import {
   Stack,
   ToggleButton,
   ToggleButtonGroup,
+  Theme,
   Typography,
 } from "@mui/material";
 import NextLink from "next/link";
 import { useState } from "react";
+
+// Three states that must not look alike: selected (accent edge), available but not selected
+// (full-strength text, solid edge) and unavailable to a Guest (dimmed text, dashed edge).
+const gameTypeButtonSx = {
+  color: "text.primary",
+  borderStyle: "solid",
+  "&:hover": { bgcolor: "action.hover" },
+  "&.Mui-selected": {
+    color: "text.primary",
+    bgcolor: "secondary.main",
+    borderColor: "primary.main",
+    boxShadow: (theme: Theme) => `inset 0 -3px 0 ${theme.palette.primary.main}`,
+    "&:hover": { bgcolor: "secondary.main" },
+  },
+  "&.Mui-disabled": {
+    color: "text.disabled",
+    borderStyle: "dashed",
+    bgcolor: "transparent",
+  },
+  // while a Seek waits the whole group is disabled, but the chosen type must stay readable
+  "&.Mui-disabled.Mui-selected": {
+    color: "text.primary",
+    borderStyle: "solid",
+    bgcolor: "secondary.main",
+  },
+};
 
 /**
  * The Lobby: where a user creates a Seek. Layout only; the Seek itself is wired to the
@@ -86,11 +113,14 @@ export default function Lobby() {
               aria-label="Game type"
               sx={{ maxWidth: 360 }}
             >
-              <ToggleButton value="casual">Casual</ToggleButton>
+              <ToggleButton value="casual" sx={gameTypeButtonSx}>
+                Casual
+              </ToggleButton>
               <ToggleButton
                 value="rated"
                 disabled={isGuest}
                 aria-describedby="rated-note"
+                sx={gameTypeButtonSx}
               >
                 Rated
               </ToggleButton>
