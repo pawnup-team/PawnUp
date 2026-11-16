@@ -1,14 +1,22 @@
 import { Head, Html, Main, NextScript } from "next/document";
 import { BRAND_NAME } from "@/constants";
+import { SESSION_KEY } from "@/lib/session";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "";
 const DESCRIPTION =
   "Play live chess and analyze your games for free with Stockfish.";
 
+// Runs before first paint, on "/" only, so nobody sees the landing page flash by:
+//  - old analysis links (/?gameId=..., /?lichessGameId=...) go to /analysis with their query;
+//  - a stored session (User or Guest) goes to the Lobby.
+// pages/index.tsx does the same through the router, as a fallback.
+const FORWARD_FROM_LANDING = `try{var l=location;if(l.pathname==="/"){if(/[?&](gameId|lichessGameId)=/.test(l.search)){l.replace("/analysis"+l.search)}else if(!l.search&&localStorage.getItem(${JSON.stringify(SESSION_KEY)})){l.replace("/lobby")}}}catch(e){}`;
+
 export default function Document() {
   return (
     <Html lang="en">
       <Head>
+        <script dangerouslySetInnerHTML={{ __html: FORWARD_FROM_LANDING }} />
         <link
           rel="apple-touch-icon"
           sizes="180x180"
