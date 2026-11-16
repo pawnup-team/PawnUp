@@ -1,5 +1,4 @@
 import { AppIcon } from "@/components/icons";
-import { SOURCE_URL } from "@/constants";
 import { useSession } from "@/hooks/useSession";
 import {
   Avatar,
@@ -80,19 +79,6 @@ export default function AccountMenu() {
           />
         </MenuItem>
         <Divider />
-        <MenuItem
-          component="a"
-          href={SOURCE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={close}
-          sx={{ display: { sm: "none" } }}
-        >
-          <ListItemIcon>
-            <AppIcon name="code" fontSize="small" />
-          </ListItemIcon>
-          <ListItemText primary="Source code" />
-        </MenuItem>
         <MenuItem
           onClick={() => {
             close();

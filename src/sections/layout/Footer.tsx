@@ -1,9 +1,12 @@
+import { GitHubMark } from "@/components/icons";
 import { BRAND_NAME, SOURCE_URL, UPSTREAM_URL } from "@/constants";
 import { Box, Link } from "@mui/material";
 
 /**
- * Keeps the two things the licence asks for in plain sight on every page: where to get the
- * source (AGPL-3.0, section 13) and who the code was forked from.
+ * Keeps the two things the licence asks for in plain sight on every page:
+ *  - the source offer (AGPL-3.0, section 13): the GitHub link below is the source link;
+ *  - the attribution notice: who the code was forked from.
+ * Do not remove either without replacing it.
  */
 export default function Footer() {
   return (
@@ -18,8 +21,9 @@ export default function Footer() {
         py: 2.5,
         display: "flex",
         flexWrap: "wrap",
+        alignItems: "center",
         columnGap: 3,
-        rowGap: 0.5,
+        rowGap: 1,
       }}
     >
       <span>
@@ -29,8 +33,16 @@ export default function Footer() {
           underline="always"
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={`${BRAND_NAME} source code on GitHub`}
+          sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 0.5,
+            verticalAlign: "bottom",
+          }}
         >
-          Source code
+          <GitHubMark sx={{ fontSize: "1.1em" }} aria-hidden />
+          GitHub
         </Link>
       </span>
       <span>

@@ -1,5 +1,5 @@
 import { AppIcon } from "@/components/icons";
-import { BRAND_NAME, SOURCE_URL } from "@/constants";
+import { BRAND_NAME } from "@/constants";
 import { Box, Button, IconButton, Toolbar, Tooltip } from "@mui/material";
 import AppBar from "@mui/material/AppBar";
 import Image from "next/image";
@@ -14,7 +14,7 @@ interface Props {
 }
 
 /**
- * Top bar. Desktop: logo, the four destinations, Source, theme, account.
+ * Top bar. Desktop: logo, the four destinations, theme, account.
  * Phones: logo, theme, account only; the destinations live in the bottom tab bar (BottomNav).
  */
 export default function NavBar({ darkMode, switchDarkMode }: Props) {
@@ -88,21 +88,6 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
         </Box>
 
         <Box sx={{ flex: 1 }} />
-
-        <Button
-          href={SOURCE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          color="inherit"
-          size="small"
-          startIcon={<AppIcon name="code" fontSize="small" />}
-          sx={{
-            display: { xs: "none", sm: "inline-flex" },
-            color: "text.secondary",
-          }}
-        >
-          Source
-        </Button>
 
         <Tooltip
           title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
