@@ -1,0 +1,91 @@
+{
+  "_doc": "Rule R4: how a game ends. Each case starts from `fen` (standard start if absent), plays `moves` (UCI), then applies `event` (resign or timeout by a color) if present. `result` and `termination` are the expected ending; both null means the game is still in progress. Shared by backend/tests/domain/test_terminations.py and src/lib/termination.test.ts.",
+  "cases": [
+    {
+      "name": "checkmate by Black",
+      "moves": ["f2f3", "e7e5", "g2g4", "d8h4"],
+      "result": "0-1",
+      "termination": "checkmate"
+    },
+    {
+      "name": "checkmate by White",
+      "moves": ["e2e4", "e7e5", "f1c4", "b8c6", "d1h5", "g8f6", "h5f7"],
+      "result": "1-0",
+      "termination": "checkmate"
+    },
+    {
+      "name": "stalemate",
+      "fen": "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1",
+      "moves": ["f1f7"],
+      "result": "1/2-1/2",
+      "termination": "stalemate"
+    },
+    {
+      "name": "threefold repetition",
+      "moves": ["g1f3", "g8f6", "f3g1", "f6g8", "g1f3", "g8f6", "f3g1", "f6g8"],
+      "result": "1/2-1/2",
+      "termination": "threefold_repetition"
+    },
+    {
+      "name": "one move before threefold repetition: still in progress",
+      "moves": ["g1f3", "g8f6", "f3g1", "f6g8", "g1f3", "g8f6", "f3g1"],
+      "result": null,
+      "termination": null
+    },
+    {
+      "name": "fifty-move rule",
+      "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 99 80",
+      "moves": ["a1a2"],
+      "result": "1/2-1/2",
+      "termination": "fifty_move_rule"
+    },
+    {
+      "name": "one move before the fifty-move rule: still in progress",
+      "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 98 80",
+      "moves": ["a1a2"],
+      "result": null,
+      "termination": null
+    },
+    {
+      "name": "insufficient material after a capture",
+      "fen": "4k3/8/8/8/8/8/5b2/4K3 w - - 0 1",
+      "moves": ["e1f2"],
+      "result": "1/2-1/2",
+      "termination": "insufficient_material"
+    },
+    {
+      "name": "Black resigns",
+      "moves": ["e2e4"],
+      "event": { "type": "resign", "color": "b" },
+      "result": "1-0",
+      "termination": "resignation"
+    },
+    {
+      "name": "White resigns",
+      "moves": ["e2e4", "e7e5"],
+      "event": { "type": "resign", "color": "w" },
+      "result": "0-1",
+      "termination": "resignation"
+    },
+    {
+      "name": "timeout: White's clock runs out and Black can mate",
+      "moves": ["e2e4", "e7e5"],
+      "event": { "type": "timeout", "color": "w" },
+      "result": "0-1",
+      "termination": "timeout"
+    },
+    {
+      "name": "timeout is a draw when the opponent cannot mate",
+      "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+      "event": { "type": "timeout", "color": "w" },
+      "result": "1/2-1/2",
+      "termination": "insufficient_material"
+    },
+    {
+      "name": "no ending yet",
+      "moves": ["e2e4"],
+      "result": null,
+      "termination": null
+    }
+  ]
+}

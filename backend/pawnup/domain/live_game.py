@@ -104,9 +104,10 @@ class LiveGame:
             self._finish(Result.DRAW, Termination.STALEMATE)
         elif board.is_insufficient_material():
             self._finish(Result.DRAW, Termination.INSUFFICIENT_MATERIAL)
-        elif board.can_claim_threefold_repetition():
+        # Not can_claim_*: those are already true one move early (a claim could be made).
+        elif board.is_repetition(3):
             self._finish(Result.DRAW, Termination.THREEFOLD_REPETITION)
-        elif board.can_claim_fifty_moves():
+        elif board.is_fifty_moves():
             self._finish(Result.DRAW, Termination.FIFTY_MOVE_RULE)
 
     def _finish(self, result: Result, termination: Termination) -> None:
