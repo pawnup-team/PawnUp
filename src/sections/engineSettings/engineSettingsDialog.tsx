@@ -28,7 +28,13 @@ import { useEffect } from "react";
 import { isEngineSupported } from "@/lib/engine/shared";
 import { Stockfish18 } from "@/lib/engine/stockfish18";
 import { useAtom } from "jotai";
-import { boardHueAtom, pieceSetAtom } from "@/components/board/states";
+import {
+  boardHueAtom,
+  boardSchemeAtom,
+  parseBoardScheme,
+  pieceSetAtom,
+} from "@/components/board/states";
+import { boardSchemes } from "@/theme/tokens";
 import Image from "next/image";
 import {
   DEFAULT_ENGINE,
@@ -58,6 +64,7 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
   );
   const [boardHue, setBoardHue] = useAtom(boardHueAtom);
   const [pieceSet, setPieceSet] = useAtom(pieceSetAtom);
+  const [boardScheme, setBoardScheme] = useAtom(boardSchemeAtom);
   const [engineWorkersNb, setEngineWorkersNb] = useAtom(engineWorkersNbAtom);
 
   const theme = useTheme();
@@ -200,6 +207,60 @@ export default function EngineSettingsDialog({ open, onClose }: Props) {
                     </Box>
                   </MenuItem>
                 ))}
+              </Select>
+            </FormControl>
+          </Grid>
+
+          <Grid
+            container
+            justifyContent="center"
+            alignItems="center"
+            size={{ xs: 12, sm: 4, md: 3 }}
+          >
+            <FormControl variant="outlined">
+              <InputLabel id="board-colours-label">Board colours</InputLabel>
+              <Select
+                labelId="board-colours-label"
+                id="board-colours"
+                input={<OutlinedInput label="Board colours" />}
+                value={boardScheme}
+                onChange={(e) =>
+                  setBoardScheme(parseBoardScheme(e.target.value))
+                }
+                sx={{ width: 200, maxWidth: "100%" }}
+              >
+                {Object.values(boardSchemes).map(
+                  ({ id, label, light, dark }) => (
+                    <MenuItem key={id} value={id}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1.25,
+                        }}
+                      >
+                        <Box
+                          aria-hidden
+                          sx={{
+                            display: "grid",
+                            gridTemplateColumns: "12px 12px",
+                            border: 1,
+                            borderColor: "divider",
+                            borderRadius: "3px",
+                            overflow: "hidden",
+                            "& > span": { width: 12, height: 12 },
+                          }}
+                        >
+                          <span style={{ background: light }} />
+                          <span style={{ background: dark }} />
+                          <span style={{ background: dark }} />
+                          <span style={{ background: light }} />
+                        </Box>
+                        {label}
+                      </Box>
+                    </MenuItem>
+                  )
+                )}
               </Select>
             </FormControl>
           </Grid>

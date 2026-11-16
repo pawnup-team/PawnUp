@@ -1,5 +1,4 @@
 import { Grid2 as Grid, useTheme } from "@mui/material";
-import { boardColors } from "@/theme";
 import { Chessboard } from "react-chessboard";
 import { PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
 import {
@@ -18,7 +17,7 @@ import EvaluationBar from "./evaluationBar";
 import { CLASSIFICATION_COLORS } from "@/constants";
 import { Player } from "@/types/game";
 import PlayerHeader from "./playerHeader";
-import { boardHueAtom, pieceSetAtom } from "./states";
+import { boardHueAtom, pieceSetAtom, useBoardScheme } from "./states";
 import { getCustomPieces } from "./pieces";
 import tinycolor from "tinycolor2";
 
@@ -55,6 +54,8 @@ export default function Board({
   const clickedSquaresAtom = useMemo(() => atom<Square[]>([]), []);
   const setClickedSquares = useSetAtom(clickedSquaresAtom);
   const playableSquaresAtom = useMemo(() => atom<Square[]>([]), []);
+  const selectedSquareAtom = useMemo(() => atom<Square | null>(null), []);
+  const setSelectedSquare = useSetAtom(selectedSquareAtom);
   const setPlayableSquares = useSetAtom(playableSquaresAtom);
   const position = useAtomValue(currentPositionAtom);
   const [showPromotionDialog, setShowPromotionDialog] = useState(false);
@@ -63,6 +64,7 @@ export default function Board({
   const pieceSet = useAtomValue(pieceSetAtom);
   const boardHue = useAtomValue(boardHueAtom);
   const theme = useTheme();
+  const scheme = useBoardScheme();
 
   const gameFen = game.fen();
 
@@ -97,6 +99,7 @@ export default function Board({
   const resetMoveClick = useCallback(
     (square?: Square | null) => {
       setMoveClickFrom(square ?? null);
+      setSelectedSquare(square ?? null);
       setMoveClickTo(null);
       setShowPromotionDialog(false);
       if (square) {
@@ -106,7 +109,13 @@ export default function Board({
         setPlayableSquares([]);
       }
     },
-    [setMoveClickFrom, setMoveClickTo, setPlayableSquares, game]
+    [
+      setMoveClickFrom,
+      setSelectedSquare,
+      setMoveClickTo,
+      setPlayableSquares,
+      game,
+    ]
   );
 
   const handleSquareLeftClick = useCallback(
@@ -239,6 +248,8 @@ export default function Board({
       currentPositionAtom: currentPositionAtom,
       clickedSquaresAtom,
       playableSquaresAtom,
+      selectedSquareAtom,
+      boardOrientation,
       showPlayerMoveIconAtom,
       boardSize: boardSize || 400,
     });
@@ -246,6 +257,8 @@ export default function Board({
     currentPositionAtom,
     clickedSquaresAtom,
     playableSquaresAtom,
+    selectedSquareAtom,
+    boardOrientation,
     showPlayerMoveIconAtom,
     boardSize,
   ]);
@@ -313,8 +326,9 @@ export default function Board({
               boardOrientation === Color.White ? "white" : "black"
             }
             customBoardStyle={customBoardStyle}
-            customLightSquareStyle={{ backgroundColor: boardColors.light }}
-            customDarkSquareStyle={{ backgroundColor: boardColors.dark }}
+            customLightSquareStyle={{ backgroundColor: scheme.light }}
+            showBoardNotation={false}
+            customDarkSquareStyle={{ backgroundColor: scheme.dark }}
             customArrows={customArrows}
             isDraggablePiece={isPiecePlayable}
             customSquare={SquareRenderer}

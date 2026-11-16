@@ -1,5 +1,5 @@
 import { CurrentPosition } from "@/types/eval";
-import { MoveClassification } from "@/types/enums";
+import { Color, MoveClassification } from "@/types/enums";
 import { PrimitiveAtom, atom, useAtomValue } from "jotai";
 import Image from "next/image";
 import { CSSProperties, forwardRef, memo, useMemo } from "react";
@@ -8,7 +8,9 @@ import {
   Square,
 } from "react-chessboard/dist/chessboard/types";
 import { CLASSIFICATION_COLORS } from "@/constants";
-import { boardHueAtom } from "./states";
+import { boardHueAtom, useBoardScheme } from "./states";
+import { SquareNotation } from "./notation";
+import tinycolor from "tinycolor2";
 import { areObjectsEqual, isObject } from "@/lib/object";
 import { useMediaQuery } from "@mui/material";
 
@@ -16,6 +18,8 @@ export interface Props {
   currentPositionAtom: PrimitiveAtom<CurrentPosition>;
   clickedSquaresAtom: PrimitiveAtom<Square[]>;
   playableSquaresAtom: PrimitiveAtom<Square[]>;
+  selectedSquareAtom: PrimitiveAtom<Square | null>;
+  boardOrientation: Color;
   showPlayerMoveIconAtom?: PrimitiveAtom<boolean>;
   boardSize: number;
 }
@@ -24,13 +28,17 @@ export function getSquareRenderer({
   currentPositionAtom,
   clickedSquaresAtom,
   playableSquaresAtom,
+  selectedSquareAtom,
+  boardOrientation,
   showPlayerMoveIconAtom = atom(false),
   boardSize,
 }: Props) {
   const squareRenderer = memo(
     forwardRef<HTMLDivElement, CustomSquareProps>((props, ref) => {
-      const { children, square, style } = props;
+      const { children, square, style, squareColor } = props;
       const boardHue = useAtomValue(boardHueAtom);
+      const scheme = useBoardScheme();
+      const tone = squareColor === "white" ? "light" : "dark";
 
       const isClicked = useAtomValue(
         useMemo(
@@ -42,6 +50,13 @@ export function getSquareRenderer({
       const isPlayable = useAtomValue(
         useMemo(
           () => atom((get) => get(playableSquaresAtom).includes(square)),
+          [square]
+        )
+      );
+
+      const isSelected = useAtomValue(
+        useMemo(
+          () => atom((get) => get(selectedSquareAtom) === square),
           [square]
         )
       );
@@ -87,15 +102,39 @@ export function getSquareRenderer({
         )
       );
 
+      // The scheme's own highlights are real square colours (selected piece, last move).
+      // A right-click mark and an analysis move classification stay translucent overlays.
+      const isLastMove = isFromSquare || isToSquare;
+      const solidHighlight: string | undefined = isClicked
+        ? undefined
+        : isSelected
+          ? scheme.selected[tone]
+          : isLastMove && !moveClassification
+            ? scheme.lastMove[tone]
+            : undefined;
+
       const highlightSquareStyle: CSSProperties | undefined = useMemo(
         () =>
           isClicked
             ? rightClickSquareStyle
-            : isFromSquare || isToSquare
+            : isLastMove && !isSelected && moveClassification
               ? previousMoveSquareStyle(moveClassification)
               : undefined,
-        [isClicked, isFromSquare, isToSquare, moveClassification]
+        [isClicked, isLastMove, isSelected, moveClassification]
       );
+
+      // what is actually painted under the label, so it can pick a readable ink
+      const background =
+        solidHighlight ??
+        (highlightSquareStyle
+          ? tinycolor
+              .mix(
+                scheme[tone],
+                highlightSquareStyle.backgroundColor ?? scheme[tone],
+                Number(highlightSquareStyle.opacity ?? 0) * 100
+              )
+              .toHexString()
+          : scheme[tone]);
 
       const isLgOrGreater = useMediaQuery((theme) =>
         theme.breakpoints.up("lg")
@@ -109,6 +148,8 @@ export function getSquareRenderer({
           ref={ref}
           style={{
             ...style,
+            backgroundColor:
+              solidHighlight ?? (style?.backgroundColor as string),
             position: "relative",
             filter: boardHue ? `hue-rotate(-${boardHue}deg)` : undefined,
           }}
@@ -116,6 +157,13 @@ export function getSquareRenderer({
           {children}
           {highlightSquareStyle && <div style={highlightSquareStyle} />}
           {isPlayable && <div style={playableSquareStyles} />}
+          <SquareNotation
+            square={square}
+            background={background}
+            orientation={boardOrientation}
+            boardSize={boardSize}
+            scheme={scheme}
+          />
           {moveClassification && showPlayerMoveIcon && isToSquare && (
             <Image
               src={`/icons/${moveClassification}.png`}
@@ -172,14 +220,12 @@ const playableSquareStyles: CSSProperties = {
 };
 
 const previousMoveSquareStyle = (
-  moveClassification?: MoveClassification
+  moveClassification: MoveClassification
 ): CSSProperties => ({
   position: "absolute",
   width: "100%",
   height: "100%",
-  backgroundColor: moveClassification
-    ? CLASSIFICATION_COLORS[moveClassification]
-    : "#fad541",
+  backgroundColor: CLASSIFICATION_COLORS[moveClassification],
   opacity: 0.5,
 });
 

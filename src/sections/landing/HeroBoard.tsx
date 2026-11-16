@@ -1,11 +1,13 @@
-import { boardColors } from "@/theme";
+import { SquareNotation } from "@/components/board/notation";
+import { Color } from "@/types/enums";
 import { getCustomPieces } from "@/components/board/pieces";
-import { pieceSetAtom } from "@/components/board/states";
+import { pieceSetAtom, useBoardScheme } from "@/components/board/states";
 import { Box, Typography } from "@mui/material";
-import { Chess } from "chess.js";
+import { Chess, Square } from "chess.js";
 import { useAtomValue } from "jotai";
-import { useEffect, useMemo, useState } from "react";
+import { forwardRef, useEffect, useMemo, useState } from "react";
 import { Chessboard } from "react-chessboard";
+import { CustomSquareProps } from "react-chessboard/dist/chessboard/types";
 
 // Morphy's "Opera Game" (Paris, 1858), a public-domain game that ends in a mating net.
 const OPERA_GAME = [
@@ -15,24 +17,50 @@ const OPERA_GAME = [
   "Nxd7", "Qb8+", "Nxb8", "Rd8#",
 ]; // prettier-ignore
 
-const POSITIONS = (() => {
+interface Frame {
+  fen: string;
+  lastMove?: { from: Square; to: Square };
+}
+
+const FRAMES: Frame[] = (() => {
   const chess = new Chess();
   return [
-    chess.fen(),
+    { fen: chess.fen() },
     ...OPERA_GAME.map((san) => {
-      chess.move(san);
-      return chess.fen();
+      const { from, to } = chess.move(san);
+      return { fen: chess.fen(), lastMove: { from, to } };
     }),
   ];
 })();
 
-const LAST = POSITIONS.length - 1;
+const LAST = FRAMES.length - 1;
 // The loop starts here (after 10...cxb5), so the first paint is already an interesting position.
 const LOOP_START = 20;
 const MOVE_MS = 1100;
 const SLIDE_MS = 280; // react-chessboard animationDuration
 const SETTLE_MS = SLIDE_MS + 120;
 const HOLD_MS = 5000;
+
+// The label's ink depends on the square colour, so squares need their own renderer.
+const HERO_BOARD_SIZE = 480;
+const HeroSquare = forwardRef<HTMLDivElement, CustomSquareProps>(
+  ({ children, square, style }, ref) => {
+    const scheme = useBoardScheme();
+    return (
+      <div ref={ref} style={{ ...style, position: "relative" }}>
+        {children}
+        <SquareNotation
+          square={square}
+          background={(style?.backgroundColor as string) ?? scheme.light}
+          orientation={Color.White}
+          boardSize={HERO_BOARD_SIZE}
+          scheme={scheme}
+        />
+      </div>
+    );
+  }
+);
+HeroSquare.displayName = "HeroSquare";
 
 /**
  * The hero: a real board replaying the end of the Opera Game on a loop. The one moving thing
@@ -41,6 +69,7 @@ const HOLD_MS = 5000;
 export default function HeroBoard() {
   const pieceSet = useAtomValue(pieceSetAtom);
   const pieces = useMemo(() => getCustomPieces(pieceSet), [pieceSet]);
+  const scheme = useBoardScheme();
   const [ply, setPly] = useState(LOOP_START);
   const [still, setStill] = useState(false);
   const [settled, setSettled] = useState(true);
@@ -68,6 +97,27 @@ export default function HeroBoard() {
     return () => clearTimeout(timer);
   }, [ply, still]);
 
+  const { fen, lastMove } = FRAMES[ply];
+  const lastMoveStyles = Object.fromEntries(
+    [lastMove?.from, lastMove?.to].flatMap((square) =>
+      square
+        ? [
+            [
+              square,
+              {
+                backgroundColor:
+                  scheme.lastMove[
+                    (square.charCodeAt(0) + Number(square[1])) % 2 === 0
+                      ? "dark"
+                      : "light"
+                  ],
+              },
+            ],
+          ]
+        : []
+    )
+  );
+
   return (
     <Box sx={{ width: "100%", maxWidth: 560, mx: "auto" }}>
       <Box
@@ -86,12 +136,15 @@ export default function HeroBoard() {
       >
         <Chessboard
           id="landing-hero"
-          position={POSITIONS[ply]}
+          position={fen}
           arePiecesDraggable={false}
           animationDuration={still ? 0 : SLIDE_MS}
           customPieces={pieces}
-          customLightSquareStyle={{ backgroundColor: boardColors.light }}
-          customDarkSquareStyle={{ backgroundColor: boardColors.dark }}
+          customLightSquareStyle={{ backgroundColor: scheme.light }}
+          customDarkSquareStyle={{ backgroundColor: scheme.dark }}
+          customSquareStyles={lastMoveStyles}
+          customSquare={HeroSquare}
+          showBoardNotation={false}
           customBoardStyle={{ borderRadius: 0 }}
         />
       </Box>

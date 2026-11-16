@@ -82,11 +82,52 @@ export const palettes: Record<Mode, Palette> = {
   },
 };
 
-/** The default board colours ("steel"). The board hue setting still rotates them. */
-export const boardColors = {
-  light: "#E5E8EE",
-  dark: "#7B91AE",
-} as const;
+/**
+ * Board colour schemes. Each one is a pair of square colours plus the colours of the two
+ * highlights drawn on a square (the last move, and the piece you have selected), given for
+ * both square tones so the highlight is a real colour rather than a tint over unknown paint.
+ * `inkDark` / `inkLight` are the two inks the rank/file labels may use; the board picks
+ * whichever contrasts more with the square it sits on. Every square and highlight colour below
+ * keeps that label at >= 4.5:1 (WCAG AA), checked when the schemes were chosen.
+ * The board hue setting still rotates whichever scheme is active.
+ */
+export interface BoardScheme {
+  id: string;
+  label: string;
+  light: string;
+  dark: string;
+  lastMove: { light: string; dark: string };
+  selected: { light: string; dark: string };
+  inkDark: string;
+  inkLight: string;
+}
+
+export const boardSchemes = {
+  mocha: {
+    id: "mocha",
+    label: "Mocha",
+    light: "#E8DECD",
+    dark: "#7D6A58",
+    lastMove: { light: "#F2BC95", dark: "#BE7A4E" },
+    selected: { light: "#EDA26F", dark: "#D07538" },
+    inkDark: "#2A1B10",
+    inkLight: "#FFF6E8",
+  },
+  steel: {
+    id: "steel",
+    label: "Steel",
+    light: "#E5E8EE",
+    dark: "#7B91AE",
+    lastMove: { light: "#F4B791", dark: "#D08A62" },
+    selected: { light: "#EE9A6A", dark: "#E07A45" },
+    inkDark: "#10192A",
+    inkLight: "#F4F7FB",
+  },
+} as const satisfies Record<string, BoardScheme>;
+
+export type BoardSchemeId = keyof typeof boardSchemes;
+// Mocha: warm taupe with apricot highlights, chosen to sit beside the ember accent.
+export const DEFAULT_BOARD_SCHEME: BoardSchemeId = "mocha";
 
 /** The two sides' colours where a chess side is shown (clock badges, evaluation bar, graph). */
 export const sideColors = { white: "#FFFFFF", black: "#262B33" } as const;
