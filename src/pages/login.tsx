@@ -38,7 +38,7 @@ export default function LoginPage() {
     setError(null);
     try {
       signIn(await request());
-      await router.push("/play");
+      await router.push("/computer");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Something went wrong.");
     } finally {
