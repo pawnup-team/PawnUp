@@ -1,6 +1,6 @@
 import pytest
 
-from pawnup.domain.matchmaking import FixedRatingWindow, Seek, pair
+from pawnup.domain.matchmaking import FixedRatingWindow, Seek, WideningRatingWindow, pair
 from pawnup.domain.time_control import TimeControl
 
 BLITZ = TimeControl.parse("5+3")
@@ -52,3 +52,24 @@ def test_longest_waiting_is_served_first_with_closest_rating():
     seeks = [seek("a", 1500, created=0), seek("b", 1650, created=1), seek("c", 1520, created=2)]
     pairings = pair(seeks, 0)
     assert [(p.first.user_id, p.second.user_id) for p in pairings] == [("a", "c")]
+
+
+WIDENING = WideningRatingWindow(start=100, growth_per_second=10, cap=400)
+
+
+def test_widening_window_pairs_only_after_waiting_long_enough():
+    seeks = [seek("a", 1500, created=0), seek("b", 1650, created=0)]
+    assert pair(seeks, 0, WIDENING) == []
+    assert pair(seeks, 4_000, WIDENING) == []  # width 140 < 150
+    assert len(pair(seeks, 5_000, WIDENING)) == 1  # width 150
+
+
+def test_widening_window_never_exceeds_its_cap():
+    seeks = [seek("a", 1500), seek("b", 1901)]
+    assert pair(seeks, 10_000_000, WIDENING) == []
+    assert len(pair([seek("a", 1500), seek("b", 1900)], 10_000_000, WIDENING)) == 1
+
+
+def test_widening_window_never_overrides_the_time_control():
+    seeks = [seek("a", 1500), seek("b", 1500, BULLET)]
+    assert pair(seeks, 10_000_000, WIDENING) == []

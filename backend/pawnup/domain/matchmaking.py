@@ -37,6 +37,20 @@ class FixedRatingWindow:
         return abs(first - second) <= self.half_width
 
 
+@dataclass(frozen=True)
+class WideningRatingWindow:
+    """Starts narrow and grows with how long the Seek has waited, up to a cap.
+    Defaults (start 100, +10 per second, cap 400) are proposals, not tuned values."""
+
+    start: int = 100
+    growth_per_second: int = 10
+    cap: int = 400
+
+    def allows(self, first: int, second: int, waited_ms: int) -> bool:
+        width = min(self.cap, self.start + self.growth_per_second * waited_ms // 1000)
+        return abs(first - second) <= width
+
+
 def _compatible(a: Seek, b: Seek, window: RatingWindow, now_ms: int) -> bool:
     """Rule R3: same time control, same rated/casual pool, and ratings inside the window."""
     if a.user_id == b.user_id or a.time_control != b.time_control or a.rated != b.rated:
