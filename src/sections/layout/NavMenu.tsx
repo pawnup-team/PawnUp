@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 
 const MenuOptions = [
+  { text: "Play", icon: "streamline:chess-pawn", href: "/lobby" },
   { text: "Computer", icon: "streamline:chess-pawn", href: "/computer" },
   {
     text: "Analysis",
