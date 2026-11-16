@@ -5,7 +5,7 @@
 PawnUp is free software licensed under the **GNU Affero General Public License,
 version 3 only** (AGPL-3.0-only). See [LICENSE](LICENSE).
 
-Source code of the running service: https://github.com/sagar-dot-bera/PawnUp
+Source code of the running service: https://github.com/pawnup-team/PawnUp
 (also linked as "Source" in the app's navigation bar, as AGPL section 13 requires).
 
 **Modified by the PawnUp team since 30 October 2026.** The changes are recorded

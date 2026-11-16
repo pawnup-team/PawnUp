@@ -6,8 +6,9 @@ export const BRAND_NAME = "PawnUp";
 export const BRAND_PGN_EVENT = `${BRAND_NAME} Game`;
 export const BRAND_PGN_SITE = BRAND_NAME;
 
+// The one place the repo URL lives (also in NOTICE.md and package.json).
 // AGPL-3.0 section 13: users of the running service must be able to get its source.
-export const SOURCE_URL = "https://github.com/sagar-dot-bera/PawnUp";
+export const SOURCE_URL = "https://github.com/pawnup-team/PawnUp";
 export const UPSTREAM_URL = "https://github.com/GuillaumeSD/Chesskit";
 
 export const MAIN_THEME_COLOR = "#3B9AC6";
