@@ -48,7 +48,8 @@ const ValueBlock = ({
       fontSize="0.9em"
       padding={0.8}
       fontWeight="500"
-      border="1px solid #424242"
+      border={1}
+      borderColor="divider"
       noWrap
     >
       {value}

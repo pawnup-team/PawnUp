@@ -1,4 +1,4 @@
-import { Grid2 as Grid, Typography } from "@mui/material";
+import { Box, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { Icon } from "@iconify/react";
 import {
   DataGrid,
@@ -9,7 +9,6 @@ import {
   GridRowId,
 } from "@mui/x-data-grid";
 import { useCallback, useMemo } from "react";
-import { blue, red } from "@mui/material/colors";
 import LoadGameButton from "@/sections/loadGame/loadGameButton";
 import { useGameDatabase } from "@/hooks/useGameDatabase";
 import { useRouter } from "next/router";
@@ -24,6 +23,9 @@ const gridLocaleText: GridLocaleText = {
 export default function GameDatabase() {
   const { games, deleteGame } = useGameDatabase(true);
   const router = useRouter();
+  const theme = useTheme();
+  const isPhone = useMediaQuery(theme.breakpoints.down("sm"));
+  const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
 
   const handleDeleteGameRow = useCallback(
     (id: GridRowId) => async () => {
@@ -52,29 +54,31 @@ export default function GameDatabase() {
       {
         field: "event",
         headerName: "Event",
-        width: 150,
+        flex: 1,
+        minWidth: 120,
       },
       {
         field: "site",
         headerName: "Site",
-        width: 150,
+        width: 120,
       },
       {
         field: "date",
         headerName: "Date",
-        width: 150,
+        width: 120,
       },
       {
         field: "round",
         headerName: "Round",
         headerAlign: "center",
         align: "center",
-        width: 150,
+        width: 80,
       },
       {
         field: "whiteLabel",
         headerName: "White",
-        width: 200,
+        flex: 1.2,
+        minWidth: 170,
         headerAlign: "center",
         align: "center",
         valueGetter: (_, row) =>
@@ -85,12 +89,13 @@ export default function GameDatabase() {
         headerName: "Result",
         headerAlign: "center",
         align: "center",
-        width: 100,
+        width: 90,
       },
       {
         field: "blackLabel",
         headerName: "Black",
-        width: 200,
+        flex: 1.2,
+        minWidth: 170,
         headerAlign: "center",
         align: "center",
         valueGetter: (_, row) =>
@@ -137,7 +142,11 @@ export default function GameDatabase() {
           return [
             <GridActionsCellItem
               icon={
-                <Icon icon="mdi:delete-outline" color={red[400]} width="20px" />
+                <Icon
+                  icon="mdi:delete-outline"
+                  color={theme.palette.error.main}
+                  width="20px"
+                />
               }
               label="Delete"
               onClick={handleDeleteGameRow(id)}
@@ -157,7 +166,11 @@ export default function GameDatabase() {
           return [
             <GridActionsCellItem
               icon={
-                <Icon icon="ri:clipboard-line" color={blue[400]} width="20px" />
+                <Icon
+                  icon="ri:clipboard-line"
+                  color={theme.palette.info.main}
+                  width="20px"
+                />
               }
               label="Copy pgn"
               onClick={handleCopyGameRow(id)}
@@ -168,31 +181,49 @@ export default function GameDatabase() {
         },
       },
     ],
-    [handleDeleteGameRow, handleCopyGameRow, router]
+    [handleDeleteGameRow, handleCopyGameRow, router, theme]
   );
 
+  const columnVisibility = {
+    event: !isPhone,
+    site: !isNarrow,
+    round: !isNarrow,
+    eval: !isPhone,
+  };
+
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      gap={4}
-      marginTop={6}
-    >
+    <Box sx={{ maxWidth: 1200, mx: "auto" }}>
       <PageTitle title={`${BRAND_NAME} Game Database`} />
 
-      <Grid container justifyContent="center" alignItems="center" size={12}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        gap={2}
+        sx={{ mb: 3 }}
+      >
+        <Box>
+          <Typography variant="h1">Game Database</Typography>
+          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+            You have {games.length} game{games.length !== 1 && "s"} saved in
+            this browser.
+          </Typography>
+        </Box>
         <LoadGameButton />
-      </Grid>
+      </Stack>
 
-      <Grid container justifyContent="center" alignItems="center" size={12}>
-        <Typography variant="subtitle2">
-          You have {games.length} game{games.length !== 1 && "s"} in your
-          database
-        </Typography>
-      </Grid>
-
-      <Grid maxWidth="100%" minWidth="50px">
+      <Box
+        sx={{
+          border: 1,
+          borderColor: "divider",
+          borderRadius: 3,
+          overflow: "hidden",
+          bgcolor: "background.paper",
+          display: "flex",
+          flexDirection: "column",
+          height: games.length ? "min(70vh, 640px)" : 260,
+        }}
+      >
         <DataGrid
           aria-label="Games list"
           rows={games}
@@ -200,6 +231,14 @@ export default function GameDatabase() {
           disableColumnMenu
           hideFooter={true}
           localeText={gridLocaleText}
+          columnVisibilityModel={columnVisibility}
+          sx={{
+            border: 0,
+            flex: 1,
+            "& .MuiDataGrid-columnHeaders": { bgcolor: "secondary.main" },
+            "& .MuiDataGrid-columnHeaderTitle": { fontWeight: 650 },
+            "& .MuiDataGrid-cell": { borderColor: "divider" },
+          }}
           initialState={{
             sorting: {
               sortModel: [
@@ -211,7 +250,7 @@ export default function GameDatabase() {
             },
           }}
         />
-      </Grid>
-    </Grid>
+      </Box>
+    </Box>
   );
 }

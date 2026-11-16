@@ -5,7 +5,7 @@ import GameInProgress from "@/sections/play/gameInProgress";
 import GameRecap from "@/sections/play/gameRecap";
 import GameSettingsButton from "@/sections/play/gameSettings/gameSettingsButton";
 import { isGameInProgressAtom } from "@/sections/play/states";
-import { Grid2 as Grid } from "@mui/material";
+import { Box, Grid2 as Grid, Typography } from "@mui/material";
 import { useAtomValue } from "jotai";
 
 export default function Play() {
@@ -22,18 +22,16 @@ export default function Play() {
         marginTop={{ xs: 0, md: "2.5em" }}
         justifyContent="center"
         alignItems="center"
-        borderRadius={2}
-        border={1}
-        borderColor={"secondary.main"}
         size={{
           xs: 12,
           md: "grow",
         }}
         sx={{
-          backgroundColor: "secondary.main",
-          borderColor: "primary.main",
-          borderWidth: 2,
-          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.5)",
+          backgroundColor: "background.paper",
+          borderColor: "divider",
+          borderWidth: 1,
+          borderStyle: "solid",
+          borderRadius: 3,
         }}
         padding={3}
         rowGap={3}
@@ -41,6 +39,16 @@ export default function Play() {
           maxWidth: "400px",
         }}
       >
+        {!isGameInProgress && (
+          <Box sx={{ textAlign: "center" }}>
+            <Typography variant="h1" sx={{ mb: 1 }}>
+              Play the computer
+            </Typography>
+            <Typography color="text.secondary">
+              Set the engine&apos;s strength, then start a game.
+            </Typography>
+          </Box>
+        )}
         <GameInProgress />
         {!isGameInProgress && <GameSettingsButton />}
         <GameRecap />

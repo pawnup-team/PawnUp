@@ -55,6 +55,13 @@ export default function LoginPage() {
     <Box sx={{ maxWidth: 380, mx: "auto", mt: 4 }}>
       <PageTitle title={`${BRAND_NAME} Sign in`} />
 
+      <Typography variant="h1" sx={{ mb: 0.5 }}>
+        Play online
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 3 }}>
+        Log in, register, or continue as a Guest.
+      </Typography>
+
       <Tabs
         value={mode}
         onChange={(_, value: Mode) => {
@@ -113,7 +120,7 @@ export default function LoginPage() {
         disabled={busy}
         onClick={() => run(playAsGuest)}
       >
-        Play as guest
+        Play as Guest
       </Button>
     </Box>
   );

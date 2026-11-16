@@ -1,7 +1,7 @@
 import { createTheme, Shadows, Theme } from "@mui/material/styles";
 import { fonts, Mode, palettes, radii, shadows } from "./tokens";
 
-export { boardColors, palettes } from "./tokens";
+export { boardColors, palettes, sideColors } from "./tokens";
 export type { Mode } from "./tokens";
 
 /** The one place the MUI theme is built. See tokens.ts for the values and their reasons. */

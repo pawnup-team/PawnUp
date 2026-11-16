@@ -88,6 +88,9 @@ export const boardColors = {
   dark: "#7B91AE",
 } as const;
 
+/** The two sides' colours where a chess side is shown (clock badges, evaluation bar, graph). */
+export const sideColors = { white: "#FFFFFF", black: "#262B33" } as const;
+
 export const fonts = {
   display: '"Archivo Variable", "Archivo", system-ui, sans-serif',
   body: '"Figtree Variable", "Figtree", system-ui, sans-serif',

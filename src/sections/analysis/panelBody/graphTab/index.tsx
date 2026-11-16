@@ -1,3 +1,4 @@
+import { sideColors } from "@/theme";
 import { Box, Grid2 as Grid, Grid2Props as GridProps } from "@mui/material";
 import { useAtomValue } from "jotai";
 import {
@@ -99,7 +100,7 @@ export default function GraphTab(props: GridProps) {
         height="100%"
         width={{ xs: "100%", lg: "90%" }}
         sx={{
-          backgroundColor: "#2e2e2e",
+          backgroundColor: sideColors.black,
           borderRadius: "15px",
           overflow: "hidden",
         }}
@@ -135,7 +136,7 @@ export default function GraphTab(props: GridProps) {
               type="monotone"
               dataKey="value"
               stroke="none"
-              fill="#ffffff"
+              fill={sideColors.white}
               fillOpacity={1}
               dot={renderDot}
               activeDot={<CustomDot />}

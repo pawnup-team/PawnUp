@@ -1,3 +1,4 @@
+import { sideColors } from "@/theme";
 import { Box, Grid2 as Grid, Typography } from "@mui/material";
 import { PrimitiveAtom, atom, useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
@@ -37,13 +38,16 @@ export default function EvaluationBar({
       alignItems="center"
       width={{ xs: "1.6rem", sm: "2rem" }}
       height={height}
-      border="1px solid black"
+      border={1}
+      borderColor="divider"
       borderRadius={{ xs: "3px", sm: "5px" }}
     >
       <Box
         sx={{
           backgroundColor:
-            boardOrientation === Color.White ? "#424242" : "white",
+            boardOrientation === Color.White
+              ? sideColors.black
+              : sideColors.white,
           transition: "height 1s",
         }}
         height={`${
@@ -75,7 +79,9 @@ export default function EvaluationBar({
       <Box
         sx={{
           backgroundColor:
-            boardOrientation === Color.White ? "white" : "#424242",
+            boardOrientation === Color.White
+              ? sideColors.white
+              : sideColors.black,
           transition: "height 1s",
         }}
         height={`${

@@ -47,14 +47,12 @@ export default function GameAnalysis() {
         container
         justifyContent="start"
         alignItems="center"
-        borderRadius={2}
-        border={1}
-        borderColor={"secondary.main"}
         sx={{
-          backgroundColor: "secondary.main",
-          borderColor: "primary.main",
-          borderWidth: 2,
-          boxShadow: "0 2px 10px rgba(0, 0, 0, 0.5)",
+          backgroundColor: "background.paper",
+          borderColor: "divider",
+          borderWidth: 1,
+          borderStyle: "solid",
+          borderRadius: 3,
         }}
         padding={{ xs: "10px 5px 20px", sm: 2 }}
         style={{

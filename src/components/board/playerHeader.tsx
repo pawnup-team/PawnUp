@@ -1,3 +1,4 @@
+import { sideColors } from "@/theme";
 import { Color } from "@/types/enums";
 import { Player } from "@/types/game";
 import { Avatar, Grid2 as Grid, Stack, Typography } from "@mui/material";
@@ -51,8 +52,9 @@ export default function PlayerHeader({ color, player, gameAtom }: Props) {
           sx={{
             width: 40,
             height: 40,
-            backgroundColor: color === Color.White ? "white" : "black",
-            color: color === Color.White ? "black" : "white",
+            backgroundColor:
+              color === Color.White ? sideColors.white : sideColors.black,
+            color: color === Color.White ? sideColors.black : sideColors.white,
             border: "1px solid black",
           }}
         >
@@ -78,12 +80,14 @@ export default function PlayerHeader({ color, player, gameAtom }: Props) {
         <Typography
           align="center"
           sx={{
-            backgroundColor: color === Color.White ? "white" : "black",
-            color: color === Color.White ? "black" : "white",
+            backgroundColor:
+              color === Color.White ? sideColors.white : sideColors.black,
+            color: color === Color.White ? sideColors.black : sideColors.white,
           }}
           borderRadius="5px"
           padding={0.8}
-          border="1px solid #424242"
+          border={1}
+          borderColor="divider"
           width="5rem"
           textAlign="right"
         >
