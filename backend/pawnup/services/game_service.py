@@ -115,6 +115,7 @@ class GameSnapshot:
     rated: bool
     result: Result | None
     termination: Termination | None
+    start_fen: str
 
 
 @dataclass(frozen=True)
@@ -144,6 +145,7 @@ class LiveSession:
     connected: dict[Color, bool] = field(default_factory=lambda: {c: False for c in Color})
     deadline_ms: dict[Color, int | None] = field(default_factory=lambda: {c: None for c in Color})
     told_opponent: dict[Color, bool] = field(default_factory=lambda: {c: False for c in Color})
+    start_fen: str = ""
 
     def seat(self, color: Color) -> Seat:
         return self.white if color is Color.WHITE else self.black
@@ -220,7 +222,7 @@ class GameService:
         )
         session = LiveSession(
             record.id, white, black, record.time_control, record.rated, game, clock,
-            moves=list(moves), turn_started_ms=now,
+            moves=list(moves), turn_started_ms=now, start_fen=record.start_fen,
         )  # fmt: skip
         for color in Color:  # nobody is connected yet: everyone gets a fresh grace period
             session.deadline_ms[color] = now + ABANDONMENT_TIMEOUT_MS
@@ -268,7 +270,7 @@ class GameService:
             last.white_clock_ms if last else base_ms, last.black_clock_ms if last else base_ms,
             self._time.now_ms(), record.status == "live", game.turn,
             self._seat(record.white), self._seat(record.black),
-            record.time_control, record.rated, record.result, record.termination,
+            record.time_control, record.rated, record.result, record.termination, record.start_fen,
         )  # fmt: skip
 
     def _snapshot(self, s: LiveSession) -> GameSnapshot:
@@ -277,6 +279,7 @@ class GameService:
             s.clock.remaining_ms(Color.WHITE), s.clock.remaining_ms(Color.BLACK),
             self._time.now_ms(), not s.game.is_finished, s.game.turn,
             s.white, s.black, s.time_control, s.rated, s.game.result, s.game.termination,
+            s.start_fen,
         )  # fmt: skip
 
     def tell_absence(self, game_id: UUID, viewer: Color) -> int | None:

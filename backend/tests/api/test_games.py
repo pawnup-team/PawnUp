@@ -1,0 +1,87 @@
+import io
+
+import chess.pgn
+import pytest
+
+from pawnup.domain.pgn import describe_termination, game_to_pgn
+from pawnup.domain.termination import Result, Termination
+from pawnup.services.game_service import Seat
+from tests.ws.conftest import env  # noqa: F401  (the fixture: whole backend on fakes)
+
+
+def play(env, moves, finish=None):  # noqa: F811
+    """A game between registered ana (White) and a guest, played through the service."""
+    _, ana = env.user("ana")
+    guest = Seat("guest-b", True)
+    games = env.runtime.games
+    game_id = games.start_game(ana, guest, "5+3", rated=False)
+    for i, uci in enumerate(moves):
+        games.play_move(game_id, (ana, guest)[i % 2].participant_id, uci)
+    if finish == "resign":
+        games.resign(game_id, guest.participant_id)
+    return str(game_id)
+
+
+def test_get_game_returns_the_same_state_the_socket_sends(env):  # noqa: F811
+    game_id = play(env, ["e2e4", "e7e5"])
+    body = env.client.get(f"/games/{game_id}").json()
+    assert body["type"] == "game_state" and body["gameId"] == game_id
+    assert [m["san"] for m in body["moves"]] == ["e4", "e5"]
+    assert body["status"] == "live" and body["sideToMove"] == "w"
+    assert body["players"]["white"]["username"] == "ana"
+    assert body["players"]["black"]["isGuest"] is True
+    assert body["clock"] == {"white": 303_000, "black": 303_000}
+    assert body["color"] is None  # REST has no viewer
+
+
+def test_a_finished_game_is_read_from_the_database(env):  # noqa: F811
+    game_id = play(env, ["e2e4"], finish="resign")
+    body = env.client.get(f"/games/{game_id}").json()
+    assert (body["status"], body["result"], body["termination"]) == (
+        "finished", "1-0", "resignation",
+    )  # fmt: skip
+    assert body["fen"].startswith("rnbqkbnr/pppppppp/8/8/4P3")
+
+
+@pytest.mark.parametrize("path", ["/games/{}", "/games/{}/pgn"])
+@pytest.mark.parametrize("bad_id", ["7b4e3b0e-0000-4000-8000-000000000000", "not-a-uuid"])
+def test_an_unknown_game_is_a_404(env, path, bad_id):  # noqa: F811
+    assert env.client.get(path.format(bad_id)).status_code == 404
+
+
+def test_the_pgn_of_a_finished_game_has_the_pawnup_headers(env):  # noqa: F811
+    game_id = play(env, ["e2e4", "e7e5", "g1f3"], finish="resign")
+    response = env.client.get(f"/games/{game_id}/pgn")
+    assert response.status_code == 200
+    game = chess.pgn.read_game(io.StringIO(response.text))
+    expected = {
+        "Event": "PawnUp Game", "Site": "PawnUp", "White": "ana", "Black": "Guest",
+        "Result": "1-0", "Termination": "ana won by resignation", "TimeControl": "5+3",
+    }  # fmt: skip
+    assert {k: game.headers[k] for k in expected} == expected
+    assert [m.uci() for m in game.mainline_moves()] == ["e2e4", "e7e5", "g1f3"]
+
+
+def test_the_pgn_of_a_live_game_has_result_star_and_no_termination(env):  # noqa: F811
+    game_id = play(env, ["d2d4"])
+    game = chess.pgn.read_game(io.StringIO(env.client.get(f"/games/{game_id}/pgn").text))
+    assert game.headers["Result"] == "*" and "Termination" not in game.headers
+
+
+def test_describe_termination_uses_the_frontend_wording():
+    assert (
+        describe_termination(Result.BLACK_WINS, Termination.CHECKMATE, "A", "B")
+        == "B won by checkmate"
+    )
+    assert describe_termination(Result.WHITE_WINS, Termination.TIMEOUT, "A", "B") == "A won on time"
+    assert (
+        describe_termination(Result.WHITE_WINS, Termination.ABANDONMENT, "A", "B")
+        == "A won by abandonment"
+    )
+    assert describe_termination(Result.DRAW, Termination.STALEMATE, "A", "B") == "Draw by stalemate"
+
+
+def test_a_game_from_a_custom_position_gets_fen_headers():
+    fen = "4k3/8/8/8/8/8/8/R3K3 w - - 0 1"
+    pgn = game_to_pgn(fen, ["a1a8"], "A", "B", "5+0", None, None)
+    assert f'[FEN "{fen}"]' in pgn and '[SetUp "1"]' in pgn

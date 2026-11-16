@@ -1,8 +1,8 @@
 from functools import lru_cache
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 from uuid import UUID
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -12,6 +12,9 @@ from pawnup.adapters.db.session import make_engine, make_session_factory
 from pawnup.config import Settings, get_settings
 from pawnup.ports import UserRepository
 
+if TYPE_CHECKING:
+    from pawnup.runtime import Runtime
+
 
 @lru_cache
 def session_factory() -> sessionmaker[Session]:
@@ -20,6 +23,11 @@ def session_factory() -> sessionmaker[Session]:
 
 def get_user_repository() -> UserRepository:
     return SqlUserRepository(session_factory())
+
+
+def get_runtime(request: Request) -> "Runtime":
+    """The services built at startup (see main.create_app)."""
+    return request.app.state.runtime
 
 
 _bearer = HTTPBearer(auto_error=False)
