@@ -12,25 +12,25 @@ def seek(user, rating, time_control=BLITZ, rated=True, created=0):
 
 
 def test_same_time_control_and_close_ratings_are_paired():
-    pairings = pair([seek("a", 1500), seek("b", 1600)])
+    pairings = pair([seek("a", 1500), seek("b", 1600)], 0)
     assert [(p.first.user_id, p.second.user_id) for p in pairings] == [("a", "b")]
 
 
 def test_different_time_control_is_never_paired():
-    assert pair([seek("a", 1500), seek("b", 1500, BULLET)]) == []
+    assert pair([seek("a", 1500), seek("b", 1500, BULLET)], 0) == []
 
 
 def test_ratings_outside_the_window_are_not_paired():
-    assert pair([seek("a", 1500), seek("b", 1701)]) == []
-    assert len(pair([seek("a", 1500), seek("b", 1700)])) == 1  # boundary is inclusive
+    assert pair([seek("a", 1500), seek("b", 1701)], 0) == []
+    assert len(pair([seek("a", 1500), seek("b", 1700)], 0)) == 1  # boundary is inclusive
 
 
 def test_window_is_replaceable():
-    assert len(pair([seek("a", 1000), seek("b", 1900)], FixedRatingWindow(1000))) == 1
+    assert len(pair([seek("a", 1000), seek("b", 1900)], 0, FixedRatingWindow(1000))) == 1
 
 
 def test_rated_and_casual_seeks_do_not_mix():
-    assert pair([seek("a", 1500, rated=True), seek("b", 1500, rated=False)]) == []
+    assert pair([seek("a", 1500, rated=True), seek("b", 1500, rated=False)], 0) == []
 
 
 def test_guest_cannot_seek_rated():
@@ -40,15 +40,15 @@ def test_guest_cannot_seek_rated():
 
 def test_guest_pairs_in_casual_only():
     guest = seek("g", None, rated=False)
-    assert len(pair([guest, seek("u", 1800, rated=False)])) == 1
-    assert pair([guest, seek("u", 1800, rated=True)]) == []
+    assert len(pair([guest, seek("u", 1800, rated=False)], 0)) == 1
+    assert pair([guest, seek("u", 1800, rated=True)], 0) == []
 
 
 def test_same_user_is_not_paired_with_themselves():
-    assert pair([seek("a", 1500), seek("a", 1500)]) == []
+    assert pair([seek("a", 1500), seek("a", 1500)], 0) == []
 
 
 def test_longest_waiting_is_served_first_with_closest_rating():
     seeks = [seek("a", 1500, created=0), seek("b", 1650, created=1), seek("c", 1520, created=2)]
-    pairings = pair(seeks)
+    pairings = pair(seeks, 0)
     assert [(p.first.user_id, p.second.user_id) for p in pairings] == [("a", "c")]
