@@ -2,6 +2,7 @@ import chess
 import chess.pgn
 
 from pawnup.domain.termination import Result, Termination
+from pawnup.domain.time_control import TimeControl
 
 # Same values as BRAND_PGN_EVENT / BRAND_PGN_SITE in src/constants.ts: the frontend recognises
 # its own games by the Site header.
@@ -42,14 +43,15 @@ def game_to_pgn(
     result: Result | None,
     termination: Termination | None,
 ) -> str:
-    """The PGN of a live (Result `*`) or finished game. TimeControl is written as
-    `minutes+seconds`, the canonical form in UL (not the seconds form of the PGN standard)."""
+    """The PGN of a live (Result `*`) or finished game. `time_control` comes in as UL's
+    `minutes+seconds` ("5+3") and is written in the PGN-standard `seconds+seconds` ("300+3")."""
     game = chess.pgn.Game()
     game.headers["Event"] = PGN_EVENT
     game.headers["Site"] = PGN_SITE
     game.headers["White"] = white
     game.headers["Black"] = black
-    game.headers["TimeControl"] = time_control
+    control = TimeControl.parse(time_control)
+    game.headers["TimeControl"] = f"{control.base_seconds}+{control.increment_seconds}"
     game.headers["Result"] = result.value if result else "*"
     if result and termination:
         game.headers["Termination"] = describe_termination(result, termination, white, black)

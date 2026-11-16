@@ -56,7 +56,7 @@ def test_the_pgn_of_a_finished_game_has_the_pawnup_headers(env):  # noqa: F811
     game = chess.pgn.read_game(io.StringIO(response.text))
     expected = {
         "Event": "PawnUp Game", "Site": "PawnUp", "White": "ana", "Black": "Guest",
-        "Result": "1-0", "Termination": "ana won by resignation", "TimeControl": "5+3",
+        "Result": "1-0", "Termination": "ana won by resignation", "TimeControl": "300+3",
     }  # fmt: skip
     assert {k: game.headers[k] for k in expected} == expected
     assert [m.uci() for m in game.mainline_moves()] == ["e2e4", "e7e5", "g1f3"]
@@ -85,3 +85,9 @@ def test_a_game_from_a_custom_position_gets_fen_headers():
     fen = "4k3/8/8/8/8/8/8/R3K3 w - - 0 1"
     pgn = game_to_pgn(fen, ["a1a8"], "A", "B", "5+0", None, None)
     assert f'[FEN "{fen}"]' in pgn and '[SetUp "1"]' in pgn
+    assert '[TimeControl "300+0"]' in pgn
+
+
+def test_the_api_still_speaks_minutes_plus_seconds(env):  # noqa: F811
+    game_id = play(env, [])
+    assert env.client.get(f"/games/{game_id}").json()["timeControl"] == "5+3"
