@@ -1,12 +1,10 @@
-import { Box, Grid2 as Grid, useTheme } from "@mui/material";
+import { Grid2 as Grid, useTheme } from "@mui/material";
 import { boardColors } from "@/theme";
 import { Chessboard } from "react-chessboard";
 import { PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
 import {
   Arrow,
-  CustomPieces,
   CustomSquareRenderer,
-  Piece,
   PromotionPieceOption,
   Square,
 } from "react-chessboard/dist/chessboard/types";
@@ -21,6 +19,7 @@ import { CLASSIFICATION_COLORS } from "@/constants";
 import { Player } from "@/types/game";
 import PlayerHeader from "./playerHeader";
 import { boardHueAtom, pieceSetAtom } from "./states";
+import { getCustomPieces } from "./pieces";
 import tinycolor from "tinycolor2";
 
 export interface Props {
@@ -251,24 +250,7 @@ export default function Board({
     boardSize,
   ]);
 
-  const customPieces = useMemo(
-    () =>
-      PIECE_CODES.reduce<CustomPieces>((acc, piece) => {
-        acc[piece] = ({ squareWidth }) => (
-          <Box
-            width={squareWidth}
-            height={squareWidth}
-            sx={{
-              backgroundImage: `url(/piece/${pieceSet}/${piece}.svg)`,
-              backgroundSize: "contain",
-            }}
-          />
-        );
-
-        return acc;
-      }, {}),
-    [pieceSet]
-  );
+  const customPieces = useMemo(() => getCustomPieces(pieceSet), [pieceSet]);
 
   const customBoardStyle = useMemo(() => {
     const commonBoardStyle = {
@@ -357,18 +339,3 @@ export default function Board({
     </Grid>
   );
 }
-
-export const PIECE_CODES = [
-  "wP",
-  "wB",
-  "wN",
-  "wR",
-  "wQ",
-  "wK",
-  "bP",
-  "bB",
-  "bN",
-  "bR",
-  "bQ",
-  "bK",
-] as const satisfies Piece[];
