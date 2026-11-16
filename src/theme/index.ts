@@ -178,7 +178,8 @@ export function createAppTheme(mode: Mode): Theme {
         styleOverrides: {
           root: { borderRadius: 6, fontWeight: 600, height: 26 },
           outlined: { borderColor: p.border },
-          filled: { backgroundColor: p.subtle },
+          // only the neutral chip is grey; primary/error chips keep their own colour
+          colorDefault: { "&.MuiChip-filled": { backgroundColor: p.subtle } },
         },
       },
       MuiOutlinedInput: {

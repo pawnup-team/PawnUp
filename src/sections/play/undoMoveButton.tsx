@@ -25,7 +25,7 @@ export default function UndoMoveButton() {
   };
 
   return (
-    <Button variant="outlined" onClick={handleClick}>
+    <Button variant="outlined" fullWidth onClick={handleClick}>
       Undo your last move
     </Button>
   );
