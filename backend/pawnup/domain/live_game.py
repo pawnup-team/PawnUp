@@ -3,6 +3,7 @@ from enum import Enum
 
 import chess
 
+from pawnup.domain.insufficient_material import can_still_mate
 from pawnup.domain.termination import Result, Termination
 
 
@@ -87,7 +88,7 @@ class LiveGame:
         cannot possibly checkmate, in which case the game is drawn."""
         if self.is_finished:
             return
-        if self._board.has_insufficient_material(_board_color(loser.opponent)):
+        if not can_still_mate(self._board, _board_color(loser.opponent)):
             self._finish(Result.DRAW, Termination.INSUFFICIENT_MATERIAL)
         else:
             self._finish(_win_for(loser.opponent), Termination.TIMEOUT)

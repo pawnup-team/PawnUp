@@ -1,0 +1,20 @@
+{
+  "_doc": "Per side: can this side still checkmate (even with the opponent's help)? Shared by backend/tests/domain/test_insufficient_material.py and src/lib/termination.test.ts. Rule: python-chess has_insufficient_material semantics (FIDE 5.2.2 / 6.9).",
+  "cases": [
+    { "name": "bare kings", "fen": "8/8/4k3/8/8/4K3/8/8 w - - 0 1", "white_can_mate": false, "black_can_mate": false },
+    { "name": "K+N vs K", "fen": "8/8/4k3/8/8/4K3/8/6N1 w - - 0 1", "white_can_mate": false, "black_can_mate": false },
+    { "name": "K+B vs K", "fen": "8/8/4k3/8/8/4K3/8/5B2 w - - 0 1", "white_can_mate": false, "black_can_mate": false },
+    { "name": "K+B vs K+B same colour", "fen": "5b2/8/4k3/8/8/4K3/8/2B5 w - - 0 1", "white_can_mate": false, "black_can_mate": false },
+    { "name": "K+B vs K+B opposite colour", "fen": "2b5/8/4k3/8/8/4K3/8/2B5 w - - 0 1", "white_can_mate": true, "black_can_mate": true },
+    { "name": "K+N+N vs K", "fen": "8/8/4k3/8/8/4K3/8/5NN1 w - - 0 1", "white_can_mate": true, "black_can_mate": false },
+    { "name": "K+B+B same colour vs K", "fen": "8/8/4k3/8/8/4K3/8/2B1B3 w - - 0 1", "white_can_mate": false, "black_can_mate": false },
+    { "name": "K+B+B opposite colour vs K", "fen": "8/8/4k3/8/8/4K3/8/2BB4 w - - 0 1", "white_can_mate": true, "black_can_mate": false },
+    { "name": "K+P vs K", "fen": "8/8/4k3/8/8/4K3/4P3/8 w - - 0 1", "white_can_mate": true, "black_can_mate": false },
+    { "name": "K+R vs K", "fen": "8/8/4k3/8/8/4K3/8/6R1 w - - 0 1", "white_can_mate": true, "black_can_mate": false },
+    { "name": "K+Q vs K", "fen": "8/8/4k3/8/8/4K3/8/6Q1 w - - 0 1", "white_can_mate": true, "black_can_mate": false },
+    { "name": "K+Q vs K+N: only the queen side can mate", "fen": "8/8/4k3/8/8/4K3/8/5n1Q w - - 0 1", "white_can_mate": true, "black_can_mate": false },
+    { "name": "K+N vs K+P: helpmate possible for both", "fen": "8/8/4k3/4p3/8/4K3/8/6N1 w - - 0 1", "white_can_mate": true, "black_can_mate": true },
+    { "name": "K+N vs K+B", "fen": "5b2/8/4k3/8/8/4K3/8/6N1 w - - 0 1", "white_can_mate": true, "black_can_mate": true },
+    { "name": "K+N vs K+N", "fen": "6n1/8/4k3/8/8/4K3/8/6N1 w - - 0 1", "white_can_mate": true, "black_can_mate": true }
+  ]
+}
