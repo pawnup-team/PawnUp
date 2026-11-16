@@ -57,7 +57,7 @@ export default function Landing() {
               overflowWrap: "break-word",
             }}
           >
-            Play chess in one click.
+            Turn Blunders Into Wins
           </Typography>
           <Typography
             sx={{
@@ -67,7 +67,7 @@ export default function Landing() {
               maxWidth: "34ch",
             }}
           >
-            Live games with server clocks, or Stockfish whenever you want one.
+            Play live games, then learn from every move with Stockfish analysis.
           </Typography>
 
           <Stack
