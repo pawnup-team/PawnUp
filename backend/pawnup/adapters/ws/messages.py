@@ -10,6 +10,11 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 
+# Clients send `ping` this often during a game; Render counts WebSocket messages as traffic and
+# would otherwise put an idle instance to sleep. The frontend mirrors this value.
+PING_INTERVAL_MS = 25_000
+
+
 class Message(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
