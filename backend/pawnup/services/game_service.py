@@ -279,6 +279,15 @@ class GameService:
             s.white, s.black, s.time_control, s.rated, s.game.result, s.game.termination,
         )  # fmt: skip
 
+    def tell_absence(self, game_id: UUID, viewer: Color) -> int | None:
+        """For a player who just joined: the deadline of their opponent if the opponent is not
+        connected. Remembers that the opponent was reported absent, so that their arrival is
+        announced with PlayerReconnected."""
+        deadline = self.disconnected_until(game_id, viewer.opponent)
+        if deadline is not None:
+            self._live[game_id].told_opponent[viewer.opponent] = True
+        return deadline
+
     def disconnected_until(self, game_id: UUID, color: Color) -> int | None:
         """The abandonment deadline of `color` if they are not connected right now."""
         session = self._live.get(game_id)

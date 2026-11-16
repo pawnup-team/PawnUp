@@ -1,0 +1,49 @@
+"""The composition root: builds the services and the hub from ports. Production uses the SQL
+adapters (`sql_runtime`); tests hand `create_app` a Runtime built from in-memory fakes."""
+
+import random
+from dataclasses import dataclass
+
+from pawnup.adapters.system import SystemTimeSource
+from pawnup.adapters.ws.hub import Hub
+from pawnup.ports import GameRepository, RatingRepository, TimeSource, UserRepository
+from pawnup.services.game_service import GameService
+from pawnup.services.matchmaking_service import Matchmaking, RandomSource
+
+
+@dataclass
+class Runtime:
+    users: UserRepository
+    games: GameService
+    matchmaking: Matchmaking
+    hub: Hub
+
+
+def build_runtime(
+    users: UserRepository,
+    games: GameRepository,
+    ratings: RatingRepository,
+    time: TimeSource,
+    rng: RandomSource,
+) -> Runtime:
+    service = GameService(games, users, time)
+    matchmaking = Matchmaking(service, ratings, time, rng)
+    return Runtime(users, service, matchmaking, Hub(service, matchmaking, time))
+
+
+def sql_runtime() -> Runtime:
+    from pawnup.adapters.api.deps import session_factory
+    from pawnup.adapters.db.repositories import (
+        SqlGameRepository,
+        SqlRatingRepository,
+        SqlUserRepository,
+    )
+
+    sessions = session_factory()
+    return build_runtime(
+        SqlUserRepository(sessions),
+        SqlGameRepository(sessions),
+        SqlRatingRepository(sessions),
+        SystemTimeSource(),
+        random.Random(),
+    )

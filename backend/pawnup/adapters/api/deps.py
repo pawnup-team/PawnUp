@@ -14,12 +14,12 @@ from pawnup.ports import UserRepository
 
 
 @lru_cache
-def _session_factory() -> sessionmaker[Session]:
+def session_factory() -> sessionmaker[Session]:
     return make_session_factory(make_engine())
 
 
 def get_user_repository() -> UserRepository:
-    return SqlUserRepository(_session_factory())
+    return SqlUserRepository(session_factory())
 
 
 _bearer = HTTPBearer(auto_error=False)
