@@ -50,7 +50,7 @@ class Auth(Message):
 
 
 class Seek(Message):
-    """Ask to be paired. `timeControl` must be on the Lobby list (see time_controls.py)."""
+    """Ask to be paired. `timeControl` must be on the Lobby list (LOBBY_TIME_CONTROLS in domain/time_control.py)."""
 
     type: Literal["seek"] = "seek"
     timeControl: str

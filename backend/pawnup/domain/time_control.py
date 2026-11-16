@@ -17,3 +17,9 @@ class TimeControl:
 
     def __str__(self) -> str:
         return f"{self.base_seconds // 60}+{self.increment_seconds}"
+
+
+# The Time Controls a Seek may ask for (the Lobby offers exactly these); anything else is rejected.
+LOBBY_TIME_CONTROLS: tuple[str, ...] = (
+    "1+0", "3+0", "3+2", "5+0", "5+3", "10+0", "10+5", "15+10", "30+0",
+)  # fmt: skip
