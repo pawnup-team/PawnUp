@@ -19,10 +19,11 @@ export const ToolbarButton = ({
   const paddingX = `${Math.round(20 - (iconHeight - 24) / 2)}px`;
 
   return (
-    <Tooltip title={tooltip}>
+    <Tooltip title={tooltip} describeChild>
       <span>
         <IconButton
           onClick={onClick}
+          aria-label={tooltip}
           disabled={disabled}
           sx={{
             paddingX,

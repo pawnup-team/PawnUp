@@ -24,13 +24,23 @@ export default function Footer() {
     >
       <span>
         {BRAND_NAME} is free and open source under the AGPL-3.0.{" "}
-        <Link href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
+        <Link
+          href={SOURCE_URL}
+          underline="always"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Source code
         </Link>
       </span>
       <span>
         Based on{" "}
-        <Link href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer">
+        <Link
+          href={UPSTREAM_URL}
+          underline="always"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Chesskit
         </Link>{" "}
         by GuillaumeSD.
