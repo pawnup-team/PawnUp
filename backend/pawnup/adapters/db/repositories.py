@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
-from pawnup.adapters.db.models import GameRow, MoveRow, UserRow
+from pawnup.adapters.db.models import GameRow, MoveRow, RatingRow, UserRow
 from pawnup.domain.termination import Result, Termination
 from pawnup.ports import (
     GameRecord,
@@ -86,8 +86,13 @@ class SqlGameRepository:
             )
             session.commit()
 
-    def append_move(self, game_id: UUID, move: MoveRecord) -> None:
-        with self._sessions() as session:
+    def append_move(
+        self,
+        game_id: UUID,
+        move: MoveRecord,
+        ending: tuple[Result, Termination] | None = None,
+    ) -> None:
+        with self._sessions() as session:  # one transaction: the move and the ending together
             session.add(
                 MoveRow(
                     game_id=game_id,
@@ -98,18 +103,26 @@ class SqlGameRepository:
                     black_clock_ms=move.black_clock_ms,
                 )
             )
+            if ending:
+                self._mark_finished(session, game_id, *ending)
             session.commit()
 
     def finish(self, game_id: UUID, result: Result, termination: Termination) -> None:
         with self._sessions() as session:
-            row = session.get(GameRow, game_id)
-            if row is None:
-                raise KeyError(game_id)
-            row.status = "finished"
-            row.result = result.value
-            row.termination = termination.value
-            row.finished_at = func.now()
+            self._mark_finished(session, game_id, result, termination)
             session.commit()
+
+    @staticmethod
+    def _mark_finished(
+        session: Session, game_id: UUID, result: Result, termination: Termination
+    ) -> None:
+        row = session.get(GameRow, game_id)
+        if row is None:
+            raise KeyError(game_id)
+        row.status = "finished"
+        row.result = result.value
+        row.termination = termination.value
+        row.finished_at = func.now()
 
     def get(self, game_id: UUID) -> GameRecord | None:
         with self._sessions() as session:
@@ -126,3 +139,16 @@ class SqlGameRepository:
                 session.scalars(select(MoveRow).where(MoveRow.game_id.in_([r.id for r in rows])))
             )
             return [_game(r, [m for m in moves if m.game_id == r.id]) for r in rows]
+
+
+class SqlRatingRepository:
+    def __init__(self, sessions: sessionmaker[Session]) -> None:
+        self._sessions = sessions
+
+    def get_rating(self, user_id: UUID, category: str) -> float | None:
+        with self._sessions() as session:
+            return session.scalar(
+                select(RatingRow.rating).where(
+                    RatingRow.user_id == user_id, RatingRow.category == category
+                )
+            )

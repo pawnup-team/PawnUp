@@ -50,8 +50,15 @@ class FakeGameRepository:
     def create(self, game: GameRecord) -> None:
         self._games[game.id] = replace(game, moves=[])
 
-    def append_move(self, game_id: UUID, move: MoveRecord) -> None:
+    def append_move(
+        self,
+        game_id: UUID,
+        move: MoveRecord,
+        ending: tuple[Result, Termination] | None = None,
+    ) -> None:
         self._games[game_id].moves.append(move)
+        if ending:
+            self.finish(game_id, *ending)
 
     def finish(self, game_id: UUID, result: Result, termination: Termination) -> None:
         game = self._games[game_id]
@@ -62,3 +69,16 @@ class FakeGameRepository:
 
     def live_games(self) -> list[GameRecord]:
         return [g for g in self._games.values() if g.status == "live"]
+
+
+class FakeRatingRepository:
+    """In-memory RatingRepository; tests set ratings with `set`."""
+
+    def __init__(self) -> None:
+        self._ratings: dict[tuple[UUID, str], float] = {}
+
+    def set(self, user_id: UUID, category: str, rating: float) -> None:
+        self._ratings[(user_id, category)] = rating
+
+    def get_rating(self, user_id: UUID, category: str) -> float | None:
+        return self._ratings.get((user_id, category))

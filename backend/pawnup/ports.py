@@ -76,8 +76,14 @@ class GameRecord:
 class GameRepository(Protocol):
     def create(self, game: GameRecord) -> None: ...
 
-    def append_move(self, game_id: UUID, move: MoveRecord) -> None:
-        """One row per accepted move, written before the move is acknowledged."""
+    def append_move(
+        self,
+        game_id: UUID,
+        move: MoveRecord,
+        ending: tuple[Result, Termination] | None = None,
+    ) -> None:
+        """One row per accepted move, written before the move is acknowledged. If the move
+        ended the game (checkmate...), `ending` is saved in the same transaction."""
         ...
 
     def finish(self, game_id: UUID, result: Result, termination: Termination) -> None: ...
@@ -88,4 +94,10 @@ class GameRepository(Protocol):
 
     def live_games(self) -> list[GameRecord]:
         """Every unfinished game with its moves, to rebuild live games after a restart."""
+        ...
+
+
+class RatingRepository(Protocol):
+    def get_rating(self, user_id: UUID, category: str) -> float | None:
+        """The user's rating in one Rating Category, or None if they have never played it."""
         ...

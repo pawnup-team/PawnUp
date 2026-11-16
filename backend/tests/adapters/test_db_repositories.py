@@ -3,7 +3,12 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from pawnup.adapters.db.repositories import SqlGameRepository, SqlUserRepository
+from pawnup.adapters.db.models import RatingRow
+from pawnup.adapters.db.repositories import (
+    SqlGameRepository,
+    SqlRatingRepository,
+    SqlUserRepository,
+)
 from pawnup.domain.termination import Result, Termination
 from pawnup.ports import GameRecord, MoveRecord, ParticipantRef, UsernameTaken
 
@@ -63,6 +68,17 @@ def test_database_refuses_a_rated_game_with_a_guest(sessions):
         games.create(new_game(registered, ParticipantRef(guest_id="g"), rated=True))
 
 
+def test_a_move_that_ends_the_game_is_saved_with_its_ending_in_one_transaction(sessions):
+    games = SqlGameRepository(sessions)
+    game = new_game(ParticipantRef(guest_id="a"), ParticipantRef(guest_id="b"))
+    games.create(game)
+    ending = (Result.WHITE_WINS, Termination.CHECKMATE)
+    games.append_move(game.id, MoveRecord(1, "d8h4", "Qh4#", 1, 1), ending)
+    stored = games.get(game.id)
+    assert stored.status == "finished" and len(stored.moves) == 1
+    assert (stored.result, stored.termination) == ending
+
+
 def test_the_same_ply_cannot_be_stored_twice(sessions):
     games = SqlGameRepository(sessions)
     game = new_game(ParticipantRef(guest_id="a"), ParticipantRef(guest_id="b"))
@@ -70,3 +86,13 @@ def test_the_same_ply_cannot_be_stored_twice(sessions):
     games.append_move(game.id, MoveRecord(1, "e2e4", "e4", 1, 1))
     with pytest.raises(IntegrityError):
         games.append_move(game.id, MoveRecord(1, "d2d4", "d4", 1, 1))
+
+
+def test_rating_is_read_per_category_and_missing_means_none(sessions):
+    user = SqlUserRepository(sessions).add("ana", "h")
+    with sessions() as session:
+        session.add(RatingRow(user_id=user.id, category="blitz", rating=1620.0))
+        session.commit()
+    ratings = SqlRatingRepository(sessions)
+    assert ratings.get_rating(user.id, "blitz") == 1620.0
+    assert ratings.get_rating(user.id, "rapid") is None
