@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "repository": { "type": "git", "url": "https://github.com/pawnup-team/PawnUp" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pawnup-team/PawnUp"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -14,7 +17,8 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
-    "@fontsource/roboto": "^5.1.0",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/figtree": "^5.3.0",
     "@iconify/react": "^5.1.0",
     "@mui/lab": "^6.0.0-beta.21",
     "@mui/material": "^6.3.0",

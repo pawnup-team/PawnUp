@@ -1,4 +1,5 @@
-import { Box, Grid2 as Grid } from "@mui/material";
+import { Box, Grid2 as Grid, useTheme } from "@mui/material";
+import { boardColors } from "@/theme";
 import { Chessboard } from "react-chessboard";
 import { PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
 import {
@@ -62,6 +63,7 @@ export default function Board({
   const [moveClickTo, setMoveClickTo] = useState<Square | null>(null);
   const pieceSet = useAtomValue(pieceSetAtom);
   const boardHue = useAtomValue(boardHueAtom);
+  const theme = useTheme();
 
   const gameFen = game.fen();
 
@@ -270,8 +272,8 @@ export default function Board({
 
   const customBoardStyle = useMemo(() => {
     const commonBoardStyle = {
-      borderRadius: "5px",
-      boxShadow: "0 2px 10px rgba(0, 0, 0, 0.5)",
+      borderRadius: "6px",
+      boxShadow: theme.shadows[2],
     };
 
     if (boardHue) {
@@ -282,7 +284,7 @@ export default function Board({
     }
 
     return commonBoardStyle;
-  }, [boardHue]);
+  }, [boardHue, theme.shadows]);
 
   return (
     <Grid
@@ -329,6 +331,8 @@ export default function Board({
               boardOrientation === Color.White ? "white" : "black"
             }
             customBoardStyle={customBoardStyle}
+            customLightSquareStyle={{ backgroundColor: boardColors.light }}
+            customDarkSquareStyle={{ backgroundColor: boardColors.dark }}
             customArrows={customArrows}
             isDraggablePiece={isPiecePlayable}
             customSquare={SquareRenderer}

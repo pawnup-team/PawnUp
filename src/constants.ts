@@ -11,9 +11,6 @@ export const BRAND_PGN_SITE = BRAND_NAME;
 export const SOURCE_URL = "https://github.com/pawnup-team/PawnUp";
 export const UPSTREAM_URL = "https://github.com/GuillaumeSD/Chesskit";
 
-export const MAIN_THEME_COLOR = "#3B9AC6";
-export const LINEAR_PROGRESS_BAR_COLOR = "#3B9AC6";
-
 export const CLASSIFICATION_COLORS: Record<MoveClassification, string> = {
   [MoveClassification.Opening]: "#dbac86",
   [MoveClassification.Forced]: "#dbac86",

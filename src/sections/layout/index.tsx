@@ -1,31 +1,26 @@
-import { Alert, CssBaseline, ThemeProvider, createTheme } from "@mui/material";
+import { Alert, CssBaseline, ThemeProvider } from "@mui/material";
 import { PropsWithChildren, useMemo } from "react";
 import NavBar from "./NavBar";
-import { red } from "@mui/material/colors";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
-import { MAIN_THEME_COLOR } from "@/constants";
+import { createAppTheme } from "@/theme";
 import { useServerAwake } from "@/hooks/useServerAwake";
+
+const prefersDark = (): boolean =>
+  typeof window === "undefined" || !window.matchMedia
+    ? true
+    : !window.matchMedia("(prefers-color-scheme: light)").matches;
 
 export default function Layout({ children }: PropsWithChildren) {
   const serverAwake = useServerAwake();
-  const [isDarkMode, setDarkMode] = useLocalStorage("useDarkMode", true);
+  // First visit: follow the system setting, and fall back to dark (chess is often played at
+  // night, on phones). After the first toggle the stored choice wins.
+  const [isDarkMode, setDarkMode] = useLocalStorage(
+    "useDarkMode",
+    prefersDark()
+  );
 
   const theme = useMemo(
-    () =>
-      createTheme({
-        palette: {
-          mode: isDarkMode ? "dark" : "light",
-          error: {
-            main: red[400],
-          },
-          primary: {
-            main: MAIN_THEME_COLOR,
-          },
-          secondary: {
-            main: isDarkMode ? "#424242" : "#ffffff",
-          },
-        },
-      }),
+    () => createAppTheme(isDarkMode ? "dark" : "light"),
     [isDarkMode]
   );
 
