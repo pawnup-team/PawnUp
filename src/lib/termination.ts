@@ -30,16 +30,40 @@ const winFor = (color: Color): Result =>
 const opponentOf = (color: Color): Color =>
   color === Color.White ? Color.Black : Color.White;
 
-// Same simplification as python-chess's has_insufficient_material for the common
-// cases: a bare king, or a king with a single minor piece, cannot mate.
-const hasMatingMaterial = (game: Chess, color: Color): boolean => {
-  const pieces = game
+type Piece = { color: string; type: string; square: string };
+
+const isDarkSquare = (square: string): boolean =>
+  (square.charCodeAt(0) - 96 + Number(square[1])) % 2 === 0;
+
+/**
+ * Can `color` still checkmate (with the opponent's help)? Mirrors python-chess's
+ * has_insufficient_material, so frontend and backend share one definition; both are
+ * tested against shared/fixtures/insufficient_material.json.
+ */
+export const canStillMate = (game: Chess, color: Color): boolean => {
+  const all: Piece[] = game
     .board()
     .flat()
-    .filter((square) => square?.color === color && square.type !== "k");
-  if (pieces.some((p) => p?.type === "p" || p?.type === "r" || p?.type === "q"))
-    return true;
-  return pieces.length >= 2;
+    .filter((p): p is NonNullable<typeof p> => p !== null);
+  const own = all.filter((p) => p.color === color);
+  const has = (list: Piece[], ...types: string[]) =>
+    list.some((p) => types.includes(p.type));
+
+  if (has(own, "p", "r", "q")) return true;
+  if (has(own, "n")) {
+    const opponentHasOthers = all.some(
+      (p) => p.color !== color && p.type !== "k" && p.type !== "q"
+    );
+    return own.length > 2 || opponentHasOthers;
+  }
+  if (has(own, "b")) {
+    const bishops = all.filter((p) => p.type === "b");
+    const sameColoured =
+      bishops.every((b) => isDarkSquare(b.square)) ||
+      bishops.every((b) => !isDarkSquare(b.square));
+    return !(sameColoured && !has(all, "p") && !has(all, "n"));
+  }
+  return false;
 };
 
 /**
@@ -60,7 +84,7 @@ export const deriveTermination = (
   if (params.timedOut) {
     // FIDE: a flagged player draws if the opponent cannot possibly checkmate
     const opponent = opponentOf(params.timedOut);
-    return hasMatingMaterial(game, opponent)
+    return canStillMate(game, opponent)
       ? { result: winFor(opponent), termination: Termination.Timeout }
       : { result: Result.Draw, termination: Termination.InsufficientMaterial };
   }

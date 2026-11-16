@@ -1,7 +1,9 @@
 import { Color } from "@/types/enums";
 import { Chess } from "chess.js";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  canStillMate,
   describeTermination,
   deriveTermination,
   GameEnd,
@@ -162,5 +164,25 @@ describe("describeTermination", () => {
         names
       )
     ).toBe("Draw by stalemate");
+  });
+});
+
+// Same file the backend reads (backend/tests/domain/test_insufficient_material.py).
+const fixture: {
+  cases: {
+    name: string;
+    fen: string;
+    white_can_mate: boolean;
+    black_can_mate: boolean;
+  }[];
+} = JSON.parse(
+  readFileSync("shared/fixtures/insufficient_material.json", "utf8")
+);
+
+describe("canStillMate agrees with the backend fixtures", () => {
+  it.each(fixture.cases)("$name", ({ fen, white_can_mate, black_can_mate }) => {
+    const game = new Chess(fen);
+    expect(canStillMate(game, Color.White)).toBe(white_can_mate);
+    expect(canStillMate(game, Color.Black)).toBe(black_can_mate);
   });
 });
