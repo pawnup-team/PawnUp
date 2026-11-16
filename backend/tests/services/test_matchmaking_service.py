@@ -155,3 +155,13 @@ def test_colors_come_from_the_injected_randomness(roll, white):
     lobby.seek(GUEST_A)
     [match] = lobby.seek(GUEST_B)
     assert match.white.participant_id == white
+
+
+def test_a_participant_is_never_paired_with_themselves():  # R3
+    lobby = Lobby()
+    ana = lobby.user("ana", 1500)
+    lobby.seek(ana)
+    assert lobby.seek(ana) == []  # the second Seek replaces the first: still one Seek
+    lobby.time.advance(10_000_000)
+    assert lobby.matchmaking.tick() == []
+    assert lobby.service.live_game_ids() == []

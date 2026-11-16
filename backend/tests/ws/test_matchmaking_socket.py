@@ -179,3 +179,18 @@ def test_a_game_start_reaches_a_player_with_two_tabs_open(env):
         seek(bob)
         assert tab1.receive_json()["type"] == "game_start"
         assert tab2.receive_json()["type"] == "game_start"
+
+
+def test_the_same_account_in_two_tabs_is_never_paired_with_itself(env):  # R3
+    token, seat = env.user("ana")
+    with env.client.websocket_connect("/ws") as tab1, env.client.websocket_connect("/ws") as tab2:
+        signed_in(tab1, token)
+        signed_in(tab2, token)
+        seek(tab1)
+        assert tab1.receive_json()["type"] == "seek_queued"
+        seek(tab2)
+        assert tab2.receive_json()["type"] == "seek_queued"
+        env.time.advance(10_000_000)
+        env.tick()
+        assert env.runtime.games.live_game_ids() == []
+        assert env.runtime.matchmaking.is_seeking(seat.participant_id)
