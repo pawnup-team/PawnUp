@@ -11,6 +11,9 @@ import NavLink from "@/components/NavLink";
 import Image from "next/image";
 import { styled } from "@mui/material/styles";
 import { BRAND_NAME, SOURCE_URL, UPSTREAM_URL } from "@/constants";
+import { useSession } from "@/hooks/useSession";
+import Button from "@mui/material/Button";
+import Link from "next/link";
 
 interface Props {
   darkMode: boolean;
@@ -32,6 +35,7 @@ const StyledIconButtonLink = styled("a")({
 export default function NavBar({ darkMode, switchDarkMode }: Props) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const router = useRouter();
+  const { session, ready, signOut } = useSession();
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -80,6 +84,27 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
               {BRAND_NAME}
             </Typography>
           </NavLink>
+
+          {ready &&
+            (session ? (
+              <>
+                <Typography variant="body2" sx={{ ml: 1 }}>
+                  {session.participant.username ?? "Guest"}
+                </Typography>
+                <Button color="inherit" size="small" onClick={signOut}>
+                  Log out
+                </Button>
+              </>
+            ) : (
+              <Button
+                color="inherit"
+                size="small"
+                component={Link}
+                href="/login"
+              >
+                Log in
+              </Button>
+            ))}
 
           <StyledIconButtonLink
             href={SOURCE_URL}
