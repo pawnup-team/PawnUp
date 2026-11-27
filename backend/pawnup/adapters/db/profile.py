@@ -17,10 +17,10 @@ class SqlProfileRepository:
         self._sessions = sessions
 
     def counts(self, user_id: UUID) -> GameCounts:
-        as_white = GameRow.white_user_id == user_id
+        # both sides stated: against a Guest one user column is NULL, and NOT (NULL = x) is NULL
         won = case(
-            (as_white & (GameRow.result == Result.WHITE_WINS.value), 1),
-            (~as_white & (GameRow.result == Result.BLACK_WINS.value), 1),
+            ((GameRow.white_user_id == user_id) & (GameRow.result == Result.WHITE_WINS.value), 1),
+            ((GameRow.black_user_id == user_id) & (GameRow.result == Result.BLACK_WINS.value), 1),
             else_=0,
         )
         drawn = case((GameRow.result == Result.DRAW.value, 1), else_=0)

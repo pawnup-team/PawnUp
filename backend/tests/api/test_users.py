@@ -102,6 +102,15 @@ def test_wins_losses_and_draws_count_from_the_users_side(w):
     assert w.profile("bob").json()["record"] == {"wins": 1, "losses": 2, "draws": 1}
 
 
+def test_wins_and_losses_against_a_guest_count_on_either_side(w):
+    ana, guest = w.user("ana"), ParticipantRef(guest_id="g-1")
+    w.play(ana, guest, Result.WHITE_WINS)  # ana wins as White
+    w.play(guest, ana, Result.BLACK_WINS)  # ana wins as Black: white_user_id is NULL here
+    w.play(guest, ana, Result.WHITE_WINS)  # ana loses as Black
+    w.play(ana, guest, Result.BLACK_WINS)  # ana loses as White
+    assert w.profile("ana").json()["record"] == {"wins": 2, "losses": 2, "draws": 0}
+
+
 def test_an_unfinished_game_is_not_counted_or_listed(w):
     ana, bob = w.user("ana"), w.user("bob")
     w.games.create(GameRecord(uuid4(), ana, bob, "3+0", False, "startpos"))  # still live
