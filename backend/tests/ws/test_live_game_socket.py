@@ -243,3 +243,39 @@ def test_staying_away_past_the_timeout_loses_by_abandonment(env):  # R1: counts 
         env.tick()
         over = white.receive_json()
         assert (over["result"], over["termination"]) == ("1-0", "abandonment")
+
+
+# ---- ratings (R1) ----------------------------------------------------------------------------
+
+
+def start_users_game(env, rated):
+    (white_token, white), (black_token, black) = env.user("ana"), env.user("bob")
+    game_id = str(env.runtime.games.start_game(white, black, "3+0", rated=rated))
+    return game_id, white_token, black_token
+
+
+def test_a_rated_game_ends_with_rating_changes_for_both_players(env):
+    game_id, white_token, black_token = start_users_game(env, rated=True)
+    with (
+        env.client.websocket_connect("/ws") as white,
+        env.client.websocket_connect("/ws") as black,
+    ):
+        join_both(white, black, white_token, black_token, game_id)
+        black.send_json({"type": "resign", "gameId": game_id})
+        overs = [ws.receive_json() for ws in (white, black)]
+    assert overs[0] == overs[1]
+    changes = overs[0]["ratingChanges"]
+    assert changes["white"]["before"] == changes["black"]["before"] == 1500
+    assert changes["white"]["after"] > 1500 > changes["black"]["after"]
+    assert changes["white"]["provisional"] is True
+
+
+def test_a_casual_game_ends_without_rating_changes(env):
+    game_id, white_token, black_token = start_users_game(env, rated=False)
+    with (
+        env.client.websocket_connect("/ws") as white,
+        env.client.websocket_connect("/ws") as black,
+    ):
+        join_both(white, black, white_token, black_token, game_id)
+        black.send_json({"type": "resign", "gameId": game_id})
+        assert white.receive_json()["ratingChanges"] is None

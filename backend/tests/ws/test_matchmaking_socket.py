@@ -56,6 +56,7 @@ def test_two_users_seek_play_and_finish_by_resignation(env):
         for ws in (ana, bob):
             assert ws.receive_json() == {
                 "type": "game_over", "gameId": game_id, "result": "0-1", "termination": "resignation",
+                    "ratingChanges": None,
             }  # fmt: skip
 
     stored = env.repo.get(UUID(game_id))

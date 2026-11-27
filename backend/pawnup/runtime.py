@@ -9,6 +9,7 @@ from pawnup.adapters.ws.hub import Hub
 from pawnup.ports import GameRepository, RatingRepository, TimeSource, UserRepository
 from pawnup.services.game_service import GameService
 from pawnup.services.matchmaking_service import Matchmaking, RandomSource
+from pawnup.services.rating_service import RatingService
 
 
 @dataclass
@@ -17,6 +18,7 @@ class Runtime:
     games: GameService
     matchmaking: Matchmaking
     hub: Hub
+    ratings: RatingService
 
 
 def build_runtime(
@@ -26,9 +28,10 @@ def build_runtime(
     time: TimeSource,
     rng: RandomSource,
 ) -> Runtime:
-    service = GameService(games, users, time)
+    rating_service = RatingService(ratings, games)
+    service = GameService(games, users, time, on_finished=rating_service.apply)
     matchmaking = Matchmaking(service, ratings, time, rng)
-    return Runtime(users, service, matchmaking, Hub(service, matchmaking, time))
+    return Runtime(users, service, matchmaking, Hub(service, matchmaking, time), rating_service)
 
 
 def sql_runtime() -> Runtime:

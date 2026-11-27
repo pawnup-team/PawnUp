@@ -7,6 +7,7 @@ ASSUMES ONE SERVER INSTANCE: the live games live in this process's memory (Rende
 single instance). They are rebuilt from the database by `rehydrate` after a restart.
 """
 
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
@@ -21,6 +22,7 @@ from pawnup.ports import (
     GameRepository,
     MoveRecord,
     ParticipantRef,
+    RatingChanges,
     TimeSource,
     UserRepository,
 )
@@ -75,6 +77,7 @@ class GameEnded:
     game_id: UUID
     result: Result
     termination: Termination
+    rating_changes: RatingChanges | None = None  # None: casual or guest game (R1)
 
 
 @dataclass(frozen=True)
@@ -163,7 +166,7 @@ class GameService:
         games: GameRepository,
         users: UserRepository,
         time: TimeSource,
-        on_finished: Callable[[FinishedGame], None] | None = None,
+        on_finished: Callable[[FinishedGame], RatingChanges | None] | None = None,
     ) -> None:
         self._games = games
         self._users = users
@@ -413,14 +416,17 @@ class GameService:
         assert game.result is not None and game.termination is not None
         session.clock.stop()
         self._live.pop(session.id, None)
-        if self._on_finished:  # <- where ratings hook in (R1: see changes_ratings)
-            self._on_finished(
-                FinishedGame(
-                    session.id, session.white.ref, session.black.ref, session.rated,
-                    session.time_control, game.result, game.termination,
-                )
+        changes = None
+        if self._on_finished:  # the rating service: R1 decides whether ratings change
+            finished = FinishedGame(
+                session.id, session.white.ref, session.black.ref, session.rated,
+                session.time_control, game.result, game.termination,
             )  # fmt: skip
-        return GameEnded(session.id, game.result, game.termination)
+            try:
+                changes = self._on_finished(finished)
+            except Exception:  # the game is over and saved; ratings are retried at the next start
+                logging.getLogger(__name__).exception("applying ratings failed for %s", session.id)
+        return GameEnded(session.id, game.result, game.termination, changes)
 
     def _save(self, session: LiveSession, write: Callable[[], None]) -> None:
         """Run a database write. If it fails, memory has moved ahead of the database, so throw

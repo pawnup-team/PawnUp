@@ -19,6 +19,7 @@ def create_app(runtime: Runtime | None = None, ticker: bool = True) -> FastAPI:
     async def lifespan(app: FastAPI):
         app.state.runtime = runtime or sql_runtime()
         await app.state.runtime.hub.startup()  # rebuild live games from the database
+        await asyncio.to_thread(app.state.runtime.ratings.apply_pending)  # R1 after a crash
         task = asyncio.create_task(app.state.runtime.hub.run_ticker()) if ticker else None
         yield
         if task:

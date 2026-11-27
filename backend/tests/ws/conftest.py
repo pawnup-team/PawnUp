@@ -30,7 +30,7 @@ class Env:
         self.time = FakeTimeSource(1_000_000)
         self.users = FakeUserRepository()
         self.repo = FakeGameRepository()
-        self.ratings = FakeRatingRepository()
+        self.ratings = FakeRatingRepository(self.repo)
         self.runtime = build_runtime(self.users, self.repo, self.ratings, self.time, FixedRandom())
         self.app = create_app(self.runtime, ticker=False)
         self.app.dependency_overrides[get_settings] = lambda: Settings(jwt_secret=SECRET)

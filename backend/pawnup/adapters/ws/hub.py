@@ -248,9 +248,13 @@ class Hub:
                     )  # fmt: skip
                     await self._send_all(everyone, message)
                 case GameEnded():
+                    changes = event.rating_changes
                     over = m.GameOver(
-                        gameId=gid, result=event.result.value, termination=event.termination.value
-                    )
+                        gameId=gid, result=event.result.value, termination=event.termination.value,
+                        ratingChanges=changes and m.RatingChanges.model_validate(
+                            changes, from_attributes=True
+                        ),
+                    )  # fmt: skip
                     await self._send_all(everyone, over)
                     self._close_room(event.game_id)
                 case PlayerDisconnected():

@@ -69,6 +69,19 @@ export type MoveRejectReason =
   | "not_your_turn"
   | "game_finished";
 
+/** One side's Rating before and after a rated game; `provisional` is of the new Rating. */
+export interface SideRatingChange {
+  before: number;
+  after: number;
+  provisional: boolean;
+}
+
+/** Sent with game_over for a rated game between two users (R1); null otherwise. */
+export interface RatingChanges {
+  white: SideRatingChange;
+  black: SideRatingChange;
+}
+
 export type ServerMessage =
   | {
       type: "auth_ok";
@@ -96,7 +109,13 @@ export type ServerMessage =
       abandonmentDeadline: number;
     }
   | { type: "opponent_reconnected"; gameId: string }
-  | { type: "game_over"; gameId: string; result: string; termination: string }
+  | {
+      type: "game_over";
+      gameId: string;
+      result: string;
+      termination: string;
+      ratingChanges: RatingChanges | null;
+    }
   | { type: "error"; code: string; message: string }
   | { type: "pong"; serverTime: number };
 
@@ -138,7 +157,7 @@ export const SERVER_MESSAGE_FIELDS = {
   move_rejected: ["gameId", "reason"],
   opponent_disconnected: ["gameId", "abandonmentDeadline"],
   opponent_reconnected: ["gameId"],
-  game_over: ["gameId", "result", "termination"],
+  game_over: ["gameId", "result", "termination", "ratingChanges"],
   error: ["code", "message"],
   pong: ["serverTime"],
 } as const satisfies Record<ServerMessage["type"], readonly string[]>;

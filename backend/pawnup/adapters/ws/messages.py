@@ -167,11 +167,23 @@ class OpponentReconnected(Message):
     gameId: str
 
 
+class SideRatingChange(BaseModel):
+    before: float
+    after: float
+    provisional: bool  # of the new Rating
+
+
+class RatingChanges(BaseModel):
+    white: SideRatingChange
+    black: SideRatingChange
+
+
 class GameOver(Message):
     type: Literal["game_over"] = "game_over"
     gameId: str
     result: str
     termination: str
+    ratingChanges: RatingChanges | None = None  # only for a rated game between two users (R1)
 
 
 class ErrorMessage(Message):

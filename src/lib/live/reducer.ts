@@ -1,4 +1,5 @@
 import type {
+  RatingChanges,
   ClockMs,
   ColorCode,
   GameState,
@@ -33,6 +34,7 @@ export interface LiveGameState {
   color: ColorCode | null;
   result: string | null;
   termination: string | null;
+  ratingChanges: RatingChanges | null;
   /** the opponent is away and loses by abandonment at this serverTime */
   opponentAbsence: { deadline: number } | null;
   pending: { uci: string; fen: string } | null;
@@ -74,6 +76,7 @@ export const initialLiveGame: LiveGameState = {
   color: null,
   result: null,
   termination: null,
+  ratingChanges: null,
   opponentAbsence: null,
   pending: null,
   notice: null,
@@ -206,6 +209,7 @@ export function reduceLiveGame(
         status: "finished",
         result: action.result,
         termination: action.termination,
+        ratingChanges: action.ratingChanges,
         opponentAbsence: null,
         pending: null,
       };

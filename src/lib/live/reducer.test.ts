@@ -97,6 +97,7 @@ describe("loading a game", () => {
         gameId: "other",
         result: "1-0",
         termination: "resignation",
+        ratingChanges: null,
       })
     ).toBe(state);
   });
@@ -181,6 +182,7 @@ describe("moves from the server", () => {
       gameId: ID,
       result: "0-1",
       termination: "resignation",
+      ratingChanges: null,
     });
     expect(reduceLiveGame(state, serverMove(new Chess(), "e4", 1))).toBe(state);
   });
@@ -315,6 +317,7 @@ describe("the opponent's connection and the end of the game", () => {
         gameId: ID,
         result: "1-0",
         termination: "abandonment",
+        ratingChanges: null,
       }
     );
     expect(state).toMatchObject({
@@ -326,18 +329,36 @@ describe("the opponent's connection and the end of the game", () => {
     expect(canMove(state)).toBe(false);
   });
 
+  it("game_over keeps the rating changes of a rated game", () => {
+    const ratingChanges = {
+      white: { before: 1500, after: 1662, provisional: true },
+      black: { before: 1500, after: 1338, provisional: true },
+    };
+    const state = reduceLiveGame(ready(), {
+      type: "game_over",
+      gameId: ID,
+      result: "1-0",
+      termination: "resignation",
+      ratingChanges,
+    });
+    expect(state.ratingChanges).toEqual(ratingChanges);
+    expect(ready().ratingChanges).toBeNull();
+  });
+
   it("a second game_over cannot change the Result or Termination (R4)", () => {
     const first = reduceLiveGame(ready(), {
       type: "game_over",
       gameId: ID,
       result: "1-0",
       termination: "resignation",
+      ratingChanges: null,
     });
     const again = reduceLiveGame(first, {
       type: "game_over",
       gameId: ID,
       result: "0-1",
       termination: "timeout",
+      ratingChanges: null,
     });
     expect(again).toBe(first);
   });
