@@ -37,7 +37,8 @@ export interface LiveGameState {
   opponentAbsence: { deadline: number } | null;
   pending: { uci: string; fen: string } | null;
   notice: string | null;
-  /** a move arrived with a gap before it: ask the server for the whole game again */
+  /** our picture may be stale (a gap in the moves, or the connection dropped): until the next
+   * game_state arrives nobody may move and the hook asks the server for the whole game */
   needsSync: boolean;
 }
 
@@ -52,6 +53,7 @@ export type LiveGameAction =
   | ServerMessage
   | { type: "watch"; gameId: string }
   | { type: "optimistic_move"; uci: string }
+  | { type: "connection_lost" }
   | { type: "dismiss_notice" };
 
 const START_FEN = new Chess().fen();
@@ -122,6 +124,8 @@ export function reduceLiveGame(
   if (action.type === "watch")
     return { ...initialLiveGame, gameId: action.gameId, phase: "loading" };
   if (action.type === "dismiss_notice") return { ...state, notice: null };
+  if (action.type === "connection_lost")
+    return state.phase === "ready" ? { ...state, needsSync: true } : state;
 
   if (action.type === "optimistic_move") {
     if (!canMove(state)) return state;

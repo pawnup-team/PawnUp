@@ -31,6 +31,12 @@ export function useLiveGame(gameId: string | null) {
     };
   }, [connection, gameId, ready, session]);
 
+  // the socket dropped: our picture is stale until the server sends the whole game again
+  useEffect(() => {
+    if (status !== "connected" && state.phase === "ready")
+      dispatch({ type: "connection_lost" });
+  }, [status, state.phase]);
+
   // a gap in the moves, or our move never answered: take the whole game from the server again
   useEffect(() => {
     if (!gameId) return;

@@ -274,6 +274,23 @@ describe("the player's own move (optimistic)", () => {
   });
 });
 
+describe("a dropped connection", () => {
+  it("makes the position stale until the next game_state, so nobody can move", () => {
+    const lost = reduceLiveGame(ready(), { type: "connection_lost" });
+    expect(lost.needsSync).toBe(true);
+    expect(canMove(lost)).toBe(false);
+    const back = reduceLiveGame(lost, gameState({ serverTime: 9_000 }));
+    expect(back.needsSync).toBe(false);
+    expect(canMove(back)).toBe(true);
+  });
+
+  it("is ignored while no game is loaded", () => {
+    expect(reduceLiveGame(initialLiveGame, { type: "connection_lost" })).toBe(
+      initialLiveGame
+    );
+  });
+});
+
 describe("the opponent's connection and the end of the game", () => {
   it("shows the abandonment deadline, then clears it on reconnection", () => {
     let state = reduceLiveGame(ready(), {
