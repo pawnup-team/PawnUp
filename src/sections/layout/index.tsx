@@ -1,5 +1,6 @@
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useServerAwake } from "@/hooks/useServerAwake";
+import { useSessionExpiry } from "@/hooks/useSessionExpiry";
 import { createAppTheme } from "@/theme";
 import { Alert, Box, CssBaseline, ThemeProvider } from "@mui/material";
 import { PropsWithChildren, useMemo } from "react";
@@ -14,6 +15,7 @@ const prefersDark = (): boolean =>
 
 export default function Layout({ children }: PropsWithChildren) {
   const serverAwake = useServerAwake();
+  useSessionExpiry();
   // First visit: follow the system setting, and fall back to dark (chess is often played at
   // night, on phones). After the first toggle the stored choice wins.
   const [isDarkMode, setDarkMode] = useLocalStorage(

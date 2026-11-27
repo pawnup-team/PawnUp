@@ -102,6 +102,11 @@ export default function LoginPage() {
               mode === "register" ? "At least 8 characters" : undefined
             }
           />
+          {router.query.reason === "expired" && !error && (
+            <Alert severity="info">
+              Your session ended. Please log in again, or continue as a Guest.
+            </Alert>
+          )}
           {error && <Alert severity="error">{error}</Alert>}
           <Button type="submit" variant="contained" disabled={busy}>
             {mode === "login" ? "Log in" : "Create account"}

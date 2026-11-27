@@ -1,3 +1,5 @@
+import { clearSession } from "./session";
+
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -25,6 +27,8 @@ interface RequestOptions {
   method?: "GET" | "POST";
   body?: unknown;
   token?: string | null;
+  /** how to read a successful reply (default: JSON) */
+  parse?: "json" | "text";
   baseUrl?: string;
   fetchImpl?: typeof fetch;
 }
@@ -38,12 +42,23 @@ const messageFrom = (data: unknown, fallback: string): string => {
   return fallback;
 };
 
+let unauthorisedHandler: (() => void) | undefined;
+
+/**
+ * What to do when the server says our token is no good (a 401 on a request that sent one):
+ * the app signs out and goes to /login. Registered once, near the top of the app.
+ */
+export const setUnauthorisedHandler = (handler: (() => void) | undefined) => {
+  unauthorisedHandler = handler;
+};
+
 export async function apiRequest<T>(
   path: string,
   {
     method = "GET",
     body,
     token,
+    parse = "json",
     baseUrl = API_URL,
     fetchImpl = fetch,
   }: RequestOptions = {}
@@ -62,14 +77,27 @@ export async function apiRequest<T>(
     throw new ApiError(0, "Cannot reach the server. Try again in a moment.");
   }
 
-  const data = await response.json().catch(() => null);
+  const raw = await response.text().catch(() => "");
+  const asJson = (): unknown => {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  };
   if (!response.ok) {
+    // A 401 on a request that carried a token means the session is no good. (A 401 on a login
+    // attempt carries no token: it just means a wrong password, and must not sign anyone out.)
+    if (response.status === 401 && token) {
+      clearSession();
+      unauthorisedHandler?.();
+    }
     throw new ApiError(
       response.status,
-      messageFrom(data, `Request failed (${response.status})`)
+      messageFrom(asJson(), `Request failed (${response.status})`)
     );
   }
-  return data as T;
+  return (parse === "text" ? raw : asJson()) as T;
 }
 
 export const register = (username: string, password: string) =>
@@ -89,6 +117,12 @@ export const playAsGuest = () =>
 
 export const fetchMe = (token: string) =>
   apiRequest<Participant>("/auth/me", { token });
+
+/** The PGN of a live or finished game (public). */
+export const fetchGamePgn = (gameId: string) =>
+  apiRequest<string>(`/games/${encodeURIComponent(gameId)}/pgn`, {
+    parse: "text",
+  });
 
 export const pingHealth = (fetchImpl: typeof fetch = fetch): Promise<boolean> =>
   fetchImpl(`${API_URL}/health`)
