@@ -1,25 +1,14 @@
-import { Grid2 as Grid, useTheme } from "@mui/material";
-import { Chessboard } from "react-chessboard";
-import { PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
-import {
-  Arrow,
-  CustomSquareRenderer,
-  PromotionPieceOption,
-  Square,
-} from "react-chessboard/dist/chessboard/types";
 import { useChessActions } from "@/hooks/useChessActions";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Color, MoveClassification } from "@/types/enums";
-import { Chess } from "chess.js";
-import { getSquareRenderer } from "./squareRenderer";
+import { Color } from "@/types/enums";
 import { CurrentPosition } from "@/types/eval";
-import EvaluationBar from "./evaluationBar";
-import { CLASSIFICATION_COLORS } from "@/constants";
 import { Player } from "@/types/game";
+import { Grid2 as Grid } from "@mui/material";
+import { Chess } from "chess.js";
+import { PrimitiveAtom, atom, useAtomValue } from "jotai";
+import { useCallback, useRef } from "react";
+import ControlledBoard from "./controlledBoard";
+import EvaluationBar from "./evaluationBar";
 import PlayerHeader from "./playerHeader";
-import { boardHueAtom, pieceSetAtom, useBoardScheme } from "./states";
-import { getCustomPieces } from "./pieces";
-import tinycolor from "tinycolor2";
 
 export interface Props {
   id: string;
@@ -35,6 +24,11 @@ export interface Props {
   showEvaluationBar?: boolean;
 }
 
+/**
+ * The board of the analysis and engine-play pages: a chess.js game in a jotai atom, drawn by the
+ * ControlledBoard, with the player headers and the evaluation bar around it. The game state
+ * lives in `gameAtom`; this component only wires the board's moves back into it.
+ */
 export default function Board({
   id: boardId,
   canPlay,
@@ -51,235 +45,16 @@ export default function Board({
   const boardRef = useRef<HTMLDivElement>(null);
   const game = useAtomValue(gameAtom);
   const { playMove } = useChessActions(gameAtom);
-  const clickedSquaresAtom = useMemo(() => atom<Square[]>([]), []);
-  const setClickedSquares = useSetAtom(clickedSquaresAtom);
-  const playableSquaresAtom = useMemo(() => atom<Square[]>([]), []);
-  const selectedSquareAtom = useMemo(() => atom<Square | null>(null), []);
-  const setSelectedSquare = useSetAtom(selectedSquareAtom);
-  const setPlayableSquares = useSetAtom(playableSquaresAtom);
-  const position = useAtomValue(currentPositionAtom);
-  const [showPromotionDialog, setShowPromotionDialog] = useState(false);
-  const [moveClickFrom, setMoveClickFrom] = useState<Square | null>(null);
-  const [moveClickTo, setMoveClickTo] = useState<Square | null>(null);
-  const pieceSet = useAtomValue(pieceSetAtom);
-  const boardHue = useAtomValue(boardHueAtom);
-  const theme = useTheme();
-  const scheme = useBoardScheme();
 
-  const gameFen = game.fen();
-
-  useEffect(() => {
-    setClickedSquares([]);
-  }, [gameFen, setClickedSquares]);
-
-  const isPiecePlayable = useCallback(
-    ({ piece }: { piece: string }): boolean => {
-      if (game.isGameOver() || !canPlay) return false;
-      if (canPlay === true || canPlay === piece[0]) return true;
-      return false;
-    },
-    [canPlay, game]
+  const onMove = useCallback(
+    (uci: string): boolean =>
+      !!playMove({
+        from: uci.slice(0, 2),
+        to: uci.slice(2, 4),
+        promotion: uci[4],
+      }),
+    [playMove]
   );
-
-  const onPieceDrop = useCallback(
-    (source: Square, target: Square, piece: string): boolean => {
-      if (!isPiecePlayable({ piece })) return false;
-
-      const result = playMove({
-        from: source,
-        to: target,
-        promotion: piece[1]?.toLowerCase() ?? "q",
-      });
-
-      return !!result;
-    },
-    [isPiecePlayable, playMove]
-  );
-
-  const resetMoveClick = useCallback(
-    (square?: Square | null) => {
-      setMoveClickFrom(square ?? null);
-      setSelectedSquare(square ?? null);
-      setMoveClickTo(null);
-      setShowPromotionDialog(false);
-      if (square) {
-        const moves = game.moves({ square, verbose: true });
-        setPlayableSquares(moves.map((m) => m.to));
-      } else {
-        setPlayableSquares([]);
-      }
-    },
-    [
-      setMoveClickFrom,
-      setSelectedSquare,
-      setMoveClickTo,
-      setPlayableSquares,
-      game,
-    ]
-  );
-
-  const handleSquareLeftClick = useCallback(
-    (square: Square, piece?: string) => {
-      setClickedSquares([]);
-
-      if (!moveClickFrom) {
-        if (piece && !isPiecePlayable({ piece })) return;
-        resetMoveClick(square);
-        return;
-      }
-
-      const validMoves = game.moves({ square: moveClickFrom, verbose: true });
-      const move = validMoves.find((m) => m.to === square);
-
-      if (!move) {
-        resetMoveClick(square);
-        return;
-      }
-
-      setMoveClickTo(square);
-
-      if (
-        move.piece === "p" &&
-        ((move.color === "w" && square[1] === "8") ||
-          (move.color === "b" && square[1] === "1"))
-      ) {
-        setShowPromotionDialog(true);
-        return;
-      }
-
-      const result = playMove({
-        from: moveClickFrom,
-        to: square,
-      });
-
-      resetMoveClick(result ? undefined : square);
-    },
-    [
-      game,
-      isPiecePlayable,
-      moveClickFrom,
-      playMove,
-      resetMoveClick,
-      setClickedSquares,
-    ]
-  );
-
-  const handleSquareRightClick = useCallback(
-    (square: Square) => {
-      setClickedSquares((prev) =>
-        prev.includes(square)
-          ? prev.filter((s) => s !== square)
-          : [...prev, square]
-      );
-    },
-    [setClickedSquares]
-  );
-
-  const handlePieceDragBegin = useCallback(
-    (_: string, square: Square) => {
-      resetMoveClick(square);
-    },
-    [resetMoveClick]
-  );
-
-  const handlePieceDragEnd = useCallback(() => {
-    resetMoveClick();
-  }, [resetMoveClick]);
-
-  const onPromotionPieceSelect = useCallback(
-    (piece?: PromotionPieceOption, from?: Square, to?: Square) => {
-      if (!piece) return false;
-      const promotionPiece = piece[1]?.toLowerCase() ?? "q";
-
-      if (moveClickFrom && moveClickTo) {
-        const result = playMove({
-          from: moveClickFrom,
-          to: moveClickTo,
-          promotion: promotionPiece,
-        });
-        resetMoveClick();
-        return !!result;
-      }
-
-      if (from && to) {
-        const result = playMove({
-          from,
-          to,
-          promotion: promotionPiece,
-        });
-        resetMoveClick();
-        return !!result;
-      }
-
-      resetMoveClick(moveClickFrom);
-      return false;
-    },
-    [moveClickFrom, moveClickTo, playMove, resetMoveClick]
-  );
-
-  const customArrows: Arrow[] = useMemo(() => {
-    const bestMove = position?.lastEval?.bestMove;
-    const moveClassification = position?.eval?.moveClassification;
-
-    if (
-      bestMove &&
-      showBestMoveArrow &&
-      moveClassification !== MoveClassification.Best &&
-      moveClassification !== MoveClassification.Opening &&
-      moveClassification !== MoveClassification.Forced &&
-      moveClassification !== MoveClassification.Perfect
-    ) {
-      const bestMoveArrow = [
-        bestMove.slice(0, 2),
-        bestMove.slice(2, 4),
-        tinycolor(CLASSIFICATION_COLORS[MoveClassification.Best])
-          .spin(-boardHue)
-          .toHexString(),
-      ] as Arrow;
-
-      return [bestMoveArrow];
-    }
-
-    return [];
-  }, [position, showBestMoveArrow, boardHue]);
-
-  const SquareRenderer: CustomSquareRenderer = useMemo(() => {
-    return getSquareRenderer({
-      currentPositionAtom: currentPositionAtom,
-      clickedSquaresAtom,
-      playableSquaresAtom,
-      selectedSquareAtom,
-      boardOrientation,
-      showPlayerMoveIconAtom,
-      boardSize: boardSize || 400,
-    });
-  }, [
-    currentPositionAtom,
-    clickedSquaresAtom,
-    playableSquaresAtom,
-    selectedSquareAtom,
-    boardOrientation,
-    showPlayerMoveIconAtom,
-    boardSize,
-  ]);
-
-  const customPieces = useMemo(() => getCustomPieces(pieceSet), [pieceSet]);
-
-  const customBoardStyle = useMemo(() => {
-    const commonBoardStyle = {
-      borderRadius: "6px",
-      boxShadow: theme.shadows[2],
-    };
-
-    if (boardHue) {
-      return {
-        ...commonBoardStyle,
-        filter: `hue-rotate(${boardHue}deg)`,
-      };
-    }
-
-    return commonBoardStyle;
-  }, [boardHue, theme.shadows]);
 
   return (
     <Grid
@@ -318,29 +93,16 @@ export default function Board({
           ref={boardRef}
           size={12}
         >
-          <Chessboard
-            id={`${boardId}-${canPlay}`}
-            position={gameFen}
-            onPieceDrop={onPieceDrop}
-            boardOrientation={
-              boardOrientation === Color.White ? "white" : "black"
-            }
-            customBoardStyle={customBoardStyle}
-            customLightSquareStyle={{ backgroundColor: scheme.light }}
-            showBoardNotation={false}
-            customDarkSquareStyle={{ backgroundColor: scheme.dark }}
-            customArrows={customArrows}
-            isDraggablePiece={isPiecePlayable}
-            customSquare={SquareRenderer}
-            onSquareClick={handleSquareLeftClick}
-            onSquareRightClick={handleSquareRightClick}
-            onPieceDragBegin={handlePieceDragBegin}
-            onPieceDragEnd={handlePieceDragEnd}
-            onPromotionPieceSelect={onPromotionPieceSelect}
-            showPromotionDialog={showPromotionDialog}
-            promotionToSquare={moveClickTo}
-            animationDuration={200}
-            customPieces={customPieces}
+          <ControlledBoard
+            id={boardId}
+            fen={game.fen()}
+            orientation={boardOrientation}
+            canMove={canPlay ?? false}
+            onMove={onMove}
+            boardSize={boardSize}
+            currentPositionAtom={currentPositionAtom}
+            showBestMoveArrow={showBestMoveArrow}
+            showPlayerMoveIconAtom={showPlayerMoveIconAtom}
           />
         </Grid>
 
