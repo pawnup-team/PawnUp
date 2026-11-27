@@ -148,6 +148,46 @@ describe("the handshake", () => {
   });
 });
 
+describe("the game this participant is in", () => {
+  it("comes from auth_ok, is set by game_start and cleared by that game's game_over", () => {
+    const conn = make();
+    conn.start();
+    last().serverOpens();
+    last().serverSays({ ...AUTH_OK, activeGameId: "g1" });
+    expect(conn.getActiveGameId()).toBe("g1");
+    last().serverSays({
+      type: "game_over",
+      gameId: "other",
+      result: "1-0",
+      termination: "resignation",
+    });
+    expect(conn.getActiveGameId()).toBe("g1");
+    last().serverSays({
+      type: "game_over",
+      gameId: "g1",
+      result: "1-0",
+      termination: "resignation",
+    });
+    expect(conn.getActiveGameId()).toBeNull();
+    last().serverSays({
+      type: "game_start",
+      gameId: "g2",
+      color: "w",
+      game: {},
+    });
+    expect(conn.getActiveGameId()).toBe("g2");
+  });
+
+  it("is forgotten when the connection is stopped", () => {
+    const conn = make();
+    conn.start();
+    last().serverOpens();
+    last().serverSays({ ...AUTH_OK, activeGameId: "g1" });
+    conn.stop();
+    expect(conn.getActiveGameId()).toBeNull();
+  });
+});
+
 describe("keeping alive", () => {
   it("pings every PING_INTERVAL_MS and learns the clock offset from the pong", () => {
     const conn = make();

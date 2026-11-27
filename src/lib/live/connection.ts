@@ -75,6 +75,7 @@ export class LiveConnection {
   private pingTimer: ReturnType<typeof setInterval> | undefined;
   private pingSentAt: number | null = null;
   private desiredGameId: string | null = null;
+  private activeGameId: string | null = null;
   private samples: OffsetSample[] = [];
   private messageListeners = new Set<(message: ServerMessage) => void>();
   private statusListeners = new Set<(status: ConnectionStatus) => void>();
@@ -102,6 +103,12 @@ export class LiveConnection {
     this.unauthorised = handler;
   }
 
+  /**
+   * The Live Game this participant is in, if any: set by auth_ok and game_start, cleared by
+   * game_over. The Lobby uses it for the "Return to your game" banner.
+   */
+  getActiveGameId = (): string | null => this.activeGameId;
+
   /** server time minus client time, from the ping with the shortest round trip */
   getOffsetMs = (): number => bestOffsetMs(this.samples);
 
@@ -116,6 +123,7 @@ export class LiveConnection {
 
   stop() {
     this.started = false;
+    this.activeGameId = null;
     this.clearTimers();
     const socket = this.socket;
     this.socket = null;
@@ -214,7 +222,17 @@ export class LiveConnection {
       return;
     }
 
+    if (message.type === "game_start") {
+      this.activeGameId = message.gameId;
+    } else if (
+      message.type === "game_over" &&
+      message.gameId === this.activeGameId
+    ) {
+      this.activeGameId = null;
+    }
+
     if (message.type === "auth_ok") {
+      this.activeGameId = message.activeGameId;
       clearTimeout(this.wakingTimer);
       this.attempt = 0;
       this.everConnected = true;
