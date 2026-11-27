@@ -258,7 +258,7 @@ function GameRow({ game }: { game: Profile["recentGames"][number] }) {
           <Typography noWrap sx={{ fontWeight: 600 }}>
             vs {game.opponent}
           </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap>
+          <Typography variant="body2" color="text.secondary">
             {game.timeControl} ({describeTimeControl(game.timeControl)}) · {how}{" "}
             · {dateOf(game.finishedAt)}
           </Typography>
