@@ -13,6 +13,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { Chess } from "chess.js";
 import { useRouter } from "next/router";
 import { GameEval } from "@/types/eval";
+import { fetchGamePgn } from "@/lib/api";
 import { fetchLichessGame } from "@/lib/lichess";
 import { BRAND_PGN_SITE } from "@/constants";
 
@@ -42,13 +43,30 @@ export default function LoadGame() {
     [joinedGameHistory, resetBoard, setGamePgn, setEval, setBoardOrientation]
   );
 
-  const { lichessGameId, orientation: orientationParam } = router.query;
+  // ?lichessGameId= a game on Lichess; ?liveGameId= a Live Game played on PawnUp (its PGN comes
+  // from GET /games/{id}/pgn); ?orientation=black shows it from Black's side
+  const {
+    lichessGameId,
+    liveGameId,
+    orientation: orientationParam,
+  } = router.query;
 
   useEffect(() => {
     const handleLichess = async (id: string) => {
       const res = await fetchLichessGame(id);
       if (typeof res === "string") {
         resetAndSetGamePgn(res, orientationParam !== "black");
+      }
+    };
+
+    const handleLiveGame = async (id: string) => {
+      try {
+        resetAndSetGamePgn(
+          await fetchGamePgn(id),
+          orientationParam !== "black"
+        );
+      } catch (error) {
+        console.error("Could not load the game:", error);
       }
     };
 
@@ -59,8 +77,16 @@ export default function LoadGame() {
       resetAndSetGamePgn(gameFromUrl.pgn, orientation, gameFromUrl.eval);
     } else if (typeof lichessGameId === "string" && !!lichessGameId) {
       handleLichess(lichessGameId);
+    } else if (typeof liveGameId === "string" && !!liveGameId) {
+      handleLiveGame(liveGameId);
     }
-  }, [gameFromUrl, lichessGameId, orientationParam, resetAndSetGamePgn]);
+  }, [
+    gameFromUrl,
+    lichessGameId,
+    liveGameId,
+    orientationParam,
+    resetAndSetGamePgn,
+  ]);
 
   useEffect(() => {
     const eventHandler = (event: MessageEvent) => {
