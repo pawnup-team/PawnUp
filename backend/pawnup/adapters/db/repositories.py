@@ -1,15 +1,20 @@
+from collections.abc import Callable
 from uuid import UUID
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from pawnup.adapters.db.models import GameRow, MoveRow, RatingRow, UserRow
+from pawnup.domain.glicko2 import Glicko2Rating
 from pawnup.domain.termination import Result, Termination
 from pawnup.ports import (
     GameRecord,
     MoveRecord,
     ParticipantRef,
+    RatingChanges,
+    SideRatingChange,
     UsernameTaken,
     UserRecord,
 )
@@ -63,7 +68,13 @@ def _game(row: GameRow, moves: list[MoveRow]) -> GameRecord:
             MoveRecord(m.ply, m.uci, m.san, m.white_clock_ms, m.black_clock_ms)
             for m in sorted(moves, key=lambda m: m.ply)
         ],
+        white_rating=_change(row.white_rating_before, row.white_rating_after),
+        black_rating=_change(row.black_rating_before, row.black_rating_after),
     )
+
+
+def _change(before: float | None, after: float | None) -> tuple[float, float] | None:
+    return None if before is None or after is None else (before, after)
 
 
 class SqlGameRepository:
@@ -152,3 +163,73 @@ class SqlRatingRepository:
                     RatingRow.user_id == user_id, RatingRow.category == category
                 )
             )
+
+    def apply_game(
+        self,
+        game_id: UUID,
+        category: str,
+        compute: Callable[[Glicko2Rating, Glicko2Rating], tuple[Glicko2Rating, Glicko2Rating]],
+    ) -> RatingChanges | None:
+        with self._sessions.begin() as session:  # one transaction: commit at the end, or nothing
+            game = session.scalar(select(GameRow).where(GameRow.id == game_id).with_for_update())
+            white_id, black_id = (game.white_user_id, game.black_user_id) if game else (None, None)
+            if (
+                game is None
+                or game.status != "finished"
+                or not game.rated
+                or white_id is None
+                or black_id is None
+                or white_id == black_id
+                or game.white_rating_before is not None  # already applied
+            ):
+                return None
+            for user_id in (white_id, black_id):  # a first game: start from the defaults
+                session.execute(
+                    pg_insert(RatingRow)
+                    .values(user_id=user_id, category=category)
+                    .on_conflict_do_nothing()
+                )
+            rows = {
+                row.user_id: row
+                for row in session.scalars(
+                    select(RatingRow)
+                    .where(
+                        RatingRow.user_id.in_([white_id, black_id]),
+                        RatingRow.category == category,
+                    )
+                    .order_by(RatingRow.user_id)  # one lock order everywhere: no deadlock
+                    .with_for_update()
+                )
+            }
+            white, black = rows[white_id], rows[black_id]
+            before = (_glicko(white), _glicko(black))
+            after = compute(*before)
+            for row, new in ((white, after[0]), (black, after[1])):
+                row.rating, row.rating_deviation, row.volatility = (
+                    new.rating, new.deviation, new.volatility,
+                )  # fmt: skip
+                row.games_count += 1
+            game.white_rating_before, game.white_rating_after = before[0].rating, after[0].rating
+            game.black_rating_before, game.black_rating_after = before[1].rating, after[1].rating
+            return RatingChanges(
+                SideRatingChange(before[0].rating, after[0].rating, after[0].provisional),
+                SideRatingChange(before[1].rating, after[1].rating, after[1].provisional),
+            )
+
+    def unapplied_game_ids(self) -> list[UUID]:
+        with self._sessions() as session:
+            return list(
+                session.scalars(
+                    select(GameRow.id).where(
+                        GameRow.status == "finished",
+                        GameRow.rated,
+                        GameRow.white_user_id.is_not(None),
+                        GameRow.black_user_id.is_not(None),
+                        GameRow.white_rating_before.is_(None),
+                    )
+                )
+            )
+
+
+def _glicko(row: RatingRow) -> Glicko2Rating:
+    return Glicko2Rating(row.rating, row.rating_deviation, row.volatility)
