@@ -143,6 +143,40 @@ export const fetchLeaderboard = (category: string) =>
     `/leaderboard?category=${encodeURIComponent(category)}`
   );
 
+export interface ProfileRating {
+  category: string;
+  rating: number;
+  provisional: boolean;
+  gamesCount: number;
+}
+
+export interface ProfileGame {
+  gameId: string;
+  opponent: string;
+  opponentIsGuest: boolean;
+  /** the profile user's color */
+  color: "w" | "b";
+  timeControl: string;
+  rated: boolean;
+  result: string;
+  termination: string;
+  ratingBefore: number | null;
+  ratingAfter: number | null;
+  finishedAt: string | null;
+}
+
+export interface Profile {
+  username: string;
+  joinedAt: string;
+  ratings: ProfileRating[];
+  record: { wins: number; losses: number; draws: number };
+  recentGames: ProfileGame[];
+}
+
+/** A registered user's public profile; a 404 ApiError for an unknown user or a Guest. */
+export const fetchProfile = (username: string) =>
+  apiRequest<Profile>(`/users/${encodeURIComponent(username)}`);
+
 export const pingHealth = (fetchImpl: typeof fetch = fetch): Promise<boolean> =>
   fetchImpl(`${API_URL}/health`)
     .then((r) => r.ok)
