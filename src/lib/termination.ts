@@ -118,12 +118,18 @@ export const deriveTermination = (
   return undefined;
 };
 
-/** Human wording of a game end, e.g. "Ana won by checkmate" or "Draw by stalemate". */
+/**
+ * Human wording of a game end, e.g. "Ana won by checkmate" or "Draw by stalemate". The winner is
+ * named by name unless both players share a name (two Guests): then by color.
+ */
 export const describeTermination = (
   { result, termination }: GameEnd,
   names: { white: string; black: string }
 ): string => {
-  const winner = result === Result.WhiteWins ? names.white : names.black;
+  const same = names.white === names.black;
+  const white = same ? "White" : names.white;
+  const black = same ? "Black" : names.black;
+  const winner = result === Result.WhiteWins ? white : black;
 
   switch (termination) {
     case Termination.Checkmate:

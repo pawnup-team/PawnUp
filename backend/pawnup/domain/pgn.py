@@ -25,9 +25,13 @@ _WIN_TEXT = {
 
 
 def describe_termination(result: Result, termination: Termination, white: str, black: str) -> str:
-    """Human wording of how a game ended, as src/lib/termination.ts describeTermination."""
+    """Human wording of how a game ended, as src/lib/termination.ts describeTermination.
+    The winner is named by name, unless both players have the same name (two Guests): then by
+    color, so "Guest won by resignation" cannot leave it unclear who won."""
     if result is Result.DRAW:
         return _DRAW_TEXT[termination]
+    if white == black:
+        white, black = "White", "Black"
     winner = white if result is Result.WHITE_WINS else black
     if termination is Termination.TIMEOUT:
         return f"{winner} won on time"

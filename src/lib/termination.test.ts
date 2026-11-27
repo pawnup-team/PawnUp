@@ -144,6 +144,22 @@ describe("deriveTermination", () => {
 describe("describeTermination", () => {
   const names = { white: "Ana", black: "Ben" };
 
+  it("names the winner by color when both players have the same name", () => {
+    const guests = { white: "Guest", black: "Guest" };
+    expect(
+      describeTermination(
+        { result: Result.BlackWins, termination: Termination.Resignation },
+        guests
+      )
+    ).toBe("Black won by resignation");
+    expect(
+      describeTermination(
+        { result: Result.WhiteWins, termination: Termination.Timeout },
+        guests
+      )
+    ).toBe("White won on time");
+  });
+
   it("names the winner for decisive ends", () => {
     const end = (termination: Termination, result: Result) => ({
       result,

@@ -81,6 +81,30 @@ def test_describe_termination_uses_the_frontend_wording():
     assert describe_termination(Result.DRAW, Termination.STALEMATE, "A", "B") == "Draw by stalemate"
 
 
+def test_two_players_with_the_same_name_are_told_apart_by_color():
+    assert (
+        describe_termination(Result.BLACK_WINS, Termination.RESIGNATION, "Guest", "Guest")
+        == "Black won by resignation"
+    )
+    assert (
+        describe_termination(Result.WHITE_WINS, Termination.TIMEOUT, "Guest", "Guest")
+        == "White won on time"
+    )
+    assert (
+        describe_termination(Result.WHITE_WINS, Termination.CHECKMATE, "ana", "Guest")
+        == "ana won by checkmate"
+    )
+
+
+def test_the_pgn_of_two_guests_names_the_winner_by_color(env):  # noqa: F811
+    games = env.runtime.games
+    first, second = Seat("g-1", True), Seat("g-2", True)
+    game_id = games.start_game(first, second, "3+0", rated=False)
+    games.resign(game_id, second.participant_id)
+    pgn = env.client.get(f"/games/{game_id}/pgn").text
+    assert '[Termination "White won by resignation"]' in pgn and '[White "Guest"]' in pgn
+
+
 def test_a_game_from_a_custom_position_gets_fen_headers():
     fen = "4k3/8/8/8/8/8/8/R3K3 w - - 0 1"
     pgn = game_to_pgn(fen, ["a1a8"], "A", "B", "5+0", None, None)
