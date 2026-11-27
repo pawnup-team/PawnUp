@@ -1,3 +1,4 @@
+import type { GameState } from "@/types/live";
 import { clearSession } from "./session";
 
 export const API_URL =
@@ -117,6 +118,10 @@ export const playAsGuest = () =>
 
 export const fetchMe = (token: string) =>
   apiRequest<Participant>("/auth/me", { token });
+
+/** A game as the server describes it (public), the same shape as the socket's game_state. */
+export const fetchGameState = (gameId: string) =>
+  apiRequest<GameState>(`/games/${encodeURIComponent(gameId)}`);
 
 /** The PGN of a live or finished game (public). */
 export const fetchGamePgn = (gameId: string) =>
