@@ -64,6 +64,17 @@ class GameRow(Base):
             name="ck_games_rated_needs_two_users",
         ),
         Index("ix_games_status", "status"),
+        Index("ix_games_white_user", "white_user_id"),
+        Index("ix_games_black_user", "black_user_id"),
+        # The rating change of a rated game is recorded all together or not at all: its presence
+        # is the "ratings applied" marker that makes applying them idempotent (see
+        # SqlRatingRepository.apply_game).
+        CheckConstraint(
+            "(white_rating_before IS NULL) = (white_rating_after IS NULL) "
+            "AND (white_rating_after IS NULL) = (black_rating_before IS NULL) "
+            "AND (black_rating_before IS NULL) = (black_rating_after IS NULL)",
+            name="ck_games_rating_change_all_or_none",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -79,6 +90,10 @@ class GameRow(Base):
     start_fen: Mapped[str] = mapped_column(String(100), nullable=False)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    white_rating_before: Mapped[float | None] = mapped_column(Float)
+    white_rating_after: Mapped[float | None] = mapped_column(Float)
+    black_rating_before: Mapped[float | None] = mapped_column(Float)
+    black_rating_after: Mapped[float | None] = mapped_column(Float)
 
 
 class MoveRow(Base):
@@ -99,6 +114,7 @@ class MoveRow(Base):
 
 class RatingRow(Base):
     __tablename__ = "ratings"
+    __table_args__ = (Index("ix_ratings_category_rating", "category", "rating"),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
