@@ -7,13 +7,15 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from pawnup.adapters.db.models import GameRow, MoveRow, RatingRow, UserRow
-from pawnup.domain.glicko2 import Glicko2Rating
+from pawnup.domain.glicko2 import PROVISIONAL_ABOVE, Glicko2Rating
 from pawnup.domain.termination import Result, Termination
 from pawnup.ports import (
     GameRecord,
+    LeaderboardEntry,
     MoveRecord,
     ParticipantRef,
     RatingChanges,
+    RatingEntry,
     SideRatingChange,
     UsernameTaken,
     UserRecord,
@@ -229,6 +231,32 @@ class SqlRatingRepository:
                     )
                 )
             )
+
+    def leaderboard(self, category: str, limit: int) -> list[LeaderboardEntry]:
+        with self._sessions() as session:
+            rows = session.execute(
+                select(
+                    UserRow.username,
+                    RatingRow.rating,
+                    RatingRow.rating_deviation,
+                    RatingRow.games_count,
+                )
+                .join(UserRow, UserRow.id == RatingRow.user_id)
+                .where(RatingRow.category == category, RatingRow.games_count >= 1)
+                .order_by(RatingRow.rating.desc(), RatingRow.games_count.desc(), UserRow.username)
+                .limit(limit)
+            ).all()
+        return [LeaderboardEntry(u, r, d > PROVISIONAL_ABOVE, n) for u, r, d, n in rows]
+
+    def ratings_of(self, user_id: UUID) -> list[RatingEntry]:
+        with self._sessions() as session:
+            rows = session.scalars(
+                select(RatingRow).where(RatingRow.user_id == user_id, RatingRow.games_count >= 1)
+            ).all()
+        return [
+            RatingEntry(r.category, r.rating, r.rating_deviation > PROVISIONAL_ABOVE, r.games_count)
+            for r in rows
+        ]
 
 
 def _glicko(row: RatingRow) -> Glicko2Rating:

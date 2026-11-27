@@ -110,6 +110,24 @@ class SideRatingChange:
 
 
 @dataclass(frozen=True)
+class RatingEntry:
+    """A user's Rating in one Rating Category, as the Leaderboard and the Profile show it."""
+
+    category: str
+    rating: float
+    provisional: bool
+    games_count: int
+
+
+@dataclass(frozen=True)
+class LeaderboardEntry:
+    username: str
+    rating: float
+    provisional: bool
+    games_count: int
+
+
+@dataclass(frozen=True)
 class RatingChanges:
     white: SideRatingChange
     black: SideRatingChange
@@ -138,4 +156,13 @@ class RatingRepository(Protocol):
 
     def unapplied_game_ids(self) -> list[UUID]:
         """Finished rated games between two users whose ratings were never applied (a crash)."""
+        ...
+
+    def leaderboard(self, category: str, limit: int) -> list[LeaderboardEntry]:
+        """The best Ratings in a Rating Category, best first. Only users with a rated game in it;
+        provisional ones are included and marked."""
+        ...
+
+    def ratings_of(self, user_id: UUID) -> list[RatingEntry]:
+        """The user's Rating in each Rating Category they have played rated games in."""
         ...

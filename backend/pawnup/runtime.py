@@ -19,6 +19,7 @@ class Runtime:
     matchmaking: Matchmaking
     hub: Hub
     ratings: RatingService
+    rating_repo: RatingRepository  # the read side: Leaderboard and Profile
 
 
 def build_runtime(
@@ -31,7 +32,9 @@ def build_runtime(
     rating_service = RatingService(ratings, games)
     service = GameService(games, users, time, on_finished=rating_service.apply)
     matchmaking = Matchmaking(service, ratings, time, rng)
-    return Runtime(users, service, matchmaking, Hub(service, matchmaking, time), rating_service)
+    return Runtime(
+        users, service, matchmaking, Hub(service, matchmaking, time), rating_service, ratings
+    )
 
 
 def sql_runtime() -> Runtime:

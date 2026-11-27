@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from pawnup.adapters.api.auth import router as auth_router
 from pawnup.adapters.api.games import router as games_router
+from pawnup.adapters.api.leaderboard import router as leaderboard_router
 from pawnup.adapters.ws.endpoint import serve
 from pawnup.config import Settings, get_settings
 from pawnup.runtime import Runtime, sql_runtime
@@ -34,6 +35,7 @@ def create_app(runtime: Runtime | None = None, ticker: bool = True) -> FastAPI:
     )
     app.include_router(auth_router)
     app.include_router(games_router)
+    app.include_router(leaderboard_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:
