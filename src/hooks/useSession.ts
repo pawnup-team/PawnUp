@@ -1,6 +1,7 @@
 import { atom, useAtom } from "jotai";
 import { useCallback, useEffect } from "react";
 import { ApiError, fetchMe, TokenResponse } from "@/lib/api";
+import { getLiveConnection } from "@/lib/live/connection";
 import { clearSession, loadSession, saveSession, Session } from "@/lib/session";
 
 // undefined = not read from storage yet, null = signed out
@@ -23,11 +24,16 @@ export function useSession() {
       });
   }, [session, setSession]);
 
+  // the shared socket belongs to one identity: drop it whenever the identity changes
   const signIn = useCallback(
-    (response: TokenResponse) => setSession(saveSession(response)),
+    (response: TokenResponse) => {
+      getLiveConnection().stop();
+      setSession(saveSession(response));
+    },
     [setSession]
   );
   const signOut = useCallback(() => {
+    getLiveConnection().stop();
     clearSession();
     setSession(null);
   }, [setSession]);
