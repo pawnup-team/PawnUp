@@ -226,15 +226,10 @@ export default function Lobby() {
                 gap: 2,
               }}
             >
-              <Box>
-                <Typography variant="h2" component="p">
-                  You have a game in progress
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Your clock is running. Return before the Abandonment Timeout
-                  ends.
-                </Typography>
-              </Box>
+              <Typography variant="h2" component="p">
+                Your game is still running. Go back now, or you&apos;ll lose it
+                by abandonment.
+              </Typography>
               <Button
                 component={NextLink}
                 href={`/game?id=${encodeURIComponent(activeGameId)}`}
