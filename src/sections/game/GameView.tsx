@@ -45,6 +45,14 @@ export default function GameView({
     return () => observer.disconnect();
   }, []);
 
+  // When the server refuses our move the board snaps back; if that happens while the piece is
+  // still sliding, react-chessboard can leave a stale piece layer over the square and block the
+  // next click. A fresh board after every rejection avoids it (and clears any selection).
+  const [boardKey, setBoardKey] = useState(0);
+  useEffect(() => {
+    if (state.notice) setBoardKey((k) => k + 1);
+  }, [state.notice]);
+
   // a sound for every move the server confirms (not for the game we just loaded)
   const seenMoves = useRef<number | null>(null);
   useEffect(() => {
@@ -133,6 +141,7 @@ export default function GameView({
           }}
         >
           <ControlledBoard
+            key={boardKey}
             id="LiveGameBoard"
             fen={displayFen(state)}
             orientation={color === "b" ? Color.Black : Color.White}
