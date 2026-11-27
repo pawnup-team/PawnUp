@@ -1,3 +1,4 @@
+import { formatClock } from "@/lib/live/clock";
 import {
   Button,
   CircularProgress,
@@ -9,15 +10,21 @@ import {
 interface Props {
   timeControl: string;
   rated: boolean;
+  /** seconds this Seek has waited in the queue */
+  elapsedSeconds: number;
+  /** the connection dropped while seeking; the Seek is sent again when it is back */
+  reconnecting: boolean;
   onCancel: () => void;
 }
 
-/**
- * The "seeking" state: shown while a Seek waits in the queue.
- * STATIC PREVIEW: nothing is sent to the server yet. The WebSocket `seek` / `cancel_seek`
- * messages are wired in Session 5b; until then the note below says so honestly.
- */
-export default function SeekingCard({ timeControl, rated, onCancel }: Props) {
+/** The "seeking" state: this Seek is waiting in the server's queue for an opponent. */
+export default function SeekingCard({
+  timeControl,
+  rated,
+  elapsedSeconds,
+  reconnecting,
+  onCancel,
+}: Props) {
   return (
     <Paper
       variant="outlined"
@@ -47,7 +54,12 @@ export default function SeekingCard({ timeControl, rated, onCancel }: Props) {
               Seeking a {timeControl} {rated ? "rated" : "casual"} game
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Preview only: matchmaking connects in the next update.
+              {reconnecting
+                ? "Connection lost. Reconnecting, then seeking again."
+                : "Waiting for an opponent with the same Time Control."}{" "}
+              <span className="tabular">
+                {formatClock(elapsedSeconds * 1000).replace(/\.\d$/, "")}
+              </span>
             </Typography>
           </Stack>
         </Stack>

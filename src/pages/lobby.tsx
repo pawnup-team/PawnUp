@@ -1,22 +1,32 @@
 import { PageTitle } from "@/components/pageTitle";
 import { BRAND_NAME } from "@/constants";
+import { useLiveConnection } from "@/hooks/useLiveConnection";
+import { useNow } from "@/hooks/useNow";
 import { useSession } from "@/hooks/useSession";
+import { ApiError, playAsGuest } from "@/lib/api";
 import type { LobbyTimeControl } from "@/lib/timeControls";
+import ConnectionNote from "@/sections/lobby/connectionNote";
+import {
+  SEEK_ERROR_CODES,
+  seekErrorMessage,
+} from "@/sections/lobby/seekErrors";
 import SeekingCard from "@/sections/lobby/seekingCard";
 import TimeControlGrid from "@/sections/lobby/timeControlGrid";
 import {
+  Alert,
   Box,
   Button,
   Chip,
   Paper,
   Stack,
+  Theme,
   ToggleButton,
   ToggleButtonGroup,
-  Theme,
   Typography,
 } from "@mui/material";
 import NextLink from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/router";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // Three states that must not look alike: selected (accent edge), available but not selected
 // (full-strength text, solid edge) and unavailable to a Guest (dimmed text, dashed edge).
@@ -44,19 +54,104 @@ const gameTypeButtonSx = {
   },
 };
 
+interface WantedSeek {
+  timeControl: LobbyTimeControl;
+  rated: boolean;
+}
+
 /**
- * The Lobby: where a user creates a Seek. Layout only; the Seek itself is wired to the
- * WebSocket in Session 5b. Clicking a Time Control shows the seeking state as a preview.
+ * The Lobby: where a user creates a Seek. Clicking a Time Control sends `seek`; the server's
+ * `seek_queued` shows the seeking card; `game_start` takes both players to /game. The queue
+ * lives on the server, so a dropped connection loses the Seek and we send it again on reconnect.
  */
 export default function Lobby() {
-  const { session, ready } = useSession();
+  const { connection, status, session, ready } = useLiveConnection();
+  const { signIn } = useSession();
+  const router = useRouter();
   const [rated, setRated] = useState(false);
-  const [seeking, setSeeking] = useState<LobbyTimeControl | null>(null);
+  const [queued, setQueued] = useState<(WantedSeek & { since: number }) | null>(
+    null
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [activeGameId, setActiveGameId] = useState<string | null>(null);
+  const [guestBusy, setGuestBusy] = useState(false);
+  const wanted = useRef<WantedSeek | null>(null); // what the player asked for, until it is over
+  const now = useNow(1000);
 
-  if (!ready) return null;
+  useEffect(() => {
+    setActiveGameId(connection.getActiveGameId());
+    return connection.subscribe((message) => {
+      setActiveGameId(connection.getActiveGameId());
+      switch (message.type) {
+        case "seek_queued":
+          setQueued({
+            timeControl: message.timeControl as LobbyTimeControl,
+            rated: message.rated,
+            since: Date.now(),
+          });
+          break;
+        case "seek_cancelled":
+          setQueued(null);
+          break;
+        case "game_start":
+          wanted.current = null;
+          router.push({ pathname: "/game", query: { id: message.gameId } });
+          break;
+        case "error":
+          if (SEEK_ERROR_CODES.includes(message.code)) {
+            wanted.current = null;
+            setQueued(null);
+            setError(seekErrorMessage(message.code, message.message));
+          }
+          break;
+      }
+    });
+  }, [connection, router]);
+
+  // the server forgets a Seek when the socket drops: send it again once we are back
+  useEffect(() => {
+    if (status === "connected" && wanted.current)
+      connection.send({ type: "seek", ...wanted.current });
+  }, [connection, status]);
 
   const isGuest = session?.participant.is_guest ?? false;
   const effectiveRated = rated && !isGuest;
+  const connected = status === "connected";
+  const seeking = queued ?? wanted.current;
+
+  const choose = useCallback(
+    (timeControl: LobbyTimeControl) => {
+      setError(null);
+      const seek = { timeControl, rated: effectiveRated };
+      if (!connection.send({ type: "seek", ...seek })) {
+        setError("Not connected yet. Try again in a moment.");
+        return;
+      }
+      wanted.current = seek;
+      setQueued({ ...seek, since: Date.now() });
+    },
+    [connection, effectiveRated]
+  );
+
+  const cancel = () => {
+    wanted.current = null;
+    setQueued(null);
+    connection.send({ type: "cancel_seek" });
+  };
+
+  const continueAsGuest = async () => {
+    setGuestBusy(true);
+    setError(null);
+    try {
+      signIn(await playAsGuest());
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Something went wrong.");
+    } finally {
+      setGuestBusy(false);
+    }
+  };
+
+  if (!ready) return null;
 
   return (
     <Box sx={{ maxWidth: 720, mx: "auto", py: { xs: 1, sm: 3 } }}>
@@ -88,19 +183,76 @@ export default function Lobby() {
             Sign in to play online
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 2.5 }}>
-            Log in, register, or continue as a Guest. Guests play casual games.
+            Log in or register, or continue as a Guest. Guests play casual
+            games.
           </Typography>
-          <Button
-            component={NextLink}
-            href="/login"
-            variant="contained"
-            size="large"
-          >
-            Log in or play as Guest
-          </Button>
+          {error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {error}
+            </Alert>
+          )}
+          <Stack direction={{ xs: "column", sm: "row" }} gap={1.5}>
+            <Button
+              component={NextLink}
+              href="/login"
+              variant="contained"
+              size="large"
+            >
+              Log in or register
+            </Button>
+            <Button
+              variant="outlined"
+              size="large"
+              onClick={continueAsGuest}
+              disabled={guestBusy}
+            >
+              Play as Guest
+            </Button>
+          </Stack>
         </Paper>
       ) : (
         <Stack gap={3}>
+          {activeGameId && (
+            <Paper
+              variant="outlined"
+              sx={{
+                p: 2.5,
+                borderRadius: 3,
+                borderColor: "primary.main",
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                alignItems: { xs: "stretch", sm: "center" },
+                justifyContent: "space-between",
+                gap: 2,
+              }}
+            >
+              <Box>
+                <Typography variant="h2" component="p">
+                  You have a game in progress
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Your clock is running. Return before the Abandonment Timeout
+                  ends.
+                </Typography>
+              </Box>
+              <Button
+                component={NextLink}
+                href={`/game?id=${encodeURIComponent(activeGameId)}`}
+                variant="contained"
+                size="large"
+              >
+                Return to your game
+              </Button>
+            </Paper>
+          )}
+
+          <ConnectionNote status={status} />
+          {error && (
+            <Alert severity="error" onClose={() => setError(null)}>
+              {error}
+            </Alert>
+          )}
+
           <Box>
             <ToggleButtonGroup
               exclusive
@@ -141,16 +293,22 @@ export default function Lobby() {
 
           {seeking && (
             <SeekingCard
-              timeControl={seeking}
-              rated={effectiveRated}
-              onCancel={() => setSeeking(null)}
+              timeControl={seeking.timeControl}
+              rated={seeking.rated}
+              elapsedSeconds={
+                queued
+                  ? Math.max(0, Math.floor((now - queued.since) / 1000))
+                  : 0
+              }
+              reconnecting={!connected}
+              onCancel={cancel}
             />
           )}
 
           <TimeControlGrid
-            selected={seeking}
-            disabled={seeking !== null}
-            onChoose={setSeeking}
+            selected={seeking?.timeControl ?? null}
+            disabled={seeking !== null || !connected}
+            onChoose={choose}
           />
         </Stack>
       )}
