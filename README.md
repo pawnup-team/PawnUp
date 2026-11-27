@@ -2,7 +2,7 @@
 
 A web chess app: play other people with server-enforced moves and clocks, or play Stockfish and analyse games in your browser.
 
-**Live URL:** coming soon
+**Live URL:** https://pawn-up.vercel.app
 
 ## Run it locally (Windows)
 
