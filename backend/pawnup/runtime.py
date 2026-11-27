@@ -6,7 +6,13 @@ from dataclasses import dataclass
 
 from pawnup.adapters.system import SystemTimeSource
 from pawnup.adapters.ws.hub import Hub
-from pawnup.ports import GameRepository, RatingRepository, TimeSource, UserRepository
+from pawnup.ports import (
+    GameRepository,
+    ProfileRepository,
+    RatingRepository,
+    TimeSource,
+    UserRepository,
+)
 from pawnup.services.game_service import GameService
 from pawnup.services.matchmaking_service import Matchmaking, RandomSource
 from pawnup.services.rating_service import RatingService
@@ -20,6 +26,7 @@ class Runtime:
     hub: Hub
     ratings: RatingService
     rating_repo: RatingRepository  # the read side: Leaderboard and Profile
+    profiles: ProfileRepository | None = None
 
 
 def build_runtime(
@@ -28,17 +35,20 @@ def build_runtime(
     ratings: RatingRepository,
     time: TimeSource,
     rng: RandomSource,
+    profiles: ProfileRepository | None = None,
 ) -> Runtime:
     rating_service = RatingService(ratings, games)
     service = GameService(games, users, time, on_finished=rating_service.apply)
     matchmaking = Matchmaking(service, ratings, time, rng)
     return Runtime(
-        users, service, matchmaking, Hub(service, matchmaking, time), rating_service, ratings
-    )
+        users, service, matchmaking, Hub(service, matchmaking, time), rating_service, ratings,
+        profiles,
+    )  # fmt: skip
 
 
 def sql_runtime() -> Runtime:
     from pawnup.adapters.api.deps import session_factory
+    from pawnup.adapters.db.profile import SqlProfileRepository
     from pawnup.adapters.db.repositories import (
         SqlGameRepository,
         SqlRatingRepository,
@@ -52,4 +62,5 @@ def sql_runtime() -> Runtime:
         SqlRatingRepository(sessions),
         SystemTimeSource(),
         random.Random(),
+        SqlProfileRepository(sessions),
     )

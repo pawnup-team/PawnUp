@@ -133,6 +133,39 @@ class RatingChanges:
     black: SideRatingChange
 
 
+@dataclass(frozen=True)
+class ProfileGame:
+    """One finished game in a user's history, from that user's point of view."""
+
+    game_id: UUID
+    opponent: str  # a username, or "Guest"
+    opponent_is_guest: bool
+    color: str  # the user's color: "w" or "b"
+    time_control: str
+    rated: bool
+    result: Result
+    termination: Termination
+    rating_change: tuple[float, float] | None  # the user's Rating (before, after); rated only
+    finished_at: datetime | None
+
+
+@dataclass(frozen=True)
+class GameCounts:
+    wins: int
+    losses: int
+    draws: int
+
+
+class ProfileRepository(Protocol):
+    def counts(self, user_id: UUID) -> GameCounts:
+        """Wins, losses and draws over all the user's finished games."""
+        ...
+
+    def recent_games(self, user_id: UUID, limit: int) -> list[ProfileGame]:
+        """The user's most recently finished games, newest first."""
+        ...
+
+
 class RatingRepository(Protocol):
     def get_rating(self, user_id: UUID, category: str) -> float | None:
         """The user's rating in one Rating Category, or None if they have never played it."""
