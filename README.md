@@ -33,6 +33,8 @@ npm run lint; npm test; npm run build
 
 CI runs the same checks on every push (`.github/workflows/ci.yml`).
 
+Usage report (read-only counts and dates, no personal data): `$env:DATABASE_URL="<url>"; $env:TEAM_USERNAMES="name1,name2"; cd backend; .venv\Scripts\python scripts\usage_report.py`.
+
 ## Project structure
 
 - `src/` – Next.js 16 frontend (Pages Router, static export): analysis, play vs Stockfish, login.
