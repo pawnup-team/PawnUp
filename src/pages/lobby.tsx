@@ -3,7 +3,7 @@ import { BRAND_NAME } from "@/constants";
 import { useLiveConnection } from "@/hooks/useLiveConnection";
 import { useNow } from "@/hooks/useNow";
 import { useSession } from "@/hooks/useSession";
-import { ApiError, playAsGuest } from "@/lib/api";
+import { ApiError, fetchProfile, playAsGuest } from "@/lib/api";
 import type { LobbyTimeControl } from "@/lib/timeControls";
 import ConnectionNote from "@/sections/lobby/connectionNote";
 import {
@@ -115,6 +115,27 @@ export default function Lobby() {
   }, [connection, status]);
 
   const isGuest = session?.participant.is_guest ?? false;
+
+  // a registered user sees their Rating beside each Rating Category (Guests have none)
+  const username = isGuest ? null : (session?.participant.username ?? null);
+  const [ratings, setRatings] = useState<
+    Record<string, { rating: number; provisional: boolean }>
+  >({});
+  useEffect(() => {
+    setRatings({});
+    if (!username) return;
+    let stale = false;
+    fetchProfile(username)
+      .then(
+        ({ ratings: list }) =>
+          !stale &&
+          setRatings(Object.fromEntries(list.map((r) => [r.category, r])))
+      )
+      .catch(() => {}); // the Ratings are a nicety: the Lobby works without them
+    return () => {
+      stale = true;
+    };
+  }, [username]);
   const effectiveRated = rated && !isGuest;
   const connected = status === "connected";
   const seeking = queued ?? wanted.current;
@@ -304,6 +325,7 @@ export default function Lobby() {
             selected={seeking?.timeControl ?? null}
             disabled={seeking !== null || !connected}
             onChoose={choose}
+            ratings={ratings}
           />
         </Stack>
       )}

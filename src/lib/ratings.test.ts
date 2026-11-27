@@ -16,5 +16,6 @@ describe("ratings on screen", () => {
   it("writes a Rating Change as before → after (delta), consistently rounded", () => {
     expect(formatRatingChange(1500, 1662.4)).toBe("1500 → 1662 (+162)");
     expect(formatRatingChange(1499.6, 1337.5)).toBe("1500 → 1338 (−162)");
+    expect(formatRatingChange(1500, 1662.4, true)).toBe("1500 → 1662? (+162)");
   });
 });

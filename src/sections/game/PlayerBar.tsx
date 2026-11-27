@@ -1,6 +1,7 @@
 import { formatClock } from "@/lib/live/clock";
 import { sideColors } from "@/theme";
-import { Avatar, Box, Typography } from "@mui/material";
+import { Avatar, Box, Link, Typography } from "@mui/material";
+import NextLink from "next/link";
 
 interface Props {
   name: string;
@@ -10,6 +11,8 @@ interface Props {
   /** this side's Clock is counting down right now */
   running: boolean;
   isYou?: boolean;
+  /** the registered user's username, to link their name to their profile; null for a Guest */
+  profile?: string | null;
 }
 
 /** One side of the game: who, which color, and their Clock. The Clock is drawn, never decided, here. */
@@ -19,6 +22,7 @@ export default function PlayerBar({
   clockMs,
   running,
   isYou,
+  profile,
 }: Props) {
   const low = clockMs < 10_000;
   const isWhite = colorLabel === "White";
@@ -47,7 +51,18 @@ export default function PlayerBar({
       </Avatar>
       <Box sx={{ minWidth: 0, flex: 1 }}>
         <Typography variant="subtitle1" noWrap>
-          {name}
+          {profile ? (
+            <Link
+              component={NextLink}
+              href={`/profile?u=${encodeURIComponent(profile)}`}
+              color="inherit"
+              underline="hover"
+            >
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
           {isYou ? " (you)" : ""}
         </Typography>
         <Typography variant="caption" color="text.secondary">

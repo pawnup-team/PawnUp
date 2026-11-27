@@ -79,6 +79,18 @@ export default function AccountMenu() {
           />
         </MenuItem>
         <Divider />
+        {!isGuest && username && (
+          <MenuItem
+            component={NextLink}
+            href={`/profile?u=${encodeURIComponent(username)}`}
+            onClick={close}
+          >
+            <ListItemIcon>
+              <AppIcon name="guest" fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="My profile" />
+          </MenuItem>
+        )}
         <MenuItem
           onClick={() => {
             close();

@@ -10,6 +10,10 @@ export const formatDelta = (before: number, after: number): string => {
   return delta > 0 ? `+${delta}` : `−${-delta}`;
 };
 
-/** "1500 → 1512 (+12)" */
-export const formatRatingChange = (before: number, after: number): string =>
-  `${Math.round(before)} → ${Math.round(after)} (${formatDelta(before, after)})`;
+/** "1500 → 1512 (+12)"; the new Rating carries a "?" while it is Provisional. */
+export const formatRatingChange = (
+  before: number,
+  after: number,
+  provisional = false
+): string =>
+  `${Math.round(before)} → ${formatRating(after, provisional)} (${formatDelta(before, after)})`;

@@ -18,6 +18,12 @@ import ResignButton from "./ResignButton";
 const nameOf = (players: Players | null, side: ColorCode): string =>
   (side === "w" ? players?.white : players?.black)?.username ?? "Guest";
 
+/** A registered user's profile username; Guests have no profile, so no link. */
+const profileOf = (players: Players | null, side: ColorCode): string | null => {
+  const player = side === "w" ? players?.white : players?.black;
+  return player && !player.isGuest ? (player.username ?? null) : null;
+};
+
 /** The Live Game screen: board, both Clocks, moves, status, Resign, and the end-of-game panel. */
 export default function GameView({
   live,
@@ -69,6 +75,7 @@ export default function GameView({
       clockMs={displayedClockMs(state, side, now, offset)}
       running={!finished && state.sideToMove === side}
       isYou={side === color}
+      profile={profileOf(state.players, side)}
     />
   );
 
@@ -169,6 +176,11 @@ export default function GameView({
             gameId={state.gameId}
             summary={summary}
             color={state.color}
+            ratingChanges={state.ratingChanges}
+            names={{
+              white: nameOf(state.players, "w"),
+              black: nameOf(state.players, "b"),
+            }}
           />
         )}
 

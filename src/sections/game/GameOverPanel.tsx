@@ -1,5 +1,7 @@
 import { fetchGamePgn } from "@/lib/api";
 import type { GameOverSummary } from "@/lib/live/summary";
+import { formatRatingChange } from "@/lib/ratings";
+import type { RatingChanges } from "@/types/live";
 import { Alert, Button, Paper, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
 import { useState } from "react";
@@ -9,10 +11,19 @@ interface Props {
   summary: GameOverSummary;
   /** the player's color, so Analysis opens from their side */
   color: "w" | "b" | null;
+  /** a rated game between two users: each side's Rating before and after; null otherwise */
+  ratingChanges: RatingChanges | null;
+  names: { white: string; black: string };
 }
 
 /** Shown when the server sends game_over: the Result and Termination, then what to do next. */
-export default function GameOverPanel({ gameId, summary, color }: Props) {
+export default function GameOverPanel({
+  gameId,
+  summary,
+  color,
+  ratingChanges,
+  names,
+}: Props) {
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const download = async () => {
@@ -52,6 +63,39 @@ export default function GameOverPanel({ gameId, summary, color }: Props) {
       <Typography color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
         {summary.detail}
       </Typography>
+      {ratingChanges && (
+        <Stack
+          component="dl"
+          gap={0.5}
+          aria-label="Rating changes"
+          sx={{ m: 0, mb: 2 }}
+        >
+          {(["white", "black"] as const).map((side) => (
+            <Stack
+              key={side}
+              direction="row"
+              justifyContent="space-between"
+              gap={2}
+            >
+              <Typography component="dt" noWrap>
+                {names[side]}
+                {side === (color === "w" ? "white" : "black") ? " (you)" : ""}
+              </Typography>
+              <Typography
+                component="dd"
+                className="tabular"
+                sx={{ m: 0, fontWeight: 700, whiteSpace: "nowrap" }}
+              >
+                {formatRatingChange(
+                  ratingChanges[side].before,
+                  ratingChanges[side].after,
+                  ratingChanges[side].provisional
+                )}
+              </Typography>
+            </Stack>
+          ))}
+        </Stack>
+      )}
       {downloadError && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {downloadError}

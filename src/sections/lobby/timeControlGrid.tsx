@@ -3,12 +3,15 @@ import {
   lobbyGroups,
   type LobbyTimeControl,
 } from "@/lib/timeControls";
+import { formatRating } from "@/lib/ratings";
 import { Box, ButtonBase, Typography } from "@mui/material";
 
 interface Props {
   selected: LobbyTimeControl | null;
   disabled: boolean;
   onChoose: (timeControl: LobbyTimeControl) => void;
+  /** the signed-in user's Rating in each Rating Category they have played; Guests pass none */
+  ratings?: Partial<Record<string, { rating: number; provisional: boolean }>>;
 }
 
 /** The Time Control List, grouped by Rating Category. Tiles are big enough for a thumb. */
@@ -16,6 +19,7 @@ export default function TimeControlGrid({
   selected,
   disabled,
   onChoose,
+  ratings = {},
 }: Props) {
   return (
     <Box sx={{ display: "grid", gap: 3 }}>
@@ -25,14 +29,34 @@ export default function TimeControlGrid({
           component="section"
           aria-labelledby={`tc-${category}`}
         >
-          <Typography
-            id={`tc-${category}`}
-            variant="h3"
-            component="h2"
-            sx={{ mb: 1.5 }}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              gap: 2,
+              mb: 1.5,
+            }}
           >
-            {label}
-          </Typography>
+            <Typography id={`tc-${category}`} variant="h3" component="h2">
+              {label}
+            </Typography>
+            {ratings[category] && (
+              <Typography
+                className="tabular"
+                variant="body2"
+                color="text.secondary"
+              >
+                Your rating{" "}
+                <Box component="strong" sx={{ color: "text.primary" }}>
+                  {formatRating(
+                    ratings[category].rating,
+                    ratings[category].provisional
+                  )}
+                </Box>
+              </Typography>
+            )}
+          </Box>
           <Box
             sx={{
               display: "grid",
