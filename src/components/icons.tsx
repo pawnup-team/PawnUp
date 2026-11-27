@@ -18,6 +18,12 @@ const bodies = {
     </>
   ),
   analysis: <path d="M5 20v-6M11 20V6M17 20v-9M3 20h18" />,
+  leaderboard: (
+    <>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 2.8M16 6h4v1a3 3 0 0 1-4 2.8" />
+      <path d="M12 13v4M8 20h8M10 17h4" />
+    </>
+  ),
   database: (
     <>
       <ellipse cx="12" cy="6" rx="8" ry="3" />

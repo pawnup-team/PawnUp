@@ -8,7 +8,7 @@ import { NAV_ITEMS, activeIndex } from "./navItems";
 export const BOTTOM_NAV_HEIGHT = 64;
 
 /**
- * Phone navigation: four destinations in a tab bar at the bottom of the screen, where the
+ * Phone navigation: five destinations in a tab bar at the bottom of the screen, where the
  * thumb rests. Hidden from the `sm` breakpoint up (the top bar carries the links there).
  */
 export default function BottomNav() {
@@ -47,6 +47,7 @@ export default function BottomNav() {
             icon={<AppIcon name={icon} />}
             sx={{
               minWidth: 0,
+              px: 0.5,
               color: "text.secondary",
               "&.Mui-selected": { color: "primary.main" },
               "& .MuiBottomNavigationAction-label": {

@@ -14,7 +14,7 @@ interface Props {
 }
 
 /**
- * Top bar. Desktop: logo, the four destinations, theme, account.
+ * Top bar. Desktop: logo, the five destinations, theme, account.
  * Phones: logo, theme, account only; the destinations live in the bottom tab bar (BottomNav).
  */
 export default function NavBar({ darkMode, switchDarkMode }: Props) {

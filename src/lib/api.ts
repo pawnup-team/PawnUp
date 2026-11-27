@@ -129,6 +129,20 @@ export const fetchGamePgn = (gameId: string) =>
     parse: "text",
   });
 
+export interface LeaderboardRow {
+  rank: number;
+  username: string;
+  rating: number;
+  provisional: boolean;
+  gamesCount: number;
+}
+
+/** The top 50 registered users in a Rating Category (public). */
+export const fetchLeaderboard = (category: string) =>
+  apiRequest<{ category: string; entries: LeaderboardRow[] }>(
+    `/leaderboard?category=${encodeURIComponent(category)}`
+  );
+
 export const pingHealth = (fetchImpl: typeof fetch = fetch): Promise<boolean> =>
   fetchImpl(`${API_URL}/health`)
     .then((r) => r.ok)
