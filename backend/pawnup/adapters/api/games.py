@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -41,8 +42,11 @@ def get_game(game_id: str, runtime: Rt) -> GameState:
 @router.get("/{game_id}/pgn")
 def get_pgn(game_id: str, runtime: Rt) -> PlainTextResponse:
     s = _snapshot(runtime, game_id)
+    started = datetime.fromtimestamp(s.started_ms / 1000, UTC) if s.started_ms else None
     pgn = game_to_pgn(
         s.start_fen, [m.uci for m in s.moves], _name(s.white), _name(s.black),
         s.time_control, s.result, s.termination,
+        utc_date=started.strftime("%Y.%m.%d") if started else None,
+        utc_time=started.strftime("%H:%M:%S") if started else None,
     )  # fmt: skip
     return PlainTextResponse(pgn, media_type="application/x-chess-pgn")

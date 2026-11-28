@@ -10,6 +10,7 @@ single instance). They are rebuilt from the database by `rehydrate` after a rest
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime
 from uuid import UUID, uuid4
 
 from pawnup.domain.clock import Clock, TimeSource
@@ -118,6 +119,7 @@ class GameSnapshot:
     result: Result | None
     termination: Termination | None
     start_fen: str
+    started_ms: int | None = None  # when the Game started (epoch ms); None if not known
 
 
 @dataclass(frozen=True)
@@ -148,6 +150,7 @@ class LiveSession:
     deadline_ms: dict[Color, int | None] = field(default_factory=lambda: {c: None for c in Color})
     told_opponent: dict[Color, bool] = field(default_factory=lambda: {c: False for c in Color})
     start_fen: str = ""
+    started_ms: int | None = None
 
     def seat(self, color: Color) -> Seat:
         return self.white if color is Color.WHITE else self.black
@@ -225,6 +228,7 @@ class GameService:
         session = LiveSession(
             record.id, white, black, record.time_control, record.rated, game, clock,
             moves=list(moves), turn_started_ms=now, start_fen=record.start_fen,
+            started_ms=_epoch_ms(record.started_at) if record.started_at else now,
         )  # fmt: skip
         for color in Color:  # nobody is connected yet: everyone gets a fresh Abandonment Timeout
             session.deadline_ms[color] = now + ABANDONMENT_TIMEOUT_MS
@@ -273,6 +277,7 @@ class GameService:
             self._time.now_ms(), record.status == "live", game.turn,
             self._seat(record.white), self._seat(record.black),
             record.time_control, record.rated, record.result, record.termination, record.start_fen,
+            _epoch_ms(record.started_at) if record.started_at else None,
         )  # fmt: skip
 
     def _snapshot(self, s: LiveSession) -> GameSnapshot:
@@ -281,7 +286,7 @@ class GameService:
             s.clock.remaining_ms(Color.WHITE), s.clock.remaining_ms(Color.BLACK),
             self._time.now_ms(), not s.game.is_finished, s.game.turn,
             s.white, s.black, s.time_control, s.rated, s.game.result, s.game.termination,
-            s.start_fen,
+            s.start_fen, s.started_ms,
         )  # fmt: skip
 
     def tell_absence(self, game_id: UUID, receiver: Color) -> int | None:
@@ -450,3 +455,7 @@ class GameService:
         if session is None:
             raise UnknownGame(game_id)
         return session
+
+
+def _epoch_ms(moment: datetime) -> int:
+    return int(moment.timestamp() * 1000)

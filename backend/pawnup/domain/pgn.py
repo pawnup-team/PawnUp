@@ -46,12 +46,21 @@ def game_to_pgn(
     time_control: str,
     result: Result | None,
     termination: Termination | None,
+    utc_date: str | None = None,
+    utc_time: str | None = None,
 ) -> str:
     """The PGN of a live (Result `*`) or finished game. `time_control` comes in as UL's
-    `minutes+seconds` ("5+3") and is written in the PGN-standard `seconds+seconds` ("300+3")."""
+    `minutes+seconds` ("5+3") and is written in the PGN-standard `seconds+seconds` ("300+3").
+    `utc_date` ("2026.11.28") and `utc_time` ("14:05:09") are when the Game started, in UTC, as
+    Lichess writes them; the adapter formats them, so this module never touches the wall clock."""
     game = chess.pgn.Game()
     game.headers["Event"] = PGN_EVENT
     game.headers["Site"] = PGN_SITE
+    if utc_date:
+        game.headers["Date"] = utc_date
+        game.headers["UTCDate"] = utc_date
+    if utc_time:
+        game.headers["UTCTime"] = utc_time
     game.headers["White"] = white
     game.headers["Black"] = black
     control = TimeControl.parse(time_control)

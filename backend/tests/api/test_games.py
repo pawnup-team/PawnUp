@@ -105,6 +105,28 @@ def test_the_pgn_of_two_guests_names_the_winner_by_color(env):  # noqa: F811
     assert '[Termination "White won by resignation"]' in pgn and '[White "Guest"]' in pgn
 
 
+def test_the_pgn_is_dated_in_utc_when_the_start_is_known():
+    pgn = game_to_pgn(
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", ["e2e4"], "A", "B", "3+0",
+        None, None, utc_date="2026.11.28", utc_time="14:05:09",
+    )  # fmt: skip
+    game = chess.pgn.read_game(io.StringIO(pgn))
+    assert (game.headers["Date"], game.headers["UTCDate"], game.headers["UTCTime"]) == (
+        "2026.11.28", "2026.11.28", "14:05:09",
+    )  # fmt: skip
+
+
+def test_without_a_start_the_pgn_date_stays_unknown():
+    pgn = game_to_pgn(chess.STARTING_FEN, [], "A", "B", "3+0", None, None)
+    assert '[Date "????.??.??"]' in pgn and "UTCDate" not in pgn
+
+
+def test_a_live_games_pgn_is_dated_from_when_it_started(env):  # noqa: F811
+    game_id = play(env, ["d2d4"])  # the fake clock reads 1_000_000 ms after the epoch
+    game = chess.pgn.read_game(io.StringIO(env.client.get(f"/games/{game_id}/pgn").text))
+    assert (game.headers["Date"], game.headers["UTCTime"]) == ("1970.01.01", "00:16:40")
+
+
 def test_a_game_from_a_custom_position_gets_fen_headers():
     fen = "4k3/8/8/8/8/8/8/R3K3 w - - 0 1"
     pgn = game_to_pgn(fen, ["a1a8"], "A", "B", "5+0", None, None)
