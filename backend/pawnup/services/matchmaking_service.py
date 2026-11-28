@@ -38,6 +38,16 @@ class Match:
     rated: bool
 
 
+def start_match(
+    games: GameService, rng: RandomSource, seats: tuple[Seat, Seat], time_control: str, rated: bool
+) -> Match:
+    """Start a Live Game between two Seats with random colors. The one way games begin, shared
+    by Matchmaking and Challenges, so both pair players the same way."""
+    white, black = seats if rng.random() < 0.5 else seats[::-1]
+    game_id = games.start_game(white, black, time_control, rated)
+    return Match(game_id, white, black, time_control, rated)
+
+
 class Matchmaking:
     def __init__(
         self,
@@ -79,11 +89,9 @@ class Matchmaking:
         matches = []
         for pairing in pair(seeks, self._now(), self._window):
             first, second = pairing.first, pairing.second
-            seats = [self._queue.pop(first.user_id)[1], self._queue.pop(second.user_id)[1]]
-            white, black = seats if self._rng.random() < 0.5 else seats[::-1]
+            seats = (self._queue.pop(first.user_id)[1], self._queue.pop(second.user_id)[1])
             control = str(first.time_control)
-            game_id = self._games.start_game(white, black, control, first.rated)
-            matches.append(Match(game_id, white, black, control, first.rated))
+            matches.append(start_match(self._games, self._rng, seats, control, first.rated))
         return matches
 
     def _rating(self, seat: Seat, control: TimeControl) -> int | None:
