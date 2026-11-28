@@ -37,11 +37,15 @@ Usage report (read-only counts and dates, no personal data): `$env:DATABASE_URL=
 
 ## Project structure
 
-- `src/` – Next.js 16 frontend (Pages Router, static export): analysis, play vs Stockfish, login.
-- `backend/pawnup/domain/` – pure chess rules, clocks, matchmaking, ratings eligibility. Imports only the standard library and python-chess; a test enforces it.
-- `backend/pawnup/adapters/` – the edges: HTTP (`api`), auth, Postgres (`db`). `ports.py` holds the interfaces they implement.
-- `backend/migrations/` – Alembic migrations. `shared/fixtures/` – test data used by both backend and frontend tests.
-- `UBIQUITOUS_LANGUAGE.md` – the project's vocabulary.
+- `src/` – the Next.js 16 frontend (Pages Router, static export):
+  - `/lobby` – create a Seek (Matchmaking) or a Challenge link to play a friend (`/challenge?id=`); `/game?id=` – a Live Game over the WebSocket (`src/lib/live/`: the connection, the game-state reducer, the Clock display);
+  - `/leaderboard` and `/profile?u=` – Ratings per Rating Category, record and Recent games;
+  - `/analysis`, `/computer`, `/database` – Engine Analysis, play against Stockfish, and the browser's Game Database (inherited from Chesskit).
+- `backend/pawnup/domain/` – the rules, pure: Moves and Terminations, the Clock, Matchmaking and the Rating Window, Challenges, Rating Eligibility and Glicko-2. It imports only the standard library and python-chess, and owns its own ports (the `TimeSource` the Clock reads lives in `domain/clock.py`); `backend/tests/domain/test_domain_is_pure.py` enforces it.
+- `backend/pawnup/services/` – the use cases: `GameService` (Live Games, Clocks, Abandonment, rebuild after a restart), Matchmaking, `ChallengeService` and `RatingService` (applies Glicko-2 once per Rated Game). Live Games, Seeks and Challenges are kept in memory, so the backend runs as ONE server instance.
+- `backend/pawnup/adapters/` – the edges: the WebSocket hub and message contract (`ws`), REST (`api`: auth, games, leaderboard, users, challenges), auth tokens (`auth`), Postgres repositories (`db`). `ports.py` holds the repository interfaces they implement; `runtime.py` wires everything together.
+- `backend/migrations/` – Alembic migrations. `shared/fixtures/` – test data used by both backend and frontend tests. `scripts/check_citations.py` – fails CI if a code citation in the docs stops matching.
+- `UBIQUITOUS_LANGUAGE.md` – the project's vocabulary; `DESIGN.md` – the five rules, three design decisions, the boundary and AI use; `TESTING.md` – which tests pin each rule.
 
 ## Licence and credit
 
