@@ -16,6 +16,23 @@ PawnUp is a chess web app: Live Games between Users and Guests, Ratings, and Eng
 
 Each decision names the principle it applies, as the course lectures name it, then the code before (a commit and an excerpt), the code after (file:line), and why it changed.
 
+### 1. The Rating Window is told the time; the Widening Rating Window plugs in (Sumit)
+
+**Principle: Open/Closed.** Matchmaking should be open to new Rating Window policies without editing `pair`.
+
+**Before** ([2a9cbed](https://github.com/pawnup-team/PawnUp/commit/2a9cbed), the parent of [d78a1f8](https://github.com/pawnup-team/PawnUp/commit/d78a1f8)): a Rating Window knew nothing of time, so no policy could depend on how long a Seek had waited.
+
+```python
+class RatingWindow(Protocol):
+    def allows(self, first: int, second: int) -> bool: ...
+
+def pair(seeks: list[Seek], window: RatingWindow | None = None) -> list[Pairing]:
+```
+
+**After:** the current time goes into `pair` ([matchmaking.py:69](backend/pawnup/domain/matchmaking.py#L69)) and gives the policy how long the longer-waiting Seek has waited: `RatingWindow.allows` ([matchmaking.py:29](backend/pawnup/domain/matchmaking.py#L29)), called with `waited_ms` ([matchmaking.py:62](backend/pawnup/domain/matchmaking.py#L62)). The `WideningRatingWindow` ([matchmaking.py:41](backend/pawnup/domain/matchmaking.py#L41)) is one implementation; Matchmaking chooses it in one place, `WideningRatingWindow` ([matchmaking_service.py:61](backend/pawnup/services/matchmaking_service.py#L61)).
+
+**Why:** with few Users online, a fixed ±200 window left Seeks waiting forever. The widening policy was added in [89abcaf](https://github.com/pawnup-team/PawnUp/commit/89abcaf) without touching `pair`, and the later change of its cap from 400 to 1000 ([2cb9cc0](https://github.com/pawnup-team/PawnUp/commit/2cb9cc0)) was one number, `cap` ([matchmaking.py:48](backend/pawnup/domain/matchmaking.py#L48)). Because the time is passed in, the domain still never reads the wall clock (see the Boundary).
+
 ## Boundary
 
 **Where core logic stops:** `backend/pawnup/domain/`. It holds the rules: Moves and Terminations (R2, R4), the Clock and flag (R5), Matchmaking and the Rating Window (R3), Rating Eligibility (R1), Challenges and Glicko-2. It imports only the Python standard library and python-chess.
