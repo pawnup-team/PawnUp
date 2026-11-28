@@ -46,14 +46,15 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 | **Rating Deviation** | Glicko-2's uncertainty about a Rating, between 45 and 350. | RD, confidence, uncertainty | `Glicko2Rating.deviation` — `backend/pawnup/domain/glicko2.py:29`; `MIN_DEVIATION` — `backend/pawnup/domain/glicko2.py:18` |
 | **Volatility** | Glicko-2's measure of how erratic a User's results are in one Rating Category. | sigma, variance, streakiness | `Glicko2Rating.volatility` — `backend/pawnup/domain/glicko2.py:30` |
 | **Provisional Rating** | A Rating whose Rating Deviation is above 110, shown with a "?". | unranked, placement rating, calibrating | `Glicko2Rating.provisional` — `backend/pawnup/domain/glicko2.py:33`; `PROVISIONAL_ABOVE` — `backend/pawnup/domain/glicko2.py:21` |
-| **Rating Change** | One side's Rating before and after one Rated Game. | rating delta, rating gain, points won | `RatingChanges` — `backend/pawnup/ports.py:125`; `GameOver.ratingChanges` — `backend/pawnup/adapters/ws/messages.py:186`; `formatRatingChange` — `src/lib/ratings.ts:14`; `GameRow.white_rating_before` — `backend/pawnup/adapters/db/models.py:93` |
+| **Rating Change** | One side's Rating before and after one Rated Game. | rating delta, rating gain, points won | `RatingChanges` — `backend/pawnup/ports.py:125`; `GameOver.ratingChanges` — `backend/pawnup/adapters/ws/messages.py:212`; `formatRatingChange` — `src/lib/ratings.ts:14`; `GameRow.white_rating_before` — `backend/pawnup/adapters/db/models.py:93` |
 | **Rating Category** | The bucket of a Rating, derived from the Time Control: Bullet, Blitz, Rapid or Classical. | category (alone, in UI copy), pool, ladder, queue type | `RatingCategory` — `backend/pawnup/domain/rating_category.py:12`; `rating_category` — `backend/pawnup/domain/rating_category.py:19`; `ratingCategory` — `src/lib/timeControls.ts:52` |
 | **Rating Eligibility** | The rule (R1) deciding whether a finished Game changes Ratings. | rating rule, rating guard | `changes_ratings` — `backend/pawnup/domain/rating_eligibility.py:15`; `RatingService.apply` — `backend/pawnup/services/rating_service.py:28` |
-| **Seek** | One Participant's request to be paired for a given Time Control, Rated or Casual. | queue entry, ticket, request | `Seek` — `backend/pawnup/domain/matchmaking.py:8`; `Matchmaking.seek` — `backend/pawnup/services/matchmaking_service.py:57`; `CancelSeek` — `backend/pawnup/adapters/ws/messages.py:64` |
-| **Matchmaking** | The server's pairing of two compatible Seeks into a Live Game. | queue system, auto-match | `pair` — `backend/pawnup/domain/matchmaking.py:68`; `Matchmaking` — `backend/pawnup/services/matchmaking_service.py:41` |
+| **Seek** | One Participant's request to be paired for a given Time Control, Rated or Casual. | queue entry, ticket, request | `Seek` — `backend/pawnup/domain/matchmaking.py:8`; `Matchmaking.seek` — `backend/pawnup/services/matchmaking_service.py:67`; `CancelSeek` — `backend/pawnup/adapters/ws/messages.py:64` |
+| **Matchmaking** | The server's pairing of two compatible Seeks into a Live Game (rule R3; a Challenge skips it). | queue system, auto-match | `pair` — `backend/pawnup/domain/matchmaking.py:69`; `Matchmaking` — `backend/pawnup/services/matchmaking_service.py:51`; `start_match` — `backend/pawnup/services/matchmaking_service.py:41` |
 | **Rating Window** | The largest Rating gap Matchmaking allows between two Seeks. | rating range, tolerance, bracket | `RatingWindow` — `backend/pawnup/domain/matchmaking.py:28`; `FixedRatingWindow` — `backend/pawnup/domain/matchmaking.py:33` |
-| **Widening Rating Window** | A Rating Window that grows with how long a Seek has waited, up to a cap. | expanding range, relaxing search | `WideningRatingWindow` — `backend/pawnup/domain/matchmaking.py:41` |
+| **Widening Rating Window** | A Rating Window that starts at 100, grows 10 per second a Seek has waited, and stops at 1000. | expanding range, relaxing search | `WideningRatingWindow` — `backend/pawnup/domain/matchmaking.py:41` |
 | **Time Control List** | The fixed list of Time Controls a Seek may ask for. | presets, game modes | `LOBBY_TIME_CONTROLS` — `backend/pawnup/domain/time_control.py:23`; `LOBBY_TIME_CONTROLS` — `src/lib/timeControls.ts:10` |
+| **Challenge** | An invitation from one Participant, for one Time Control, Rated or Casual, that anyone holding its link may accept to start a Live Game without Matchmaking. | invite (outside UI copy), invitation, duel, match request | `Challenge` — `backend/pawnup/domain/challenge.py:17`; `can_accept` — `backend/pawnup/domain/challenge.py:26`; `ChallengeService` — `backend/pawnup/services/challenge_service.py:63`; `CreateChallenge` — `backend/pawnup/adapters/ws/messages.py:90`; `get_challenge` — `backend/pawnup/adapters/api/challenges.py:21`; `challengeLink` — `src/lib/challenge.ts:7`; `PlayAFriend` — `src/sections/lobby/playAFriend.tsx:50`; `src/pages/challenge.tsx` |
 | **Lobby** | The page where a Participant chooses Rated or Casual and a Time Control to create a Seek. | queue page, matchmaking (for the page) | `src/pages/lobby.tsx`; `TimeControlGrid` — `src/sections/lobby/timeControlGrid.tsx:18` |
 | **Leaderboard** | The top 50 Users by Rating in one Rating Category. | rankings, top list, hall of fame | `get_leaderboard` — `backend/pawnup/adapters/api/leaderboard.py:29`; `SqlRatingRepository.leaderboard` — `backend/pawnup/adapters/db/repositories.py:235`; `src/pages/leaderboard.tsx` |
 | **Profile** | The public page of one User: their Ratings, record and Recent games. | user page, account page | `get_profile` — `backend/pawnup/adapters/api/users.py:52`; `SqlProfileRepository` — `backend/pawnup/adapters/db/profile.py:15`; `src/pages/profile.tsx` |
@@ -95,7 +96,8 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 - A **Game** has exactly one **Time Control**, which falls in exactly one **Rating Category**.
 - A **User** has at most one **Glicko-2 Rating** per **Rating Category**; it has exactly one **Rating**, one **Rating Deviation** and one **Volatility**.
 - A **Rated Game** that is finished produces exactly two **Rating Changes**, one per **Player**; a **Casual Game** produces none (rule R1).
-- A **Participant** has at most one **Seek** and at most one **Live Game** at a time; **Matchmaking** turns two **Seeks** with the same **Time Control** inside the **Rating Window** into one **Live Game** (rule R3).
+- A **Participant** has at most one **Seek**, at most one open **Challenge** and at most one **Live Game** at a time; **Matchmaking** turns two **Seeks** with the same **Time Control** inside the **Rating Window** into one **Live Game** (rule R3).
+- A **Challenge** has exactly one creator and at most one accepting **Participant**; accepting it starts exactly one **Live Game**, with no **Rating Window**. A rated **Challenge** needs two **Users** (rule R1), and it stays open only while its creator is connected, for at most 30 minutes.
 - A **Live Game** has exactly one **Clock**, holding time for both **Colors**; a **Clock** reaching zero causes a **Timeout**, or a draw against **Insufficient Material** (rule R5).
 - A **Profile** belongs to exactly one **User** and lists at most 20 **Recent games**; a **Leaderboard** lists at most 50 **Users** for exactly one **Rating Category**.
 - A **Game Eval** has one **Position Eval** per **Position**; a **Position Eval** has one or more **Lines** and at most one **Best Move**.
@@ -113,6 +115,9 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 
 > **Dev:** "Can a **Guest** create a rated **Seek**?"
 > **Domain expert:** "No. A **Guest** only plays **Casual Games**; **Matchmaking** rejects a rated **Seek** from a **Guest**, and the **Lobby** disables Rated."
+
+> **Dev:** "My friend and I are 900 points apart. Will **Matchmaking** ever pair us?"
+> **Domain expert:** "After about 80 seconds the **Widening Rating Window** reaches 900, so yes. But if you already know who you want to play, send a **Challenge**: it skips **Matchmaking** and its **Rating Window**, and the first person to accept the link plays you."
 
 > **Dev:** "A **Player**'s **Clock** hits zero but the opponent has only a king and a knight. Who won?"
 > **Domain expert:** "Nobody: that is **Insufficient Material**, so the **Timeout** is a draw, not a loss."
@@ -144,6 +149,7 @@ Each entry names the word(s), the conflict, and which one wins.
 21. **"Category"** means a **Rating Category** in code (`RatingCategory`, `category` parameters) and was also listed for the puzzle **Theme**. **Winner: Rating Category.** "Category" is never used for a Theme.
 22. **"Snapshot" vs "Position".** `GameSnapshot` is a Live Game's whole state at one moment (Position, Moves, Clocks, Players); a Position is only the board. **Winner: Position = the board at one moment.** `GameSnapshot` keeps its class name (see Code drift) and is never called a Position.
 23. **"History" vs "Game Database" vs "Recent games".** **Winner: Recent games = the 20 latest finished Games on a Profile; Game Database = the Games a person saved in their browser.** Never "history" for either.
+24. **"Invite" vs "Challenge".** The UI says "Play a friend", "Create invite link" and "invites you"; code, docs and the WebSocket contract say Challenge (`create_challenge`, `ChallengeService`). **Winner: Challenge in code and docs; "invite" only in UI copy,** as with Computer Opponent (ambiguity 13).
 
 ## Code drift
 
@@ -153,7 +159,7 @@ Reported, not renamed: places where code or UI copy still uses another word, and
 |---|---|---|---|
 | Game | `Match` | `Match` — `backend/pawnup/services/matchmaking_service.py:33` | The pairing Matchmaking returns; renaming a class at the feature freeze is riskier than the benefit (ambiguity 14). |
 | Live Game state | `GameSnapshot` | `GameSnapshot` — `backend/pawnup/services/game_service.py:105` | A read-only copy of a Live Game's state; kept at the freeze (ambiguity 22). |
-| Live Game | `room` | `Hub._rooms` — `backend/pawnup/adapters/ws/hub.py:62` | The set of sockets watching one Live Game; a socket concept, not a domain one, so kept. |
+| Live Game | `room` | `Hub._rooms` — `backend/pawnup/adapters/ws/hub.py:70` | The set of sockets watching one Live Game; a socket concept, not a domain one, so kept. |
 | User | "player" in UI copy | `src/pages/leaderboard.tsx:178` | "the player has few games" reads better to people than "the user"; there is no "Player" column header. |
 | Result | game score | `update` — `backend/pawnup/domain/glicko2.py:75` | Glicko-2's own maths term for a Result from one side (1, 0.5, 0); kept so the code matches Glickman's paper. |
 | Player (in a Live Game) | `Seat` | `Seat` — `backend/pawnup/services/game_service.py:45` | A Participant at one Color, with the name to show; kept at the freeze. |
@@ -162,6 +168,7 @@ Reported, not renamed: places where code or UI copy still uses another word, and
 | Book Move | `MoveClassification.Opening` | `MoveClassification.Opening` — `src/types/enums.ts:21` | Stored in saved evals; renaming would break them (ambiguity 5). |
 | Color | `boardOrientationAtom` (a boolean) | `boardOrientationAtom` — `src/sections/analysis/states.ts:14` | Inherited from Chesskit (ambiguity 10). |
 | Computer Opponent | `play` | `src/sections/play/` | The folder kept its Chesskit name when the page moved to `/computer`. |
+| Challenge | "invite link", "invites you" in UI copy | `PlayAFriend` — `src/sections/lobby/playAFriend.tsx:50` | Friendlier for people than "Challenge"; code and docs keep Challenge (ambiguity 24). |
 | Time Control | `5m`, `10m+5` | `getGameTimeControl` — `src/lib/chessCom.ts:92` | Chess.com's own format for imported games. |
 
 ## Not built (stretch)
@@ -170,7 +177,6 @@ Agreed words with no code yet; new code for them must use these names.
 
 - **Variant**: a rule set other than standard chess. Aliases to avoid: mode, game type.
 - **Chess960**: the Variant with 960 randomized back-rank starting positions. Aliases to avoid: Fischer Random, FRC.
-- **Challenge**: a direct invitation from one User to another to play. Aliases to avoid: invite, duel, match request.
 - **Tournament**: a scheduled competition of many Games, Swiss or Arena. Aliases to avoid: event, competition, cup.
 - **Pairing**: one Tournament assignment of two Users to a Game. Aliases to avoid: match-up, fixture.
 - **Standings**: one Tournament's ordered table. Aliases to avoid: leaderboard, rankings.
