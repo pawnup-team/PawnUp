@@ -1,6 +1,6 @@
 # Design
 
-PawnUp is a chess web app: Live Games between Users and Guests, Ratings, and Engine Analysis. This document uses the terms of [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md). Every citation points at the line that does what the sentence says; `scripts/check_citations.py` fails the build if one stops matching.
+PawnUp is a chess web app: Live Games between Users and Guests, Ratings, and Engine Analysis. This document uses the terms of [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md). Every citation names the line that does what the sentence says; `scripts/check_citations.py` fails the build if one stops matching.
 
 ## Five rules
 
@@ -71,7 +71,7 @@ service = GameService(games, users, time)                     # runtime.py
 
 **Where core logic stops:** `backend/pawnup/domain/`. It holds the rules: Moves and Terminations (R2, R4), the Clock and flag (R5), Matchmaking and the Rating Window (R3), Rating Eligibility (R1), Challenges and Glicko-2. It imports only the Python standard library and python-chess.
 
-**The other side:** FastAPI and Starlette WebSockets (`adapters/api`, `adapters/ws`), SQLAlchemy, psycopg and Postgres (`adapters/db`), asyncio, and the wall clock and randomness.
+**Beyond it:** FastAPI and Starlette WebSockets (`adapters/api`, `adapters/ws`), SQLAlchemy, psycopg and Postgres (`adapters/db`), asyncio, and the wall clock and randomness.
 
 **What it protects us from:** above all the wall clock. A rule that read the time itself could only be tested by waiting, and such a test can fail without the code changing. Next, the database and the web framework: no rule needs either to run.
 
@@ -86,11 +86,11 @@ service = GameService(games, users, time)                     # runtime.py
 ## AI use
 
 **Tools, and what for.**
-- Claude (chat): planning; writing and reviewing the prompts for each work session and the write-ups that came back.
+- Claude (chat): planning; writing and reviewing the prompt for each piece of work and the write-up that came back.
 - Claude Code: implementation, tests, browser end-to-end runs (Playwright) and screenshots.
 - Design skills used as checklists for the UI: unslop-ui, impeccable and hallmark.
 
-Most of the code was written by Claude Code under our direction: we set each task, the rules and the commit owner, and reviewed every change before it was committed. Each member can explain the lines cited under their name in this document and in TESTING.md.
+Most of the code was written by Claude Code under our direction: we set each task, the rules and the commit owner, and reviewed every change before it was committed. Each of us can explain the lines cited under their name in this document and in TESTING.md.
 
 **A suggestion we rejected.** Early in planning, the AI proposed a Chess960 rule as one of our five rules: "a Chess960 start always has bishops on opposite colors and the king between the rooks". We rejected it because Chess960 was only a stretch goal, so the rule would have lived in code that no User could reach, and the guideline asks for rules our product *enforces*. We replaced it with R4 (exactly one Result and one Termination, and they agree), which also fixed a real bug: a draw by the fifty-move rule was shown in the game recap but never written to the PGN.
 

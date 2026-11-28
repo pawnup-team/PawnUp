@@ -38,7 +38,7 @@ Usage report (read-only counts and dates, no personal data): `$env:DATABASE_URL=
 ## Project structure
 
 - `src/` – the Next.js 16 frontend (Pages Router, static export):
-  - `/lobby` – create a Seek (Matchmaking) or a Challenge link to play a friend (`/challenge?id=`); `/game?id=` – a Live Game over the WebSocket (`src/lib/live/`: the connection, the game-state reducer, the Clock display);
+  - `/lobby` – create a Seek (Matchmaking) or a Challenge link to play a friend (`/challenge?id=`); `/game?id=` – a Live Game over the WebSocket (`src/lib/live/`: the WebSocket client, the game-state reducer, the Clock display);
   - `/leaderboard` and `/profile?u=` – Ratings per Rating Category, record and Recent games;
   - `/analysis`, `/computer`, `/database` – Engine Analysis, play against Stockfish, and the browser's Game Database (inherited from Chesskit).
 - `backend/pawnup/domain/` – the rules, pure: Moves and Terminations, the Clock, Matchmaking and the Rating Window, Challenges, Rating Eligibility and Glicko-2. It imports only the standard library and python-chess, and owns its own ports (the `TimeSource` the Clock reads lives in `domain/clock.py`); `backend/tests/domain/test_domain_is_pure.py` enforces it.
@@ -49,4 +49,4 @@ Usage report (read-only counts and dates, no personal data): `$env:DATABASE_URL=
 
 ## Licence and credit
 
-AGPL-3.0-only, see `LICENSE` and `NOTICE.md`. PawnUp is a fork of [Chesskit](https://github.com/GuillaumeSD/Chesskit) by GuillaumeSD (AGPL-3.0). Source: https://github.com/pawnup-team/PawnUp
+AGPL-3.0-only, see `LICENSE` and `NOTICE.md`. PawnUp is a fork of [Chesskit](https://github.com/GuillaumeSD/Chesskit) by GuillaumeSD (AGPL-3.0). Code: https://github.com/pawnup-team/PawnUp
