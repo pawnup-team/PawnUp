@@ -38,7 +38,7 @@ describe("gameOverSummary", () => {
     ).toBe("Draw by insufficient material");
   });
 
-  it("does not guess a winner when it does not know the viewer's color", () => {
+  it("does not guess a winner when it does not know the receiver's color", () => {
     expect(gameOverSummary("1-0", "checkmate", null)).toMatchObject({
       outcome: "over",
       headline: "Game over",
