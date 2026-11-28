@@ -52,6 +52,21 @@ const result = playMove({ from: source, to: target, promotion: ... });
 
 **Why:** in a Live Game the server alone accepts or rejects a Move (R2), so a Board that applied Moves itself would show Positions the server never accepted. With the Board depending only on `onMove`, each owner decides: the Live Game sends the Move to the server as a Pending Move.
 
+### 3. Ratings plug in through GameService's `on_finished` hook (Sagar)
+
+**Principle: Dependency Inversion (and Open/Closed).** Ending a Game must not depend on how Ratings are computed or stored.
+
+**Before** ([db0643f](https://github.com/pawnup-team/PawnUp/commit/db0643f), the parent of [f5c08c3](https://github.com/pawnup-team/PawnUp/commit/f5c08c3)): the hook existed but returned nothing and was never wired, so Games ended without Rating Changes.
+
+```python
+on_finished: Callable[[FinishedGame], None] | None = None,   # game_service.py
+service = GameService(games, users, time)                     # runtime.py
+```
+
+**After:** `on_finished` ([game_service.py:168](backend/pawnup/services/game_service.py#L168)) returns the Rating Changes; `_after_ending` calls it, `_on_finished` ([game_service.py:425](backend/pawnup/services/game_service.py#L425)), and the composition root wires in the Rating service, `on_finished` ([runtime.py:45](backend/pawnup/runtime.py#L45)). `game_service.py` never imports `RatingService`. If applying Ratings fails, the failure is logged, `except` ([game_service.py:426](backend/pawnup/services/game_service.py#L426)), and the Game still ends; the Ratings are applied at the next start.
+
+**Why:** R1 and Glicko-2 live in their own service, with their own transaction and tests. Ratings were added without changing how a Game ends, and Game tests run without any Rating code.
+
 ## Boundary
 
 **Where core logic stops:** `backend/pawnup/domain/`. It holds the rules: Moves and Terminations (R2, R4), the Clock and flag (R5), Matchmaking and the Rating Window (R3), Rating Eligibility (R1), Challenges and Glicko-2. It imports only the Python standard library and python-chess.
