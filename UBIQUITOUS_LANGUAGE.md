@@ -25,13 +25,13 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 
 | Term | Definition | Aliases to avoid | Named in code at |
 |---|---|---|---|
-| **Live Game** | A Game being played on the server, which alone accepts or rejects each Move. | active game, ongoing match, room | `LiveGame` — `backend/pawnup/domain/live_game.py:45`; `LiveSession` — `backend/pawnup/services/game_service.py:137`; `reduceLiveGame` — `src/lib/live/reducer.ts:123`; `GameView` — `src/sections/game/GameView.tsx:28`; `src/pages/game.tsx` |
+| **Live Game** | A Game being played on the server, which alone accepts or rejects each Move. | active game, ongoing match, room | `LiveGame` — `backend/pawnup/domain/live_game.py:45`; `LiveSession` — `backend/pawnup/services/game_service.py:139`; `reduceLiveGame` — `src/lib/live/reducer.ts:123`; `GameView` — `src/sections/game/GameView.tsx:28`; `src/pages/game.tsx` |
 | **Participant** | Whoever is signed in to play: a User or a Guest. | client, connection, account | `Participant` — `backend/pawnup/domain/rating_eligibility.py:7`; `ParticipantRef` — `backend/pawnup/ports.py:45`; `ParticipantInfo` — `backend/pawnup/adapters/ws/messages.py:24` |
 | **Pending Move** | The Player's own Move shown on their board before the server has accepted it. | optimistic move, local move, guess | `LiveGameState.pending` — `src/lib/live/reducer.ts:40`; `playMove` — `src/hooks/useLiveGame.ts:55` |
-| **Reconnection** | A Player returning to their own Live Game after losing the connection, within the Abandonment Timeout. | resume, rejoin | `GameService.player_connected` — `backend/pawnup/services/game_service.py:383`; `JoinGame` — `backend/pawnup/adapters/ws/messages.py:68`; `reconnectDelayMs` — `src/lib/live/connection.ts:57` |
+| **Reconnection** | A Player returning to their own Live Game after losing the connection, within the Abandonment Timeout. | resume, rejoin | `GameService.player_connected` — `backend/pawnup/services/game_service.py:388`; `JoinGame` — `backend/pawnup/adapters/ws/messages.py:68`; `reconnectDelayMs` — `src/lib/live/connection.ts:57` |
 | **Abandonment** | The Termination when a Player stays disconnected past the Abandonment Timeout or never makes their first Move in time. | disconnect loss, quit | `Termination.ABANDONMENT` — `backend/pawnup/domain/termination.py:19`; `LiveGame.abandon` — `backend/pawnup/domain/live_game.py:96` |
-| **Abandonment Timeout** | The 60 seconds a disconnected Player has to return before losing by Abandonment. | disconnect timer, grace period | `ABANDONMENT_TIMEOUT_MS` — `backend/pawnup/services/game_service.py:30`; `LiveGameState.opponentAbsence` — `src/lib/live/reducer.ts:39` |
-| **First Move Timeout** | The 60 seconds a Player has to make their first Move before losing by Abandonment. | no-show timer, abort timer | `FIRST_MOVE_TIMEOUT_MS` — `backend/pawnup/services/game_service.py:33` |
+| **Abandonment Timeout** | The 60 seconds a disconnected Player has to return before losing by Abandonment. | disconnect timer, grace period | `ABANDONMENT_TIMEOUT_MS` — `backend/pawnup/services/game_service.py:31`; `LiveGameState.opponentAbsence` — `src/lib/live/reducer.ts:39` |
+| **First Move Timeout** | The 60 seconds a Player has to make their first Move before losing by Abandonment. | no-show timer, abort timer | `FIRST_MOVE_TIMEOUT_MS` — `backend/pawnup/services/game_service.py:34` |
 
 ## Competing
 
@@ -158,11 +158,11 @@ Reported, not renamed: places where code or UI copy still uses another word, and
 | Canonical term | Called in code | Location | Note |
 |---|---|---|---|
 | Game | `Match` | `Match` — `backend/pawnup/services/matchmaking_service.py:33` | The two Seats and the Live Game that `start_match` returns, for Matchmaking and for an accepted Challenge alike; renaming a class at the feature freeze is riskier than the benefit (ambiguity 14). |
-| Live Game state | `GameSnapshot` | `GameSnapshot` — `backend/pawnup/services/game_service.py:105` | A read-only copy of a Live Game's state; kept at the freeze (ambiguity 22). |
+| Live Game state | `GameSnapshot` | `GameSnapshot` — `backend/pawnup/services/game_service.py:106` | A read-only copy of a Live Game's state; kept at the freeze (ambiguity 22). |
 | Live Game | `room` | `Hub._rooms` — `backend/pawnup/adapters/ws/hub.py:70` | The set of sockets watching one Live Game; a socket concept, not a domain one, so kept. |
 | User | "player" in UI copy | `src/pages/leaderboard.tsx:178` | "the player has few games" reads better to people than "the user"; there is no "Player" column header. |
 | Result | game score | `update` — `backend/pawnup/domain/glicko2.py:75` | Glicko-2's own maths term for a Result from one side (1, 0.5, 0); kept so the code matches Glickman's paper. |
-| Player (in a Live Game) | `Seat` | `Seat` — `backend/pawnup/services/game_service.py:45` | A Participant at one Color, with the name to show; `start_match` seats two of them, for Matchmaking and for an accepted Challenge alike; kept at the freeze. |
+| Player (in a Live Game) | `Seat` | `Seat` — `backend/pawnup/services/game_service.py:46` | A Participant at one Color, with the name to show; `start_match` seats two of them, for Matchmaking and for an accepted Challenge alike; kept at the freeze. |
 | Game | `gameAtom` | `gameAtom` — `src/sections/analysis/states.ts:10` | Holds a chess.js instance; inherited from Chesskit (ambiguity 1). |
 | Analysis Board | `boardAtom` | `boardAtom` — `src/sections/analysis/states.ts:11` | Inherited from Chesskit (ambiguity 2). |
 | Book Move | `MoveClassification.Opening` | `MoveClassification.Opening` — `src/types/enums.ts:21` | Stored in saved evals; renaming would break them (ambiguity 5). |

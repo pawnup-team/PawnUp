@@ -63,7 +63,7 @@ on_finished: Callable[[FinishedGame], None] | None = None,   # game_service.py
 service = GameService(games, users, time)                     # runtime.py
 ```
 
-**After:** `on_finished` ([game_service.py:168](backend/pawnup/services/game_service.py#L168)) returns the Rating Changes; `_after_ending` calls it, `_on_finished` ([game_service.py:425](backend/pawnup/services/game_service.py#L425)), and the composition root wires in the Rating service, `on_finished` ([runtime.py:45](backend/pawnup/runtime.py#L45)). `game_service.py` never imports `RatingService`. If applying Ratings fails, the failure is logged, `except` ([game_service.py:426](backend/pawnup/services/game_service.py#L426)), and the Game still ends; the Ratings are applied at the next start.
+**After:** `on_finished` ([game_service.py:171](backend/pawnup/services/game_service.py#L171)) returns the Rating Changes; `_after_ending` calls it, `_on_finished` ([game_service.py:430](backend/pawnup/services/game_service.py#L430)), and the composition root wires in the Rating service, `on_finished` ([runtime.py:45](backend/pawnup/runtime.py#L45)). `game_service.py` never imports `RatingService`. If applying Ratings fails, the failure is logged, `except` ([game_service.py:431](backend/pawnup/services/game_service.py#L431)), and the Game still ends; the Ratings are applied at the next start.
 
 **Why:** R1 and Glicko-2 live in their own service, with their own transaction and tests. Ratings were added without changing how a Game ends, and Game tests run without any Rating code.
 
