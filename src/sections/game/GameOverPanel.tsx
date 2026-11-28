@@ -1,6 +1,7 @@
 import { fetchGamePgn } from "@/lib/api";
 import type { GameOverSummary } from "@/lib/live/summary";
 import { formatRatingChange } from "@/lib/ratings";
+import { shareOrCopy } from "@/lib/share";
 import type { RatingChanges } from "@/types/live";
 import { Alert, Button, Paper, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
@@ -25,6 +26,7 @@ export default function GameOverPanel({
   names,
 }: Props) {
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [shared, setShared] = useState<string | null>(null);
 
   const download = async () => {
     setDownloadError(null);
@@ -112,6 +114,16 @@ export default function GameOverPanel({
         </Button>
         <Button component={NextLink} href={analysisHref} variant="outlined">
           Analyze this game
+        </Button>
+        <Button
+          variant="outlined"
+          onClick={async () => {
+            const link = `${window.location.origin}/analysis?liveGameId=${encodeURIComponent(gameId)}`;
+            const outcome = await shareOrCopy(link, "My PawnUp game");
+            setShared(outcome === "copied" ? "Link copied" : null);
+          }}
+        >
+          {shared ?? "Share game"}
         </Button>
         <Button variant="text" onClick={download}>
           Download PGN
