@@ -243,7 +243,7 @@ export default function PlayAFriend({
           >
             {isGuest
               ? "Rated games need an account. As a Guest you invite friends to casual games."
-              : "Anyone with the link can accept. Matchmaking's rating range does not apply."}
+              : "Anyone with the link can accept, whatever their Rating."}
           </Typography>
         </Box>
       )}
