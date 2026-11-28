@@ -79,7 +79,8 @@ def update(
 ) -> Glicko2Rating:
     """The player's new Rating after a rating period.
 
-    `results` are (opponent's Rating, the player's score against them): 1 win, 0.5 draw, 0 loss.
+    `results` are (opponent's Rating, the player's game score against them), the game score being
+    Glicko-2's number for a Result from the player's side: 1 for a win, 0.5 a draw, 0 a loss.
     With no results only the Rating Deviation grows. PawnUp passes exactly one result.
     """
     mu = (player.rating - DEFAULT_RATING) / _SCALE
