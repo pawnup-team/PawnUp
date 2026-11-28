@@ -1,0 +1,7 @@
+# Testing
+
+Each of the five rules of [DESIGN.md](DESIGN.md), the tests that pin it down, and what would go wrong if they did not exist. Terms are those of [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md). The backend tests run against a real Postgres in CI, so no database test is skipped there.
+
+| Rule | Test file:line | If untested — what stops you |
+|---|---|---|
+| R1 | `test_any_guest_means_no_rating_change` ([test_rating_eligibility.py:23](backend/tests/domain/test_rating_eligibility.py#L23)) and `test_every_termination_counts_as_finished_including_abandonment` ([test_rating_eligibility.py:28](backend/tests/domain/test_rating_eligibility.py#L28)): the rule itself, for every mix of User and Guest and every Termination. `test_a_game_with_a_guest_changes_nothing` ([test_ratings_on_postgres.py:83](backend/tests/adapters/test_ratings_on_postgres.py#L83)): through `RatingService` on the real database, which also refuses to store a rated Game with a Guest. `test_an_abandonment_in_a_rated_game_changes_ratings` ([test_ratings_on_postgres.py:91](backend/tests/adapters/test_ratings_on_postgres.py#L91)) and `test_applying_the_same_game_twice_changes_ratings_once` ([test_ratings_on_postgres.py:105](backend/tests/adapters/test_ratings_on_postgres.py#L105)). | Nothing would stop a Guest's or a Casual Game from moving a User's Rating, a Player from escaping a loss by leaving (Abandonment not counted), or a Game being rated twice after a restart; every Leaderboard and Profile number would then be wrong. |
