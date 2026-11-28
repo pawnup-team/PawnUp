@@ -157,12 +157,12 @@ Reported, not renamed: places where code or UI copy still uses another word, and
 
 | Canonical term | Called in code | Location | Note |
 |---|---|---|---|
-| Game | `Match` | `Match` — `backend/pawnup/services/matchmaking_service.py:33` | The pairing Matchmaking returns; renaming a class at the feature freeze is riskier than the benefit (ambiguity 14). |
+| Game | `Match` | `Match` — `backend/pawnup/services/matchmaking_service.py:33` | The two Seats and the Live Game that `start_match` returns, for Matchmaking and for an accepted Challenge alike; renaming a class at the feature freeze is riskier than the benefit (ambiguity 14). |
 | Live Game state | `GameSnapshot` | `GameSnapshot` — `backend/pawnup/services/game_service.py:105` | A read-only copy of a Live Game's state; kept at the freeze (ambiguity 22). |
 | Live Game | `room` | `Hub._rooms` — `backend/pawnup/adapters/ws/hub.py:70` | The set of sockets watching one Live Game; a socket concept, not a domain one, so kept. |
 | User | "player" in UI copy | `src/pages/leaderboard.tsx:178` | "the player has few games" reads better to people than "the user"; there is no "Player" column header. |
 | Result | game score | `update` — `backend/pawnup/domain/glicko2.py:75` | Glicko-2's own maths term for a Result from one side (1, 0.5, 0); kept so the code matches Glickman's paper. |
-| Player (in a Live Game) | `Seat` | `Seat` — `backend/pawnup/services/game_service.py:45` | A Participant at one Color, with the name to show; kept at the freeze. |
+| Player (in a Live Game) | `Seat` | `Seat` — `backend/pawnup/services/game_service.py:45` | A Participant at one Color, with the name to show; `start_match` seats two of them, for Matchmaking and for an accepted Challenge alike; kept at the freeze. |
 | Game | `gameAtom` | `gameAtom` — `src/sections/analysis/states.ts:10` | Holds a chess.js instance; inherited from Chesskit (ambiguity 1). |
 | Analysis Board | `boardAtom` | `boardAtom` — `src/sections/analysis/states.ts:11` | Inherited from Chesskit (ambiguity 2). |
 | Book Move | `MoveClassification.Opening` | `MoveClassification.Opening` — `src/types/enums.ts:21` | Stored in saved evals; renaming would break them (ambiguity 5). |
