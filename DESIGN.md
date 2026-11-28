@@ -90,7 +90,7 @@ service = GameService(games, users, time)                     # runtime.py
 - Claude Code: implementation, tests, browser end-to-end runs (Playwright) and screenshots.
 - Design skills used as checklists for the UI: unslop-ui, impeccable and hallmark.
 
-Most of the code was written by Claude Code under our direction: we set each task, the rules and the commit owner, and reviewed every change before it was committed. Each of us can explain the lines cited under their name in this document and in TESTING.md.
+Most of the code was written by Claude Code under our direction. We set every task, rule and commit owner; we reviewed each piece of work through its test results, browser checks and screenshots before pushing; and each of us has read, and can explain, the code cited under their name in this document and in TESTING.md.
 
 **A suggestion we rejected.** Early in planning, the AI proposed a Chess960 rule as one of our five rules: "a Chess960 start always has bishops on opposite colors and the king between the rooks". We rejected it because Chess960 was only a stretch goal, so the rule would have lived in code that no User could reach, and the guideline asks for rules our product *enforces*. We replaced it with R4 (exactly one Result and one Termination, and they agree), which also fixed a real bug: a draw by the fifty-move rule was shown in the game recap but never written to the PGN.
 
