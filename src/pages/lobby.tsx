@@ -6,6 +6,7 @@ import { useSession } from "@/hooks/useSession";
 import { ApiError, fetchProfile, playAsGuest } from "@/lib/api";
 import type { LobbyTimeControl } from "@/lib/timeControls";
 import ConnectionNote from "@/sections/lobby/connectionNote";
+import PlayAFriend from "@/sections/lobby/playAFriend";
 import {
   SEEK_ERROR_CODES,
   seekErrorMessage,
@@ -90,7 +91,8 @@ export default function Lobby() {
             since: Date.now(),
           });
           break;
-        case "seek_cancelled":
+        case "seek_cancelled": // also when a Challenge replaced the Seek
+          wanted.current = null;
           setQueued(null);
           break;
         case "game_start":
@@ -98,7 +100,8 @@ export default function Lobby() {
           router.push({ pathname: "/game", query: { id: message.gameId } });
           break;
         case "error":
-          if (SEEK_ERROR_CODES.includes(message.code)) {
+          // only while a Seek is wanted: the Play a friend card shows its own errors
+          if (wanted.current && SEEK_ERROR_CODES.includes(message.code)) {
             wanted.current = null;
             setQueued(null);
             setError(seekErrorMessage(message.code, message.message));
@@ -268,6 +271,12 @@ export default function Lobby() {
               {error}
             </Alert>
           )}
+
+          <PlayAFriend
+            connection={connection}
+            connected={connected}
+            isGuest={isGuest}
+          />
 
           <Box>
             <ToggleButtonGroup

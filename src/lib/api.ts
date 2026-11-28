@@ -1,3 +1,4 @@
+import type { ChallengeInfo } from "./challenge";
 import type { GameState } from "@/types/live";
 import { clearSession } from "./session";
 
@@ -176,6 +177,10 @@ export interface Profile {
 /** A registered user's public profile; a 404 ApiError for an unknown user or a Guest. */
 export const fetchProfile = (username: string) =>
   apiRequest<Profile>(`/users/${encodeURIComponent(username)}`);
+
+/** What a Challenge link shows (public); a 404 ApiError for an unknown link. */
+export const fetchChallenge = (challengeId: string) =>
+  apiRequest<ChallengeInfo>(`/challenges/${encodeURIComponent(challengeId)}`);
 
 export const pingHealth = (fetchImpl: typeof fetch = fetch): Promise<boolean> =>
   fetchImpl(`${API_URL}/health`)

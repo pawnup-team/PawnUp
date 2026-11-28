@@ -19,6 +19,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { safeNext } from "@/lib/challenge";
 import { useRouter } from "next/router";
 import { SyntheticEvent, useState } from "react";
 
@@ -38,7 +39,8 @@ export default function LoginPage() {
     setError(null);
     try {
       signIn(await request());
-      await router.push("/lobby");
+      // back to where the person came from (e.g. an invite link), never off this site
+      await router.push(safeNext(router.query.next) ?? "/lobby");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Something went wrong.");
     } finally {
