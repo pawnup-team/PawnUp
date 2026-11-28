@@ -12,8 +12,13 @@ Three kinds of citation are checked (the docs say "file:line", so they must stay
    line, and the symbol must appear on the cited line or the WINDOW lines after it (a decorator
    or a wrapped signature). In DESIGN.md and TESTING.md a line link without a symbol is an error.
 2. A plain `path:line` anywhere: the file must exist and the line must be in range.
-3. A "Named in code at" cell (UBIQUITOUS_LANGUAGE.md): in each `;`-separated part, every cited
-   path must exist and every `symbol` must appear in one of the files cited in that part.
+3. A symbol citation, the course's ubiquitous-language style:
+       `changes_ratings` — `backend/pawnup/domain/rating_eligibility.py:15`
+   The file must exist, the line must be in range, and the symbol (its last dotted part) must
+   appear on the cited line or the WINDOW lines after it.
+4. A "Named in code at" cell (UBIQUITOUS_LANGUAGE.md): in each `;`-separated part, every cited
+   path must exist and every `symbol` not cited in style 3 must appear in one of the files cited in
+   that part.
 """
 
 import re
@@ -31,6 +36,7 @@ LINK = re.compile(
 )
 PLAIN = re.compile(rf"(?<![\w/#\[])({_PATH}):(\d+)\b")
 TICK = re.compile(r"`([^`]+)`")
+DASH = re.compile(rf"`([^`]+)`\s*—\s*`({_PATH}):(\d+)`")
 IDENT = re.compile(r"^[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)*$")
 
 
@@ -72,6 +78,18 @@ def check_text(name: str, text: str) -> list[str]:
                     f"{where}: `{symbol}` is not on {path}:{first} (or {WINDOW} lines after)"
                 )
 
+        for symbol, path, cited in DASH.findall(line):
+            lines = _lines(path)
+            first = int(cited)
+            if lines is None or not 1 <= first <= len(lines):
+                continue  # reported below as a plain path:line
+            if symbol.split(".")[-1] not in "\n".join(
+                lines[first - 1 : first + WINDOW]
+            ):
+                errors.append(
+                    f"{where}: `{symbol}` is not on {path}:{first} (or {WINDOW} lines after)"
+                )
+
         for path, cited in PLAIN.findall(LINK.sub("", line)):
             lines = _lines(path)
             if lines is None:
@@ -94,6 +112,7 @@ def check_text(name: str, text: str) -> list[str]:
 def _check_code_cell(where: str, cell: str) -> list[str]:
     errors = []
     for part in cell.split(";"):
+        part = DASH.sub("", part)  # style-3 citations were checked line by line already
         ticks = TICK.findall(part)
         paths = [
             t

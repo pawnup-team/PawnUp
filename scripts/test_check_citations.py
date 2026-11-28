@@ -95,5 +95,38 @@ class NamedInCodeAt(unittest.TestCase):
         self.assertEqual(self.row("*planned*"), [])
 
 
+class SymbolDashPathLine(unittest.TestCase):
+    """The course's style: `symbol` — `path:line`."""
+
+    def test_a_symbol_on_its_cited_line_passes(self):
+        self.assertEqual(
+            check_text("UBIQUITOUS_LANGUAGE.md", f"`changes_ratings` — `{FILE}:{DEF}`"),
+            [],
+        )
+
+    def test_a_dotted_symbol_is_checked_by_its_last_part(self):
+        text = f"`rating_eligibility.changes_ratings` — `{FILE}:{DEF}`"
+        self.assertEqual(check_text("UBIQUITOUS_LANGUAGE.md", text), [])
+
+    def test_a_symbol_that_is_not_on_the_cited_line_fails(self):
+        [error] = check_text(
+            "UBIQUITOUS_LANGUAGE.md", f"`changes_ratings` — `{FILE}:1`"
+        )
+        self.assertIn("`changes_ratings` is not on", error)
+
+    def test_a_line_out_of_range_or_a_missing_file_fails(self):
+        self.assertIn("cited :999", check_text("README.md", f"`x` — `{FILE}:999`")[0])
+        self.assertIn(
+            "does not exist", check_text("README.md", "`x` — `backend/gone.py:1`")[0]
+        )
+
+    def test_inside_a_named_in_code_at_cell_it_is_checked_once(self):
+        header = "| Term | Definition | Aliases to avoid | Named in code at |\n|---|---|---|---|\n"
+        good = header + f"| **X** | d | a | `changes_ratings` — `{FILE}:{DEF}` |"
+        bad = header + f"| **X** | d | a | `changes_ratings` — `{FILE}:1` |"
+        self.assertEqual(check_text("UBIQUITOUS_LANGUAGE.md", good), [])
+        self.assertEqual(len(check_text("UBIQUITOUS_LANGUAGE.md", bad)), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
