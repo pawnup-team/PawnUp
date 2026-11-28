@@ -54,7 +54,7 @@ def test_longest_waiting_is_served_first_with_closest_rating():
     assert [(p.first.user_id, p.second.user_id) for p in pairings] == [("a", "c")]
 
 
-WIDENING = WideningRatingWindow(start=100, growth_per_second=10, cap=400)
+WIDENING = WideningRatingWindow(start=100, growth_per_second=10, cap=400)  # explicit, not default
 
 
 def test_widening_window_pairs_only_after_waiting_long_enough():
@@ -68,6 +68,19 @@ def test_widening_window_never_exceeds_its_cap():
     seeks = [seek("a", 1500), seek("b", 1901)]
     assert pair(seeks, 10_000_000, WIDENING) == []
     assert len(pair([seek("a", 1500), seek("b", 1900)], 10_000_000, WIDENING)) == 1
+
+
+def test_the_default_window_pairs_a_900_point_gap_only_after_waiting_80_seconds():  # R3
+    seeks = [seek("a", 1100, created=0), seek("b", 2000, created=0)]
+    default = WideningRatingWindow()
+    assert pair(seeks, 0, default) == []
+    assert pair(seeks, 79_000, default) == []  # width 890 < 900
+    assert len(pair(seeks, 80_000, default)) == 1  # width 900
+
+
+def test_the_default_window_stops_at_1000():  # R3
+    assert pair([seek("a", 1000), seek("b", 2001)], 10_000_000, WideningRatingWindow()) == []
+    assert len(pair([seek("a", 1000), seek("b", 2000)], 10_000_000, WideningRatingWindow())) == 1
 
 
 def test_widening_window_never_overrides_the_time_control():

@@ -40,11 +40,12 @@ class FixedRatingWindow:
 @dataclass(frozen=True)
 class WideningRatingWindow:
     """Starts narrow and grows with how long the Seek has waited, up to a cap.
-    Defaults (start 100, +10 per second, cap 400) are proposals, not tuned values."""
+    Defaults: start 100, +10 per second, cap 1000. The cap is wide because a new player's Rating
+    swings about 160 per game, so in a small pool two players soon drift more than 400 apart."""
 
     start: int = 100
     growth_per_second: int = 10
-    cap: int = 400
+    cap: int = 1000
 
     def allows(self, first: int, second: int, waited_ms: int) -> bool:
         width = min(self.cap, self.start + self.growth_per_second * waited_ms // 1000)

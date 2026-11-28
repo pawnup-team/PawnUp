@@ -77,9 +77,9 @@ def test_a_seek_outside_the_window_pairs_only_after_waiting():  # R3
 def test_the_window_stops_widening_at_its_cap():  # R3
     lobby = Lobby()
     lobby.seek(lobby.user("ana", 1000), rated=True)
-    lobby.seek(lobby.user("bob", 1500), rated=True)
+    lobby.seek(lobby.user("bob", 2100), rated=True)
     lobby.time.advance(10_000_000)
-    assert lobby.matchmaking.tick() == []  # 500 apart, the cap is 400
+    assert lobby.matchmaking.tick() == []  # 1100 apart, the cap is 1000
 
 
 def test_a_guest_cannot_seek_a_rated_game():  # R1
