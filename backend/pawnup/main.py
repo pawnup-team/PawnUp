@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
 from pawnup.adapters.api.auth import router as auth_router
+from pawnup.adapters.api.challenges import router as challenges_router
 from pawnup.adapters.api.games import router as games_router
 from pawnup.adapters.api.leaderboard import router as leaderboard_router
 from pawnup.adapters.api.users import router as users_router
@@ -36,6 +37,7 @@ def create_app(runtime: Runtime | None = None, ticker: bool = True) -> FastAPI:
     )
     app.include_router(auth_router)
     app.include_router(games_router)
+    app.include_router(challenges_router)
     app.include_router(leaderboard_router)
     app.include_router(users_router)
 

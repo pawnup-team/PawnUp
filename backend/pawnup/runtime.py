@@ -2,6 +2,7 @@
 adapters (`sql_runtime`); tests hand `create_app` a Runtime built from in-memory fakes."""
 
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from pawnup.adapters.system import SystemTimeSource
@@ -13,6 +14,7 @@ from pawnup.ports import (
     RatingRepository,
     UserRepository,
 )
+from pawnup.services.challenge_service import ChallengeService, new_challenge_id
 from pawnup.services.game_service import GameService
 from pawnup.services.matchmaking_service import Matchmaking, RandomSource
 from pawnup.services.rating_service import RatingService
@@ -26,6 +28,7 @@ class Runtime:
     hub: Hub
     ratings: RatingService
     rating_repo: RatingRepository  # the read side: Leaderboard and Profile
+    challenges: ChallengeService
     profiles: ProfileRepository | None = None
 
 
@@ -36,13 +39,16 @@ def build_runtime(
     time: TimeSource,
     rng: RandomSource,
     profiles: ProfileRepository | None = None,
+    challenge_ids: Callable[[], str] = new_challenge_id,
 ) -> Runtime:
     rating_service = RatingService(ratings, games)
     service = GameService(games, users, time, on_finished=rating_service.apply)
     matchmaking = Matchmaking(service, ratings, time, rng)
+    challenges = ChallengeService(service, matchmaking, time, rng, challenge_ids)
     return Runtime(
-        users, service, matchmaking, Hub(service, matchmaking, time), rating_service, ratings,
-        profiles,
+        users=users, games=service, matchmaking=matchmaking,
+        hub=Hub(service, matchmaking, challenges, time), ratings=rating_service,
+        rating_repo=ratings, challenges=challenges, profiles=profiles,
     )  # fmt: skip
 
 

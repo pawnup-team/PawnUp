@@ -42,7 +42,10 @@ export type ClientMessage =
   | { type: "join_game"; gameId: string }
   | { type: "move"; gameId: string; uci: string }
   | { type: "resign"; gameId: string }
-  | { type: "ping" };
+  | { type: "ping" }
+  | { type: "create_challenge"; timeControl: string; rated: boolean }
+  | { type: "cancel_challenge" }
+  | { type: "accept_challenge"; challengeId: string };
 
 // ---- server -> client ----------------------------------------------------------------
 
@@ -116,8 +119,27 @@ export type ServerMessage =
       termination: string;
       ratingChanges: RatingChanges | null;
     }
+  | {
+      type: "challenge_created";
+      challengeId: string;
+      timeControl: string;
+      rated: boolean;
+    }
+  | {
+      type: "challenge_cancelled";
+      challengeId: string;
+      reason: ChallengeCancelReason;
+    }
   | { type: "error"; code: string; message: string }
   | { type: "pong"; serverTime: number };
+
+/** Why your open Challenge closed without a game. */
+export type ChallengeCancelReason =
+  | "cancelled"
+  | "expired"
+  | "creator_left"
+  | "replaced"
+  | "game_started";
 
 /**
  * The same contract as data, so a test can compare it with the backend: message type -> its
@@ -131,6 +153,9 @@ export const CLIENT_MESSAGE_FIELDS = {
   move: ["gameId", "uci"],
   resign: ["gameId"],
   ping: [],
+  create_challenge: ["timeControl", "rated"],
+  cancel_challenge: [],
+  accept_challenge: ["challengeId"],
 } as const satisfies Record<ClientMessage["type"], readonly string[]>;
 
 export const SERVER_MESSAGE_FIELDS = {
@@ -158,6 +183,8 @@ export const SERVER_MESSAGE_FIELDS = {
   opponent_disconnected: ["gameId", "abandonmentDeadline"],
   opponent_reconnected: ["gameId"],
   game_over: ["gameId", "result", "termination", "ratingChanges"],
+  challenge_created: ["challengeId", "timeControl", "rated"],
+  challenge_cancelled: ["challengeId", "reason"],
   error: ["code", "message"],
   pong: ["serverTime"],
 } as const satisfies Record<ServerMessage["type"], readonly string[]>;

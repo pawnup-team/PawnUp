@@ -17,6 +17,7 @@ from pawnup.adapters.ws import messages as m
 from pawnup.adapters.ws.mapping import game_state, participant_info
 from pawnup.domain.clock import TimeSource
 from pawnup.domain.live_game import Color
+from pawnup.services.challenge_service import ChallengeRejected, ChallengeService, Closed
 from pawnup.services.game_service import (
     Event,
     GameEnded,
@@ -54,14 +55,21 @@ async def in_thread(fn, *args):
 
 
 class Hub:
-    def __init__(self, games: GameService, matchmaking: Matchmaking, time: TimeSource) -> None:
+    def __init__(
+        self,
+        games: GameService,
+        matchmaking: Matchmaking,
+        challenges: ChallengeService,
+        time: TimeSource,
+    ) -> None:
         self._games = games
         self._time = time
         self._matchmaking = matchmaking
+        self._challenges = challenges
         self._by_participant: dict[str, set[Connection]] = {}
         self._rooms: dict[UUID, dict[Color, set[Connection]]] = {}
         self._locks: dict[UUID, asyncio.Lock] = {}  # moves for one game are applied one at a time
-        self._queue_lock = asyncio.Lock()
+        self._queue_lock = asyncio.Lock()  # Seeks and Challenges: who starts which game
         self._seek_owner: dict[str, Connection] = {}
 
     # ---- lifecycle --------------------------------------------------------------------------
@@ -83,7 +91,9 @@ class Hub:
     async def tick(self) -> None:
         async with self._queue_lock:
             matches = await in_thread(self._matchmaking.tick)
+            closed = self._challenges.games_started(matches) + self._challenges.expire()
         await self._announce(matches)
+        await self._tell_closed(closed)
         for game_id in self._games.live_game_ids():
             async with self._lock(game_id):
                 await self._broadcast(await in_thread(self._games.check_game, game_id))
@@ -103,8 +113,10 @@ class Hub:
         pid = conn.seat.participant_id
         conns = self._by_participant.get(pid, set())
         conns.discard(conn)
-        if not conns:
+        if not conns:  # their last socket: an open Challenge needs its creator present
             self._by_participant.pop(pid, None)
+            async with self._queue_lock:
+                self._challenges.cancel(pid, "creator_left")
         if self._seek_owner.get(pid) is conn:  # the socket that asked is gone: drop the Seek
             del self._seek_owner[pid]
             async with self._queue_lock:
@@ -138,6 +150,14 @@ class Hub:
                 await self._in_game(conn, message.gameId, self._move, message.uci)
             case m.Resign():
                 await self._in_game(conn, message.gameId, self._resign)
+            case m.CreateChallenge():
+                await self._create_challenge(conn, message)
+            case m.CancelChallenge():
+                async with self._queue_lock:
+                    closed = self._challenges.cancel(conn.seat.participant_id)
+                await self._tell_closed(closed)
+            case m.AcceptChallenge():
+                await self._accept_challenge(conn, message.challengeId)
             case _:
                 await self.send_error(conn, "bad_message", "Unexpected message")
 
@@ -156,6 +176,37 @@ class Hub:
                 conn, m.SeekQueued(timeControl=message.timeControl, rated=message.rated)
             )
         await self._announce(matches)
+
+    async def _create_challenge(self, conn: Connection, message: m.CreateChallenge) -> None:
+        pid = conn.seat.participant_id
+        try:
+            async with self._queue_lock:
+                challenge, closed = self._challenges.create(
+                    conn.seat, message.timeControl, message.rated
+                )
+        except ChallengeRejected as rejected:
+            return await self.send_error(conn, rejected.code, rejected.message)
+        await self._tell_closed(closed)
+        if self._seek_owner.pop(pid, None):  # the Challenge replaced their Seek
+            await self._send_all(self._by_participant.get(pid, ()), m.SeekCancelled())
+        created = m.ChallengeCreated(
+            challengeId=challenge.id, timeControl=message.timeControl, rated=message.rated
+        )
+        await self._send_all(self._by_participant.get(pid, ()), created)
+
+    async def _accept_challenge(self, conn: Connection, challenge_id: str) -> None:
+        try:
+            async with self._queue_lock:  # held across the game start: one accept wins
+                accepted = await in_thread(self._challenges.accept, conn.seat, challenge_id)
+        except ChallengeRejected as rejected:
+            return await self.send_error(conn, rejected.code, rejected.message)
+        await self._announce([accepted.match])
+        await self._tell_closed(accepted.closed)
+
+    async def _tell_closed(self, closed: list[Closed]) -> None:
+        for c in closed:
+            message = m.ChallengeCancelled(challengeId=c.challenge_id, reason=c.reason)
+            await self._send_all(self._by_participant.get(c.creator_id, ()), message)
 
     async def _announce(self, matches: list[Match]) -> None:
         """Send game_start to every socket of both players and put them in the game's room."""
