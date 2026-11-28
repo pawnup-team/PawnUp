@@ -1,5 +1,6 @@
-"""The documented boundary: domain/ depends only on the stdlib (minus I/O and the wall
-clock) and python-chess. See DESIGN.md."""
+"""The documented boundary: a module in domain/ may import only the standard library (minus the
+FORBIDDEN_STDLIB modules: I/O, threads, randomness and the wall clock), python-chess, and other
+domain/ modules. Nothing else from pawnup, not even pawnup.ports. See DESIGN.md."""
 
 import ast
 import sys
@@ -25,7 +26,7 @@ def violations(source: str) -> list[str]:
         for module in modules:
             top = module.split(".")[0]
             if top == "pawnup":
-                if not module.startswith("pawnup.domain") and module != "pawnup.ports":
+                if module != "pawnup.domain" and not module.startswith("pawnup.domain."):
                     found.append(module)
             else:
                 unknown = top not in sys.stdlib_module_names and top not in ALLOWED_THIRD_PARTY
@@ -48,4 +49,11 @@ def test_checker_catches_forbidden_imports():
     assert violations("from datetime import datetime") == ["datetime"]
     assert violations("import asyncio") == ["asyncio"]
     assert violations("from pawnup.adapters.db import x") == ["pawnup.adapters.db"]
+    assert violations("import pawnup.ports") == ["pawnup.ports"]
+    assert violations("from pawnup.ports import TimeSource") == ["pawnup.ports"]
+    assert violations("from pawnup.services.game_service import GameService") == [
+        "pawnup.services.game_service"
+    ]
+    assert violations("from pawnup.domain.clock import Clock") == []
+    assert violations("import chess.pgn") == []
     assert violations("import chess\nfrom dataclasses import dataclass") == []
