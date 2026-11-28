@@ -1,0 +1,46 @@
+# Design
+
+PawnUp is a chess web app: Live Games between Users and Guests, Ratings, and Engine Analysis. This document uses the terms of [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md). Every citation points at the line that does what the sentence says; `scripts/check_citations.py` fails the build if one stops matching.
+
+## Five rules
+
+| # | Owner | Rule | Enforced at |
+|---|---|---|---|
+| R1 | Naitik | Only a finished Rated Game between two Users changes Ratings; a Guest can never play a Rated Game; Abandonment counts as finished. | `changes_ratings` ([rating_eligibility.py:15](backend/pawnup/domain/rating_eligibility.py#L15)), asked by `RatingService.apply` ([rating_service.py:28](backend/pawnup/services/rating_service.py#L28)); a Guest's rated Seek is refused, `guests_cannot_play_rated` ([matchmaking_service.py:72](backend/pawnup/services/matchmaking_service.py#L72)) and a rated Challenge needs two Users, `guests_cannot_play_rated` ([challenge.py:31](backend/pawnup/domain/challenge.py#L31)); the database refuses a rated Game with a Guest: `ck_games_rated_needs_two_users` ([models.py:64](backend/pawnup/adapters/db/models.py#L64)) |
+| R2 | Sagar | A Move is accepted only if it is legal and the Player making it has the Color to move. | `apply_move` ([live_game.py:65](backend/pawnup/domain/live_game.py#L65)): `NOT_YOUR_TURN` ([live_game.py:70](backend/pawnup/domain/live_game.py#L70)), `ILLEGAL` ([live_game.py:76](backend/pawnup/domain/live_game.py#L76)) |
+| R3 | Sumit | Matchmaking pairs two Seeks only on the same Time Control and within a Rating Window. | `_compatible` ([matchmaking.py:55](backend/pawnup/domain/matchmaking.py#L55)): `time_control` ([matchmaking.py:57](backend/pawnup/domain/matchmaking.py#L57)) and `window.allows` ([matchmaking.py:62](backend/pawnup/domain/matchmaking.py#L62)). A Challenge does not go through `Matchmaking` ([challenge.py:4](backend/pawnup/domain/challenge.py#L4)), so R3 does not apply to it. |
+| R4 | Prit | Every finished Game gets exactly one Result and one Termination, and they agree. | `_finish` ([live_game.py:113](backend/pawnup/domain/live_game.py#L113)) sets both at once and ignores every later ending; each caller passes a matching pair, e.g. `flag` ([live_game.py:86](backend/pawnup/domain/live_game.py#L86)); the database refuses one without the other: `ck_games_result_and_termination_together` ([models.py:59](backend/pawnup/adapters/db/models.py#L59)) |
+| R5 | Sagar | A Player whose Clock reaches zero loses on time (Timeout), unless the opponent has Insufficient Material to checkmate, in which case the Game is a draw. | `flag` ([live_game.py:86](backend/pawnup/domain/live_game.py#L86)): `can_still_mate` ([live_game.py:91](backend/pawnup/domain/live_game.py#L91)); the server decides the flag from `Clock.flagged` ([clock.py:54](backend/pawnup/domain/clock.py#L54)) |
+
+## Three design decisions
+
+Each decision names the principle it applies, as the course lectures name it, then the code before (a commit and an excerpt), the code after (file:line), and why it changed.
+
+## Boundary
+
+**Where core logic stops:** `backend/pawnup/domain/`. It holds the rules: Moves and Terminations (R2, R4), the Clock and flag (R5), Matchmaking and the Rating Window (R3), Rating Eligibility (R1), Challenges and Glicko-2. It imports only the Python standard library and python-chess.
+
+**The other side:** FastAPI and Starlette WebSockets (`adapters/api`, `adapters/ws`), SQLAlchemy, psycopg and Postgres (`adapters/db`), asyncio, and the wall clock and randomness.
+
+**What it protects us from:** above all the wall clock. A rule that read the time itself could only be tested by waiting, and such a test can fail without the code changing. Next, the database and the web framework: no rule needs either to run.
+
+**The dependency rule:** imports point inward. Adapters and services import the domain; the domain imports nothing from them. Where the domain needs something from outside, it owns the port: the Clock reads time through `TimeSource` ([clock.py:6](backend/pawnup/domain/clock.py#L6)), and the server passes in `SystemTimeSource`.
+
+**How it is enforced:** `test_domain_modules_import_nothing_forbidden` ([test_domain_is_pure.py:38](backend/tests/domain/test_domain_is_pure.py#L38)) parses every module in `domain/` and fails on any import of a module in `FORBIDDEN_STDLIB` ([test_domain_is_pure.py:11](backend/tests/domain/test_domain_is_pure.py#L11)) (time, datetime, random, asyncio, socket, …), of any third-party package but python-chess, or of any `pawnup` module outside `domain/`: `pawnup.domain` ([test_domain_is_pure.py:29](backend/tests/domain/test_domain_is_pure.py#L29)). The rule tests itself too: `test_checker_catches_forbidden_imports` ([test_domain_is_pure.py:45](backend/tests/domain/test_domain_is_pure.py#L45)).
+
+**Before → after:** until [ed71828](https://github.com/pawnup-team/PawnUp/commit/ed71828), `domain/clock.py` imported `TimeSource` from `pawnup.ports`, a module that imports `datetime`, and the purity test had a hole that allowed exactly that (`module != "pawnup.ports"`). We moved the port into `domain/clock.py`, next to the Clock that needs it, and [59b6348](https://github.com/pawnup-team/PawnUp/commit/59b6348) closed the hole: no `pawnup` module outside `domain/` may be imported.
+
+**Payoff:** R5 is tested with plain numbers. `test_flag_fall_is_a_draw_when_opponent_has_insufficient_material` ([test_clock.py:60](backend/tests/domain/test_clock.py#L60)) builds a Position where Black has a bare king, flags White, and expects a draw by Insufficient Material: no database, no socket, no sleeping. Time in the Clock tests comes from `FakeTimeSource` ([test_clock.py:6](backend/tests/domain/test_clock.py#L6)), which moves only when the test says so.
+
+## AI use
+
+**Tools, and what for.**
+- Claude (chat): planning; writing and reviewing the prompts for each work session and the write-ups that came back.
+- Claude Code: implementation, tests, browser end-to-end runs (Playwright) and screenshots.
+- Design skills used as checklists for the UI: unslop-ui, impeccable and hallmark.
+
+Most of the code was written by Claude Code under our direction: we set each task, the rules and the commit owner, and reviewed every change before it was committed. Each member can explain the lines cited under their name in this document and in TESTING.md.
+
+**A suggestion we rejected.** Early in planning, the AI proposed a Chess960 rule as one of our five rules: "a Chess960 start always has bishops on opposite colors and the king between the rooks". We rejected it because Chess960 was only a stretch goal, so the rule would have lived in code that no User could reach, and the guideline asks for rules our product *enforces*. We replaced it with R4 (exactly one Result and one Termination, and they agree), which also fixed a real bug: a draw by the fifty-move rule was shown in the game recap but never written to the PGN.
+
+One more, briefly: Claude Code proposed a steel-blue board as the complement of our ember accent; we rejected it because the Board looked like a different product, and chose the Mocha board.
