@@ -1,9 +1,15 @@
-# Local Postgres for development and tests. Credentials come from backend/.env
-# (copy backend/.env.example). Start with: docker compose up -d db
+# Everything for a local run: `docker compose up --build`, then open http://localhost:3000.
+# Postgres (published on 5433 so it does not clash with one on 5432), the API on 8000 (runs the
+# migrations first) and the frontend on 3000. The defaults below are for local use only; override
+# them with environment variables. Tests and the "Without Docker" steps start just the database:
+# `docker compose up -d --wait db`.
 services:
   db:
     image: postgres:16-alpine
-    env_file: backend/.env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pawnup}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-pawnup}
     ports:
       - "5433:5432"
     volumes:
@@ -13,6 +19,25 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-pawnup}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-pawnup}
+      JWT_SECRET: ${JWT_SECRET:-local-only-secret-never-use-in-production-0123456789}
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
 
 volumes:
   pawnup-db:

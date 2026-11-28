@@ -4,9 +4,21 @@ A web chess app: play other people with server-enforced moves and clocks, or pla
 
 **Live URL:** https://pawn-up.vercel.app
 
-## Run it locally (Windows)
+## Run it locally
 
-Needs Docker Desktop (running), Python 3.12 and Node 22. In the repo root, in PowerShell:
+Needs Git and Docker Desktop (running). Three commands:
+
+```powershell
+git clone https://github.com/pawnup-team/PawnUp.git
+cd PawnUp
+docker compose up --build
+```
+
+Then open http://localhost:3000 (the API is on http://localhost:8000). The first build takes a few minutes; it starts Postgres, the backend (which runs the migrations first) and the frontend, with local-only defaults, so no file needs copying. Stop with Ctrl+C; `docker compose down -v` also deletes the local database.
+
+### Without Docker for the app (for development)
+
+Needs Docker Desktop (for the database only), Python 3.12 and Node 22. In the repo root, in PowerShell:
 
 ```powershell
 copy backend\.env.example backend\.env
@@ -20,7 +32,7 @@ Then, in a second terminal in the repo root:
 npm ci; npm run dev
 ```
 
-Open http://localhost:3000 (API on http://localhost:8000). The database is published on port 5433 so it does not clash with a Postgres already on 5432. Edit `backend/.env` to change the passwords.
+Open http://localhost:3000. The database is published on port 5433 so it does not clash with a Postgres already on 5432. To change the local passwords, edit `backend/.env` and set the same `POSTGRES_PASSWORD` in your environment for `docker compose`.
 
 ## Tests
 
