@@ -19,6 +19,16 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover scripts
+      - run: python scripts/check_citations.py # every file:line in the docs still points at the right code
+
   backend:
     runs-on: ubuntu-latest
     services:
