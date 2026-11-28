@@ -31,7 +31,7 @@ def test_get_game_returns_the_same_state_the_socket_sends(env):  # noqa: F811
     assert body["players"]["white"]["username"] == "ana"
     assert body["players"]["black"]["isGuest"] is True
     assert body["clock"] == {"white": 303_000, "black": 303_000}
-    assert body["color"] is None  # REST has no viewer
+    assert body["color"] is None  # REST has no receiver
 
 
 def test_a_finished_game_is_read_from_the_database(env):  # noqa: F811

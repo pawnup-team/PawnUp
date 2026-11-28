@@ -182,7 +182,7 @@ class Hub:
                         await self._broadcast(events)
 
     async def _join(self, conn: Connection, raw_id: str) -> None:
-        """Join (or rejoin after a dropped connection): answered with the full game_state."""
+        """Join (also the Reconnection after a dropped connection): answered with the full game_state."""
         game_id = self._parse_id(raw_id)
         if game_id is None:
             return await self.send_error(conn, "bad_game_id", "Not a game id")

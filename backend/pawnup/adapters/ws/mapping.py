@@ -9,7 +9,7 @@ def participant_info(seat: Seat) -> m.ParticipantInfo:
     return m.ParticipantInfo(id=seat.participant_id, isGuest=seat.is_guest, username=seat.username)
 
 
-def game_state(snapshot: GameSnapshot, viewer: Color | None = None) -> m.GameState:
+def game_state(snapshot: GameSnapshot, receiver: Color | None = None) -> m.GameState:
     return m.GameState(
         gameId=str(snapshot.game_id),
         fen=snapshot.fen,
@@ -23,5 +23,5 @@ def game_state(snapshot: GameSnapshot, viewer: Color | None = None) -> m.GameSta
         rated=snapshot.rated,
         result=snapshot.result.value if snapshot.result else None,
         termination=snapshot.termination.value if snapshot.termination else None,
-        color=viewer.value if viewer else None,
+        color=receiver.value if receiver else None,
     )  # fmt: skip

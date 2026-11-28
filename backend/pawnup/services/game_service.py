@@ -187,7 +187,7 @@ class GameService:
 
     def rehydrate(self) -> list[Event]:
         """After a restart: rebuild every live game from its Move rows (see module docstring).
-        Clocks restart now (downtime is not charged) and both players get a fresh grace period."""
+        Clocks restart now (downtime is not charged) and both players get a fresh Abandonment Timeout."""
         events: list[Event] = []
         for record in self._games.live_games():
             session = self._rebuild(record)
@@ -226,7 +226,7 @@ class GameService:
             record.id, white, black, record.time_control, record.rated, game, clock,
             moves=list(moves), turn_started_ms=now, start_fen=record.start_fen,
         )  # fmt: skip
-        for color in Color:  # nobody is connected yet: everyone gets a fresh grace period
+        for color in Color:  # nobody is connected yet: everyone gets a fresh Abandonment Timeout
             session.deadline_ms[color] = now + ABANDONMENT_TIMEOUT_MS
         return session
 
@@ -284,13 +284,13 @@ class GameService:
             s.start_fen,
         )  # fmt: skip
 
-    def tell_absence(self, game_id: UUID, viewer: Color) -> int | None:
+    def tell_absence(self, game_id: UUID, receiver: Color) -> int | None:
         """For a player who just joined: the deadline of their opponent if the opponent is not
         connected. Remembers that the opponent was reported absent, so that their arrival is
         announced with PlayerReconnected."""
-        deadline = self.disconnected_until(game_id, viewer.opponent)
+        deadline = self.disconnected_until(game_id, receiver.opponent)
         if deadline is not None:
-            self._live[game_id].told_opponent[viewer.opponent] = True
+            self._live[game_id].told_opponent[receiver.opponent] = True
         return deadline
 
     def disconnected_until(self, game_id: UUID, color: Color) -> int | None:
