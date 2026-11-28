@@ -129,7 +129,7 @@ class RatingChanges:
 
 @dataclass(frozen=True)
 class ProfileGame:
-    """One finished game in a user's history, from that user's point of view."""
+    """One of a user's Recent games on their Profile, from that user's point of view."""
 
     game_id: UUID
     opponent: str  # a username, or "Guest"
