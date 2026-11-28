@@ -278,7 +278,7 @@ export default function Lobby() {
                 value && setRated(value === "rated")
               }
               disabled={seeking !== null}
-              aria-label="Game type"
+              aria-label="Rated or Casual"
               sx={{ maxWidth: 360 }}
             >
               <ToggleButton value="casual" sx={gameTypeButtonSx}>

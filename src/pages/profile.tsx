@@ -109,10 +109,9 @@ export default function ProfilePage() {
       {view.state === "not_found" && (
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
           <Typography variant="h1" sx={{ mb: 1 }}>
-            No such player
+            {username ? `No user named “${username}”` : "No user named"}
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 2 }}>
-            {username ? `There is no user called “${username}”. ` : ""}
             Guests have no profile.
           </Typography>
           <Button component={NextLink} href="/leaderboard" variant="outlined">
