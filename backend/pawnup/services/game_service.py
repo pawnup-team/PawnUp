@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
-from pawnup.domain.clock import Clock
+from pawnup.domain.clock import Clock, TimeSource
 from pawnup.domain.live_game import Color, LiveGame, MoveAccepted, RejectReason
 from pawnup.domain.rating_eligibility import Participant, can_play_rated
 from pawnup.domain.termination import Result, Termination
@@ -23,7 +23,6 @@ from pawnup.ports import (
     MoveRecord,
     ParticipantRef,
     RatingChanges,
-    TimeSource,
     UserRepository,
 )
 

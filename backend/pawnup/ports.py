@@ -8,12 +8,6 @@ from pawnup.domain.glicko2 import Glicko2Rating
 from pawnup.domain.termination import Result, Termination
 
 
-class TimeSource(Protocol):
-    """Where 'now' comes from, so domain code never reads the wall clock."""
-
-    def now_ms(self) -> int: ...
-
-
 class UsernameTaken(Exception):
     """Usernames are unique ignoring case."""
 

@@ -6,11 +6,11 @@ from dataclasses import dataclass
 
 from pawnup.adapters.system import SystemTimeSource
 from pawnup.adapters.ws.hub import Hub
+from pawnup.domain.clock import TimeSource
 from pawnup.ports import (
     GameRepository,
     ProfileRepository,
     RatingRepository,
-    TimeSource,
     UserRepository,
 )
 from pawnup.services.game_service import GameService

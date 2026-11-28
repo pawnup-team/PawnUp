@@ -15,8 +15,8 @@ from starlette.concurrency import run_in_threadpool
 
 from pawnup.adapters.ws import messages as m
 from pawnup.adapters.ws.mapping import game_state, participant_info
+from pawnup.domain.clock import TimeSource
 from pawnup.domain.live_game import Color
-from pawnup.ports import TimeSource
 from pawnup.services.game_service import (
     Event,
     GameEnded,

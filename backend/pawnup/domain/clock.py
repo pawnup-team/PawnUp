@@ -1,5 +1,13 @@
+from typing import Protocol
+
 from pawnup.domain.live_game import Color
-from pawnup.ports import TimeSource
+
+
+class TimeSource(Protocol):
+    """Where 'now' comes from, so domain code never reads the wall clock. The port is owned by
+    the domain that needs it; adapters (SystemTimeSource) and tests (FakeTimeSource) plug in."""
+
+    def now_ms(self) -> int: ...
 
 
 class Clock:

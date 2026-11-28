@@ -9,10 +9,11 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
+from pawnup.domain.clock import TimeSource
 from pawnup.domain.matchmaking import RatingWindow, Seek, WideningRatingWindow, pair
 from pawnup.domain.rating_category import rating_category
 from pawnup.domain.time_control import LOBBY_TIME_CONTROLS, TimeControl
-from pawnup.ports import RatingRepository, TimeSource
+from pawnup.ports import RatingRepository
 from pawnup.services.game_service import GameService, Seat
 
 DEFAULT_RATING = 1500  # a registered user with no Rating row yet (Glicko-2 default)
