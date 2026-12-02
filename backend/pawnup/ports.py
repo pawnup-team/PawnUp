@@ -31,6 +31,10 @@ class UserRepository(Protocol):
         """Case-insensitive."""
         ...
 
+    def set_password(self, user_id: UUID, password_hash: str) -> None:
+        """Replace one User's password hash, and nothing else."""
+        ...
+
 
 @dataclass(frozen=True)
 class MoveRecord:

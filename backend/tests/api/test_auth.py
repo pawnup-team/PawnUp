@@ -137,3 +137,56 @@ def test_register_login_me_against_real_postgres(sessions):
         assert client.get("/auth/me", headers=bearer(token)).json()["username"] == "Ana"
     finally:
         app.dependency_overrides.clear()
+
+
+# ---- change password ---------------------------------------------------------------------
+
+
+def change(client, token, current=PASSWORD, new="a brand new secret"):
+    return client.post(
+        "/auth/password",
+        json={"currentPassword": current, "newPassword": new},
+        headers=bearer(token) if token else {},
+    )
+
+
+def login(client, password, username="Ana"):
+    return client.post("/auth/login", json={"username": username, "password": password})
+
+
+def test_a_user_changes_their_password_and_only_the_new_one_logs_in(client):
+    token = register(client).json()["access_token"]
+    assert change(client, token).status_code == 204
+    assert login(client, "a brand new secret").status_code == 200
+    assert login(client, PASSWORD).status_code == 401
+
+
+def test_a_wrong_current_password_changes_nothing_and_is_not_a_401(client):
+    token = register(client).json()["access_token"]
+    response = change(client, token, current="not my password")
+    assert response.status_code == 403  # a 401 would sign the browser out
+    assert login(client, PASSWORD).status_code == 200
+
+
+def test_a_too_short_or_too_long_new_password_is_refused(client):
+    token = register(client).json()["access_token"]
+    assert change(client, token, new="short").status_code == 422
+    assert change(client, token, new="x" * 129).status_code == 422
+    assert change(client, token, new="x" * 128).status_code == 204
+    assert login(client, "x" * 128).status_code == 200
+
+
+def test_a_guest_cannot_change_a_password(client):
+    guest = client.post("/auth/guest").json()["access_token"]
+    assert change(client, guest).status_code == 403
+
+
+def test_changing_a_password_needs_a_token(client):
+    assert change(client, None).status_code == 401
+
+
+def test_a_password_change_touches_only_that_users_hash(client):
+    ana = register(client, "Ana").json()["access_token"]
+    register(client, "Bob")
+    change(client, ana)
+    assert login(client, PASSWORD, "Bob").status_code == 200

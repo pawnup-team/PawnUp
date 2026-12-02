@@ -48,6 +48,9 @@ class FakeUserRepository:
             (u for u in self._users.values() if u.username.lower() == username.lower()), None
         )
 
+    def set_password(self, user_id: UUID, password_hash: str) -> None:
+        self._users[user_id] = replace(self._users[user_id], password_hash=password_hash)
+
 
 class FakeGameRepository:
     """In-memory GameRepository for service tests."""

@@ -45,6 +45,13 @@ class SqlUserRepository:
             row = session.get(UserRow, user_id)
             return _user(row) if row else None
 
+    def set_password(self, user_id: UUID, password_hash: str) -> None:
+        with self._sessions.begin() as session:  # one transaction, one row
+            row = session.get(UserRow, user_id)
+            if row is None:
+                raise KeyError(user_id)
+            row.password_hash = password_hash
+
     def get_by_username(self, username: str) -> UserRecord | None:
         with self._sessions() as session:
             row = session.scalar(
