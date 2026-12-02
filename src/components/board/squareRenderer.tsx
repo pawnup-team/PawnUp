@@ -18,6 +18,7 @@ export interface Props {
   currentPositionAtom: PrimitiveAtom<CurrentPosition>;
   clickedSquaresAtom: PrimitiveAtom<Square[]>;
   playableSquaresAtom: PrimitiveAtom<Square[]>;
+  captureSquaresAtom: PrimitiveAtom<Square[]>;
   selectedSquareAtom: PrimitiveAtom<Square | null>;
   boardOrientation: Color;
   showPlayerMoveIconAtom?: PrimitiveAtom<boolean>;
@@ -28,6 +29,7 @@ export function getSquareRenderer({
   currentPositionAtom,
   clickedSquaresAtom,
   playableSquaresAtom,
+  captureSquaresAtom,
   selectedSquareAtom,
   boardOrientation,
   showPlayerMoveIconAtom = atom(false),
@@ -50,6 +52,13 @@ export function getSquareRenderer({
       const isPlayable = useAtomValue(
         useMemo(
           () => atom((get) => get(playableSquaresAtom).includes(square)),
+          [square]
+        )
+      );
+
+      const isCapture = useAtomValue(
+        useMemo(
+          () => atom((get) => get(captureSquaresAtom).includes(square)),
           [square]
         )
       );
@@ -157,6 +166,9 @@ export function getSquareRenderer({
           {children}
           {highlightSquareStyle && <div style={highlightSquareStyle} />}
           {isPlayable && <div style={playableSquareStyles} />}
+          {isCapture && (
+            <div style={captureSquareStyle(scheme.capture[tone])} />
+          )}
           <SquareNotation
             square={square}
             background={background}
@@ -218,6 +230,15 @@ const playableSquareStyles: CSSProperties = {
   borderRadius: "50%",
   boxSizing: "border-box",
 };
+
+/** A ring around the piece, inside the square, in the scheme's capture colour. */
+const captureSquareStyle = (color: string): CSSProperties => ({
+  position: "absolute",
+  width: "100%",
+  height: "100%",
+  background: `radial-gradient(circle closest-side, transparent 78%, ${color} 80%, ${color} 94%, transparent 96%)`,
+  pointerEvents: "none",
+});
 
 const previousMoveSquareStyle = (
   moveClassification: MoveClassification

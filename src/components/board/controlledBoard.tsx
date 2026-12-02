@@ -13,6 +13,7 @@ import {
   Square,
 } from "react-chessboard/dist/chessboard/types";
 import tinycolor from "tinycolor2";
+import { legalTargets } from "@/lib/legalTargets";
 import { getCustomPieces } from "./pieces";
 import { getSquareRenderer } from "./squareRenderer";
 import { boardHueAtom, pieceSetAtom, useBoardScheme } from "./states";
@@ -72,6 +73,8 @@ export default function ControlledBoard({
   const setClickedSquares = useSetAtom(clickedSquaresAtom);
   const playableSquaresAtom = useMemo(() => atom<Square[]>([]), []);
   const setPlayableSquares = useSetAtom(playableSquaresAtom);
+  const captureSquaresAtom = useMemo(() => atom<Square[]>([]), []);
+  const setCaptureSquares = useSetAtom(captureSquaresAtom);
   const selectedSquareAtom = useMemo(() => atom<Square | null>(null), []);
   const setSelectedSquare = useSetAtom(selectedSquareAtom);
   const position = useAtomValue(currentPositionAtom);
@@ -119,14 +122,14 @@ export default function ControlledBoard({
       setSelectedSquare(square ?? null);
       setMoveClickTo(null);
       setShowPromotionDialog(false);
-      if (square) {
-        const moves = chess.moves({ square, verbose: true });
-        setPlayableSquares(moves.map((m) => m.to));
-      } else {
-        setPlayableSquares([]);
-      }
+      // quiet moves get a dot, captures a ring; none for a piece you may not move
+      const { quiet, captures } = square
+        ? legalTargets(fen, square, canMove)
+        : { quiet: [], captures: [] };
+      setPlayableSquares(quiet);
+      setCaptureSquares(captures);
     },
-    [setSelectedSquare, setPlayableSquares, chess]
+    [setSelectedSquare, setPlayableSquares, setCaptureSquares, fen, canMove]
   );
 
   const handleSquareLeftClick = useCallback(
@@ -243,6 +246,7 @@ export default function ControlledBoard({
         currentPositionAtom,
         clickedSquaresAtom,
         playableSquaresAtom,
+        captureSquaresAtom,
         selectedSquareAtom,
         boardOrientation: orientation,
         showPlayerMoveIconAtom,
@@ -252,6 +256,7 @@ export default function ControlledBoard({
       currentPositionAtom,
       clickedSquaresAtom,
       playableSquaresAtom,
+      captureSquaresAtom,
       selectedSquareAtom,
       orientation,
       showPlayerMoveIconAtom,

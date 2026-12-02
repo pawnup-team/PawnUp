@@ -98,6 +98,8 @@ export interface BoardScheme {
   dark: string;
   lastMove: { light: string; dark: string };
   selected: { light: string; dark: string };
+  /** the ring around a square a move would capture on: a muted red that reads on both tones */
+  capture: { light: string; dark: string };
   inkDark: string;
   inkLight: string;
 }
@@ -110,6 +112,7 @@ export const boardSchemes = {
     dark: "#7D6A58",
     lastMove: { light: "#F2BC95", dark: "#BE7A4E" },
     selected: { light: "#EDA26F", dark: "#D07538" },
+    capture: { light: "#B23A2A", dark: "#E3705A" },
     inkDark: "#2A1B10",
     inkLight: "#FFF6E8",
   },
@@ -120,6 +123,7 @@ export const boardSchemes = {
     dark: "#7B91AE",
     lastMove: { light: "#F4B791", dark: "#D08A62" },
     selected: { light: "#EE9A6A", dark: "#E07A45" },
+    capture: { light: "#B23A3A", dark: "#E4786E" },
     inkDark: "#10192A",
     inkLight: "#F4F7FB",
   },
