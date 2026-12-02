@@ -45,7 +45,9 @@ npm run lint; npm test; npm run build
 
 CI runs the same checks on every push (`.github/workflows/ci.yml`).
 
-Usage report (read-only counts and dates, no personal data): `$env:DATABASE_URL="<url>"; $env:TEAM_USERNAMES="name1,name2"; cd backend; .venv\Scripts\python scripts\usage_report.py`.
+Usage report (read-only counts and dates, no personal data); paste the Neon connection string when asked, never type it inline: `$env:DATABASE_URL = Read-Host "Paste the Neon connection string"; $env:TEAM_USERNAMES = "name1,name2"; cd backend; .venv\Scripts\python scripts\usage_report.py`.
+
+Password reset for a User who forgot theirs and contacted us (email reset is not built): `$env:DATABASE_URL = Read-Host "Paste the Neon connection string"; cd backend; .venv\Scripts\python scripts\reset_password.py --username <their username>`. It asks you to type the username again, then prints a temporary password once; the User changes it from their account menu.
 
 ## Project structure
 
