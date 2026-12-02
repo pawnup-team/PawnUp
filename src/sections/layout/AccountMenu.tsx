@@ -79,6 +79,14 @@ export default function AccountMenu() {
           />
         </MenuItem>
         <Divider />
+        {!isGuest && (
+          <MenuItem component={NextLink} href="/password" onClick={close}>
+            <ListItemIcon>
+              <AppIcon name="lock" fontSize="small" />
+            </ListItemIcon>
+            <ListItemText primary="Change password" />
+          </MenuItem>
+        )}
         {!isGuest && username && (
           <MenuItem
             component={NextLink}

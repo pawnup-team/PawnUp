@@ -24,6 +24,12 @@ const bodies = {
       <path d="M12 13v4M8 20h8M10 17h4" />
     </>
   ),
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
   database: (
     <>
       <ellipse cx="12" cy="6" rx="8" ry="3" />

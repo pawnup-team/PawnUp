@@ -6,6 +6,9 @@ export const BRAND_NAME = "PawnUp";
 export const BRAND_PGN_EVENT = `${BRAND_NAME} Game`;
 export const BRAND_PGN_SITE = BRAND_NAME;
 
+// Where a User who forgot their password writes (the team resets it by hand).
+export const CONTACT_EMAIL = "contact@pawnup.com";
+
 // The one place the repo URL lives (also in NOTICE.md and package.json).
 // AGPL-3.0 section 13: users of the running service must be able to get its source.
 export const SOURCE_URL = "https://github.com/pawnup-team/PawnUp";

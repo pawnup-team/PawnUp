@@ -182,6 +182,18 @@ export const fetchProfile = (username: string) =>
 export const fetchChallenge = (challengeId: string) =>
   apiRequest<ChallengeInfo>(`/challenges/${encodeURIComponent(challengeId)}`);
 
+/** A registered User changes their own password. A wrong current password is a 403. */
+export const changePassword = (
+  token: string,
+  currentPassword: string,
+  newPassword: string
+) =>
+  apiRequest<null>("/auth/password", {
+    method: "POST",
+    body: { currentPassword, newPassword },
+    token,
+  });
+
 export const pingHealth = (fetchImpl: typeof fetch = fetch): Promise<boolean> =>
   fetchImpl(`${API_URL}/health`)
     .then((r) => r.ok)

@@ -13,6 +13,7 @@ import {
   Box,
   Button,
   Divider,
+  Link,
   Stack,
   Tab,
   Tabs,
@@ -20,6 +21,7 @@ import {
   Typography,
 } from "@mui/material";
 import { safeNext } from "@/lib/challenge";
+import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { SyntheticEvent, useState } from "react";
 
@@ -113,6 +115,16 @@ export default function LoginPage() {
           <Button type="submit" variant="contained" disabled={busy}>
             {mode === "login" ? "Log in" : "Create account"}
           </Button>
+          {mode === "login" && (
+            <Link
+              component={NextLink}
+              href="/forgot-password"
+              variant="body2"
+              sx={{ alignSelf: "center" }}
+            >
+              Forgot password?
+            </Link>
+          )}
         </Stack>
       </form>
 
