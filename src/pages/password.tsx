@@ -104,7 +104,8 @@ export default function PasswordPage() {
             {error && <Alert severity="error">{error}</Alert>}
             {done && (
               <Alert severity="success" role="status">
-                Password changed. You are still signed in.
+                Password changed. You are still signed in. Other devices where
+                you&apos;re signed in stay signed in for up to 7 days.
               </Alert>
             )}
             <Button type="submit" variant="contained" disabled={busy}>
