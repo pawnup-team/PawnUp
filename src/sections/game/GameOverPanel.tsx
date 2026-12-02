@@ -1,9 +1,9 @@
+import Panel from "@/components/Panel";
 import { fetchGamePgn } from "@/lib/api";
 import type { GameOverSummary } from "@/lib/live/summary";
 import { formatRatingChange } from "@/lib/ratings";
 import { shareOrCopy } from "@/lib/share";
 import type { RatingChanges } from "@/types/live";
-import { Alert, Button, Paper, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
 import { useState } from "react";
 
@@ -50,73 +50,50 @@ export default function GameOverPanel({
   }`;
 
   return (
-    <Paper
-      variant="outlined"
+    <Panel
       role="status"
-      sx={{
-        p: 2.5,
-        borderRadius: 3,
-        borderColor: summary.outcome === "won" ? "primary.main" : "divider",
-      }}
+      highlight={summary.outcome === "won"}
+      className="p-5 sm:p-5"
     >
-      <Typography variant="h2" component="p">
-        {summary.headline}
-      </Typography>
-      <Typography color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
-        {summary.detail}
-      </Typography>
+      <p className="text-xl font-extrabold">{summary.headline}</p>
+      <p className="mt-1 mb-4 text-base-content/70">{summary.detail}</p>
       {ratingChanges && (
-        <Stack
-          component="dl"
-          gap={0.5}
+        <dl
           aria-label="Rating changes"
-          sx={{ m: 0, mb: 2 }}
+          className="m-0 mb-4 flex flex-col gap-1"
         >
           {(["white", "black"] as const).map((side) => (
-            <Stack
-              key={side}
-              direction="row"
-              justifyContent="space-between"
-              gap={2}
-            >
-              <Typography component="dt" noWrap>
+            <div key={side} className="flex justify-between gap-4">
+              <dt className="truncate">
                 {names[side]}
                 {side === (color === "w" ? "white" : "black") ? " (you)" : ""}
-              </Typography>
-              <Typography
-                component="dd"
-                className="tabular"
-                sx={{ m: 0, fontWeight: 700, whiteSpace: "nowrap" }}
-              >
+              </dt>
+              <dd className="tabular m-0 font-bold whitespace-nowrap">
                 {formatRatingChange(
                   ratingChanges[side].before,
                   ratingChanges[side].after,
                   ratingChanges[side].provisional
                 )}
-              </Typography>
-            </Stack>
+              </dd>
+            </div>
           ))}
-        </Stack>
+        </dl>
       )}
       {downloadError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
+        <div role="alert" className="alert alert-soft alert-error mb-4">
           {downloadError}
-        </Alert>
+        </div>
       )}
-      <Stack gap={1.25}>
-        <Button
-          component={NextLink}
-          href="/lobby"
-          variant="contained"
-          size="large"
-        >
+      <div className="flex flex-col gap-2.5">
+        <NextLink href="/lobby" className="btn btn-primary btn-lg">
           New game
-        </Button>
-        <Button component={NextLink} href={analysisHref} variant="outlined">
+        </NextLink>
+        <NextLink href={analysisHref} className="btn btn-outline">
           Analyze this game
-        </Button>
-        <Button
-          variant="outlined"
+        </NextLink>
+        <button
+          type="button"
+          className="btn btn-outline"
           onClick={async () => {
             const link = `${window.location.origin}/analysis?liveGameId=${encodeURIComponent(gameId)}`;
             const outcome = await shareOrCopy(link, "My PawnUp game");
@@ -124,11 +101,11 @@ export default function GameOverPanel({
           }}
         >
           {shared ?? "Share game"}
-        </Button>
-        <Button variant="text" onClick={download}>
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={download}>
           Download PGN
-        </Button>
-      </Stack>
-    </Paper>
+        </button>
+      </div>
+    </Panel>
   );
 }

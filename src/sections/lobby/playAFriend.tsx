@@ -11,18 +11,8 @@ import {
   LOBBY_TIME_CONTROLS,
   type LobbyTimeControl,
 } from "@/lib/timeControls";
-import {
-  Alert,
-  Box,
-  Button,
-  FormControlLabel,
-  MenuItem,
-  Paper,
-  Stack,
-  Switch,
-  TextField,
-  Typography,
-} from "@mui/material";
+import Field from "@/components/Field";
+import Panel from "@/components/Panel";
 import { useEffect, useRef, useState } from "react";
 
 type Card =
@@ -139,114 +129,110 @@ export default function PlayAFriend({
   };
 
   return (
-    <Paper
-      component="section"
-      aria-labelledby="play-a-friend"
-      variant="outlined"
-      sx={{ p: 2.5, borderRadius: 3 }}
-    >
-      <Typography id="play-a-friend" variant="h3" component="h2">
+    <Panel aria-labelledby="play-a-friend" role="region">
+      <h2 id="play-a-friend" className="text-lg font-bold">
         Play a friend
-      </Typography>
+      </h2>
 
       {card.state === "ready" ? (
-        <Stack gap={1.5} sx={{ mt: 1.5 }}>
-          <Typography color="text.secondary">
+        <div className="mt-3 flex flex-col gap-3">
+          <p className="text-base-content/70">
             Send this link to your friend. The game starts when they open it and
             accept.
-          </Typography>
-          <TextField
-            value={card.link}
+          </p>
+          <Field
             label="Invite link"
-            size="small"
-            fullWidth
-            slotProps={{ htmlInput: { readOnly: true } }}
+            value={card.link}
+            readOnly
             onFocus={(e) => e.target.select()}
           />
-          <Stack direction="row" gap={1} flexWrap="wrap">
-            <Button variant="contained" onClick={() => share(card.link, false)}>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => share(card.link, false)}
+            >
               {card.copied ? "Copied" : "Copy"}
-            </Button>
-            <Button variant="outlined" onClick={() => share(card.link, true)}>
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => share(card.link, true)}
+            >
               Share
-            </Button>
-            <Button variant="text" onClick={cancel} sx={{ ml: "auto" }}>
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost ml-auto"
+              onClick={cancel}
+            >
               Cancel
-            </Button>
-          </Stack>
-          <Typography role="status" sx={{ fontWeight: 600 }}>
+            </button>
+          </div>
+          <p role="status" className="font-semibold">
             Waiting for your friend… keep this page open.
-          </Typography>
-        </Stack>
+          </p>
+        </div>
       ) : (
-        <Box sx={{ mt: 1.5 }}>
+        <div className="mt-3 flex flex-col gap-3">
           {card.state === "idle" && card.note && (
-            <Alert severity="info" variant="outlined" sx={{ mb: 1.5 }}>
-              {card.note}
-            </Alert>
+            <div className="alert alert-soft alert-info">{card.note}</div>
           )}
           {error && (
-            <Alert
-              severity="error"
-              onClose={() => setError(null)}
-              sx={{ mb: 1.5 }}
-            >
-              {error}
-            </Alert>
+            <div role="alert" className="alert alert-soft alert-error">
+              <span className="flex-1">{error}</span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-xs"
+                aria-label="Dismiss"
+                onClick={() => setError(null)}
+              >
+                ✕
+              </button>
+            </div>
           )}
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            gap={1.5}
-            alignItems={{ xs: "stretch", sm: "center" }}
-          >
-            <TextField
-              select
-              size="small"
-              label="Time Control"
+          <label className="fieldset">
+            <span className="fieldset-legend">Time Control</span>
+            <select
+              className="select w-full"
               value={timeControl}
               onChange={(e) =>
                 setTimeControl(e.target.value as LobbyTimeControl)
               }
-              sx={{ minWidth: 180 }}
             >
               {LOBBY_TIME_CONTROLS.map((tc) => (
-                <MenuItem key={tc} value={tc}>
+                <option key={tc} value={tc}>
                   {tc} · {describeTimeControl(tc)}
-                </MenuItem>
+                </option>
               ))}
-            </TextField>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={rated && !isGuest}
-                  onChange={(e) => setRated(e.target.checked)}
-                  disabled={isGuest}
-                />
-              }
-              label="Rated"
+            </select>
+          </label>
+          <label className="flex cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              className="toggle toggle-primary"
+              checked={rated && !isGuest}
+              onChange={(e) => setRated(e.target.checked)}
+              disabled={isGuest}
               aria-describedby="play-a-friend-note"
             />
-            <Button
-              variant="contained"
-              onClick={create}
-              disabled={!connected || disabled || card.state === "creating"}
-              sx={{ ml: { sm: "auto" } }}
-            >
-              Create invite link
-            </Button>
-          </Stack>
-          <Typography
-            id="play-a-friend-note"
-            variant="body2"
-            color="text.secondary"
-            sx={{ mt: 1 }}
+            Rated
+          </label>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={create}
+            disabled={!connected || disabled || card.state === "creating"}
           >
+            Create invite link
+          </button>
+          <p id="play-a-friend-note" className="text-sm text-base-content/70">
             {isGuest
               ? "Rated games need an account. As a Guest you invite friends to casual games."
               : "Anyone with the link can accept, whatever their Rating."}
-          </Typography>
-        </Box>
+          </p>
+        </div>
       )}
-    </Paper>
+    </Panel>
   );
 }

@@ -1,6 +1,5 @@
 import { getCapturedPieces, getMaterialDifference } from "@/lib/chess";
 import { Color } from "@/types/enums";
-import { Box, Grid2 as Grid, Stack, Typography } from "@mui/material";
 import { ReactElement, useMemo } from "react";
 
 export interface Props {
@@ -24,27 +23,24 @@ export default function CapturedPieces({ fen, color }: Props) {
   }, [fen, color]);
 
   return (
-    <Grid
-      container
-      alignItems="end"
-      spacing={0.7}
-      size="auto"
-      marginLeft={`-${0.3 * PIECE_SCALE}rem`}
+    <div
+      className="flex items-end gap-1.5"
+      style={{ marginLeft: `-${0.3 * PIECE_SCALE}rem` }}
     >
-      <Stack direction="row" spacing={0.1}>
-        {piecesComponents}
-      </Stack>
+      <div className="flex gap-px">{piecesComponents}</div>
 
       {materialDiff > 0 && (
-        <Typography
-          lineHeight={`${PIECE_SCALE * 1.5}rem`}
-          fontSize={`${PIECE_SCALE * 1.5}rem`}
-          marginLeft={0.3}
+        <span
+          className="ml-1"
+          style={{
+            lineHeight: `${PIECE_SCALE * 1.5}rem`,
+            fontSize: `${PIECE_SCALE * 1.5}rem`,
+          }}
         >
           +{materialDiff}
-        </Typography>
+        </span>
       )}
-    </Grid>
+    </div>
   );
 }
 
@@ -55,22 +51,19 @@ const getCapturedPiecesComponents = (
   if (!pieceCount) return null;
 
   return (
-    <Stack
-      direction="row"
-      key={pieceSymbol}
-      spacing={`-${1.2 * PIECE_SCALE}rem`}
-    >
+    <div key={pieceSymbol} className="flex">
       {new Array(pieceCount).fill(0).map((_, index) => (
-        <Box
+        <div
           key={`${pieceSymbol}-${index}`}
-          width={`${2 * PIECE_SCALE}rem`}
-          height={`${2 * PIECE_SCALE}rem`}
-          sx={{
+          className="bg-no-repeat"
+          style={{
+            width: `${2 * PIECE_SCALE}rem`,
+            height: `${2 * PIECE_SCALE}rem`,
+            marginLeft: index ? `-${1.2 * PIECE_SCALE}rem` : 0,
             backgroundImage: `url(/piece/cardinal/${pieceSymbol}.svg)`,
-            backgroundRepeat: "no-repeat",
           }}
         />
       ))}
-    </Stack>
+    </div>
   );
 };

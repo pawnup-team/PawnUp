@@ -1,10 +1,8 @@
 import { AppIcon } from "@/components/icons";
 import { BRAND_NAME } from "@/constants";
-import { Box, Button, IconButton, Toolbar, Tooltip } from "@mui/material";
-import AppBar from "@mui/material/AppBar";
+import { useNav } from "@/hooks/useRouter";
 import Image from "next/image";
 import NextLink from "next/link";
-import { useRouter } from "next/router";
 import AccountMenu from "./AccountMenu";
 import { NAV_ITEMS, activeIndex } from "./navItems";
 
@@ -18,93 +16,61 @@ interface Props {
  * Phones: logo, theme, account only; the destinations live in the bottom tab bar (BottomNav).
  */
 export default function NavBar({ darkMode, switchDarkMode }: Props) {
-  const { pathname } = useRouter();
+  const { pathname } = useNav();
   const active = activeIndex(pathname);
 
   return (
-    <AppBar position="sticky" component="header">
-      <Toolbar sx={{ gap: { xs: 1, sm: 2 }, minHeight: { xs: 56, sm: 64 } }}>
-        <Box
-          component={NextLink}
+    <header className="sticky top-0 z-30 border-b border-base-300 bg-base-100/90 backdrop-blur">
+      <div className="mx-auto flex h-14 items-center gap-2 px-4 sm:h-16 sm:gap-4 lg:px-6">
+        <NextLink
           href="/"
           aria-label={`${BRAND_NAME} home`}
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1.25,
-            color: "text.primary",
-            textDecoration: "none",
-            borderRadius: 1,
-          }}
+          className="flex items-center gap-2.5"
         >
           <Image src="/logo.svg" alt="" width={32} height={32} priority />
-          <Box
-            component="span"
-            sx={{
-              fontFamily: "Archivo Variable, system-ui, sans-serif",
-              fontWeight: 800,
-              fontSize: "1.25rem",
-              letterSpacing: "-0.02em",
-            }}
-          >
+          <span className="font-display text-lg font-extrabold tracking-tight">
             {BRAND_NAME}
-          </Box>
-        </Box>
+          </span>
+        </NextLink>
 
-        <Box
-          component="nav"
+        <nav
           aria-label="Primary"
-          sx={{ display: { xs: "none", sm: "flex" }, gap: 0.5, ml: 2 }}
+          className="ml-2 hidden items-center gap-1 sm:flex"
         >
           {NAV_ITEMS.map(({ label, href }, index) => (
-            <Button
+            <NextLink
               key={href}
-              component={NextLink}
               href={href}
-              color="inherit"
               aria-current={index === active ? "page" : undefined}
-              sx={{
-                px: 1.5,
-                color: index === active ? "text.primary" : "text.secondary",
-                position: "relative",
-                "&::after": {
-                  content: '""',
-                  position: "absolute",
-                  left: 12,
-                  right: 12,
-                  bottom: 2,
-                  height: 3,
-                  borderRadius: 2,
-                  backgroundColor: "primary.main",
-                  transform: index === active ? "scaleX(1)" : "scaleX(0)",
-                  transition: "transform 160ms ease-out",
-                },
-                "&:hover": { color: "text.primary" },
-              }}
+              className={`rounded-field px-3 py-2 text-sm font-semibold transition-colors ${
+                index === active
+                  ? "bg-base-200 text-accent"
+                  : "text-base-content/70 hover:text-base-content"
+              }`}
             >
               {label}
-            </Button>
+            </NextLink>
           ))}
-        </Box>
+        </nav>
 
-        <Box sx={{ flex: 1 }} />
+        <div className="flex-1" />
 
-        <Tooltip
-          title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+        <button
+          type="button"
+          onClick={switchDarkMode}
+          className="btn btn-ghost btn-sm"
+          aria-label={
+            darkMode ? "Switch to light theme" : "Switch to dark theme"
+          }
         >
-          <IconButton
-            onClick={switchDarkMode}
-            color="inherit"
-            aria-label={
-              darkMode ? "Switch to light mode" : "Switch to dark mode"
-            }
-          >
-            <AppIcon name={darkMode ? "sun" : "moon"} />
-          </IconButton>
-        </Tooltip>
+          <AppIcon name={darkMode ? "sun" : "moon"} className="size-4" />
+          <span className="hidden sm:inline">
+            {darkMode ? "Light" : "Dark"}
+          </span>
+        </button>
 
         <AccountMenu />
-      </Toolbar>
-    </AppBar>
+      </div>
+    </header>
   );
 }

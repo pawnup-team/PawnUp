@@ -11,7 +11,7 @@ import {
 import { useGameDatabase } from "@/hooks/useGameDatabase";
 import { useAtomValue, useSetAtom } from "jotai";
 import { Chess } from "chess.js";
-import { useRouter } from "next/router";
+import { useRouter } from "@/hooks/useRouter";
 import { GameEval } from "@/types/eval";
 import { fetchGamePgn } from "@/lib/api";
 import { fetchLichessGame } from "@/lib/lichess";
@@ -126,7 +126,7 @@ export default function LoadGame() {
             pathname: router.pathname,
           },
           undefined,
-          { shallow: true, scroll: false }
+          { scroll: false }
         );
         resetAndSetGamePgn(game.pgn());
       }}

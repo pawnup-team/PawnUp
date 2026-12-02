@@ -1,4 +1,3 @@
-import { Button, Typography } from "@mui/material";
 import { useState } from "react";
 import NewGameDialog from "./loadGameDialog";
 import { Chess } from "chess.js";
@@ -9,20 +8,24 @@ interface Props {
   size?: "small" | "medium" | "large";
 }
 
-export default function LoadGameButton({ setGame, label, size }: Props) {
+const SIZES = { small: "btn-sm", medium: "", large: "btn-lg" } as const;
+
+export default function LoadGameButton({
+  setGame,
+  label,
+  size = "medium",
+}: Props) {
   const [openDialog, setOpenDialog] = useState(false);
 
   return (
     <>
-      <Button
-        variant="contained"
+      <button
+        type="button"
+        className={`btn btn-primary ${SIZES[size]}`}
         onClick={() => setOpenDialog(true)}
-        size={size}
       >
-        <Typography fontSize="0.9em" fontWeight="500" lineHeight="1.4em">
-          {label || "Add game"}
-        </Typography>
-      </Button>
+        {label || "Add game"}
+      </button>
 
       <NewGameDialog
         open={openDialog}

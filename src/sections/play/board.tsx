@@ -59,12 +59,13 @@ export default function BoardContainer() {
     const width = screenSize.width;
     const height = screenSize.height;
 
-    // 900 is the md layout breakpoint
-    if (window?.innerWidth < 900) {
+    // 768 is the md layout breakpoint: below it the board takes the full width, above it the
+    // side card (400px plus the gap) sits beside the board
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
       return Math.min(width, height - 150);
     }
 
-    return Math.min(width - 300, height * 0.83);
+    return Math.min(width - 460, height * 0.92);
   }, [screenSize]);
 
   useGameData(gameAtom, gameDataAtom);

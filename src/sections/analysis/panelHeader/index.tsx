@@ -1,5 +1,4 @@
 import { Icon } from "@iconify/react";
-import { Grid2 as Grid, Typography } from "@mui/material";
 import GamePanel from "./gamePanel";
 import LoadGame from "./loadGame";
 import AnalyzeButton from "./analyzeButton";
@@ -11,40 +10,18 @@ export default function PanelHeader() {
   const evaluationProgress = useAtomValue(evaluationProgressAtom);
 
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      rowGap={2}
-      size={12}
-    >
-      <Grid
-        container
-        justifyContent="center"
-        alignItems="center"
-        columnGap={1}
-        size={12}
-      >
+    <div className="flex w-full flex-col items-center gap-4">
+      <div className="flex items-center justify-center gap-2">
         <Icon icon="streamline:clipboard-check" height={24} />
+        <h2 className="text-xl font-bold">Game Analysis</h2>
+      </div>
 
-        <Typography variant="h5" align="center">
-          Game Analysis
-        </Typography>
-      </Grid>
-
-      <Grid
-        container
-        justifyContent="center"
-        alignItems="center"
-        rowGap={2}
-        columnGap={12}
-        size={12}
-      >
+      <div className="flex w-full flex-wrap items-center justify-center gap-x-12 gap-y-4">
         <GamePanel />
         <LoadGame />
         <AnalyzeButton />
         <LinearProgressBar value={evaluationProgress} label="Analyzing..." />
-      </Grid>
-    </Grid>
+      </div>
+    </div>
   );
 }

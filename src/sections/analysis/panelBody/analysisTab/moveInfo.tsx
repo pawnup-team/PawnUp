@@ -1,4 +1,3 @@
-import { Skeleton, Stack, Typography } from "@mui/material";
 import { useAtomValue } from "jotai";
 import { boardAtom, currentPositionAtom } from "../../states";
 import { useMemo } from "react";
@@ -25,20 +24,7 @@ export default function MoveInfo() {
   if (board.history().length === 0) return null;
 
   if (!bestMoveSan) {
-    return (
-      <Stack direction="row" alignItems="center" columnGap={5} marginTop={0.8}>
-        <Skeleton
-          variant="rounded"
-          animation="wave"
-          width={"12em"}
-          sx={{ color: "transparent", maxWidth: "7vw" }}
-        >
-          <Typography align="center" fontSize="0.9rem">
-            placeholder
-          </Typography>
-        </Skeleton>
-      </Stack>
-    );
+    return <div className="skeleton mt-2 h-5 w-48 max-w-[7vw] min-w-24" />;
   }
 
   const moveClassification = position.eval?.moveClassification;
@@ -51,63 +37,46 @@ export default function MoveInfo() {
     moveClassification !== MoveClassification.Perfect;
 
   return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      justifyContent="center"
-      columnGap={4}
-      marginTop={0.5}
-      flexWrap="wrap"
-    >
+    <div className="mt-1 flex flex-wrap items-center justify-center gap-x-8 gap-y-1">
       {moveClassification && (
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <div className="flex items-center gap-2">
           <Image
             src={`/icons/${moveClassification}.png`}
             alt="move-icon"
             width={16}
             height={16}
-            style={{
-              maxWidth: "3.5vw",
-              maxHeight: "3.5vw",
-            }}
+            style={{ maxWidth: "3.5vw", maxHeight: "3.5vw" }}
           />
 
           <PrettyMoveSan
-            typographyProps={{
-              fontSize: "0.9rem",
-            }}
+            className="text-[0.9rem]"
             san={position.lastMove?.san ?? ""}
             color={position.lastMove?.color ?? "w"}
             additionalText={
               " is " + moveClassificationLabels[moveClassification]
             }
           />
-        </Stack>
+        </div>
       )}
 
       {showBestMoveLabel && (
-        <Stack direction="row" alignItems="center" spacing={1}>
+        <div className="flex items-center gap-2">
           <Image
             src={"/icons/best.png"}
             alt="move-icon"
             width={16}
             height={16}
-            style={{
-              maxWidth: "3.5vw",
-              maxHeight: "3.5vw",
-            }}
+            style={{ maxWidth: "3.5vw", maxHeight: "3.5vw" }}
           />
           <PrettyMoveSan
-            typographyProps={{
-              fontSize: "0.9rem",
-            }}
+            className="text-[0.9rem]"
             san={bestMoveSan}
             color={position.lastMove?.color ?? "w"}
             additionalText=" was the best move"
           />
-        </Stack>
+        </div>
       )}
-    </Stack>
+    </div>
   );
 }
 

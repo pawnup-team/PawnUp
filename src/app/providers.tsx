@@ -1,17 +1,16 @@
+"use client";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/figtree";
-import { AppProps } from "next/app";
 import Layout from "@/sections/layout";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PropsWithChildren } from "react";
 
 const queryClient = new QueryClient();
 
-export default function MyApp({ Component, pageProps }: AppProps) {
+export default function Providers({ children }: PropsWithChildren) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Layout>
-        <Component {...pageProps} />
-      </Layout>
+      <Layout>{children}</Layout>
     </QueryClientProvider>
   );
 }

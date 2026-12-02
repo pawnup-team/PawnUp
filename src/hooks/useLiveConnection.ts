@@ -1,5 +1,5 @@
 import { ConnectionStatus, getLiveConnection } from "@/lib/live/connection";
-import { useRouter } from "next/router";
+import { useNav } from "@/hooks/useRouter";
 import { useEffect, useSyncExternalStore } from "react";
 import { useSession } from "./useSession";
 
@@ -9,7 +9,7 @@ import { useSession } from "./useSession";
  */
 export function useLiveConnection() {
   const connection = getLiveConnection();
-  const router = useRouter();
+  const router = useNav();
   const { session, ready, signOut } = useSession();
 
   const status: ConnectionStatus = useSyncExternalStore(

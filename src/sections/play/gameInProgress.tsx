@@ -1,4 +1,3 @@
-import { Button, Chip, Stack, Typography, alpha } from "@mui/material";
 import { useAtom, useAtomValue } from "jotai";
 import { useEffect } from "react";
 import { gameAtom, isGameInProgressAtom, playerColorAtom } from "./states";
@@ -19,37 +18,32 @@ export default function GameInProgress() {
   const isPlayersMove = game.turn() === playerColor;
 
   return (
-    <Stack gap={3} sx={{ width: "100%" }}>
-      <Stack gap={1.5} alignItems="center" role="status" aria-live="polite">
-        <Typography variant="h2" component="p">
-          Game in progress
-        </Typography>
-        <Chip
-          label={isPlayersMove ? "Your move" : "Engine is thinking"}
-          color={isPlayersMove ? "primary" : "default"}
-          variant={isPlayersMove ? "filled" : "outlined"}
-        />
-      </Stack>
+    <div className="flex w-full flex-col gap-6">
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex flex-col items-center gap-3"
+      >
+        <p className="text-xl font-bold">Game in progress</p>
+        <span
+          className={`badge badge-lg ${
+            isPlayersMove ? "badge-primary" : "badge-outline"
+          }`}
+        >
+          {isPlayersMove ? "Your move" : "Engine is thinking"}
+        </span>
+      </div>
 
-      <Stack gap={1.5}>
+      <div className="flex flex-col gap-3">
         <UndoMoveButton />
-        <Button
-          variant="outlined"
-          fullWidth
+        <button
+          type="button"
+          className="btn btn-outline btn-error w-full"
           onClick={() => setIsGameInProgress(false)}
-          // the theme makes outlined buttons neutral; Resign is the destructive one
-          sx={(theme) => ({
-            color: "error.main",
-            borderColor: "error.main",
-            "&:hover": {
-              borderColor: "error.main",
-              backgroundColor: alpha(theme.palette.error.main, 0.1),
-            },
-          })}
         >
           Resign
-        </Button>
-      </Stack>
-    </Stack>
+        </button>
+      </div>
+    </div>
   );
 }

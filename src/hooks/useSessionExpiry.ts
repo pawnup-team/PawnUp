@@ -1,11 +1,11 @@
 import { setUnauthorisedHandler } from "@/lib/api";
-import { useRouter } from "next/router";
+import { useNav } from "@/hooks/useRouter";
 import { useEffect } from "react";
 import { useSession } from "./useSession";
 
 /** A 401 from any REST call signs the person out and sends them to /login with a message. */
 export function useSessionExpiry() {
-  const router = useRouter();
+  const router = useNav();
   const { signOut } = useSession();
 
   useEffect(() => {

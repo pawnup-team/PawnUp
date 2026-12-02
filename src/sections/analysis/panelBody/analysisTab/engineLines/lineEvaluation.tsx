@@ -1,6 +1,5 @@
-import { sideColors } from "@/theme";
+import { sideColors } from "@/theme/tokens";
 import { LineEval } from "@/types/eval";
-import { ListItem, Skeleton, Typography } from "@mui/material";
 import { useAtomValue } from "jotai";
 import { boardAtom } from "../../../states";
 import { getLineEvalLabel, moveLineUciToSan } from "@/lib/chess";
@@ -31,42 +30,24 @@ export default function LineEvaluation({ line }: Props) {
   };
 
   return (
-    <ListItem disablePadding>
-      <Typography
-        marginRight={1.5}
-        marginY={0.3}
-        paddingY={0.2}
-        noWrap
-        overflow="visible"
-        width="3.5em"
-        minWidth="3.5em"
-        textAlign="center"
-        fontSize="0.8rem"
-        sx={{
+    <li className="flex items-center">
+      <span
+        className="mr-3 my-1 w-14 min-w-14 overflow-visible rounded-[5px] border border-base-300 py-0.5 text-center text-[0.8rem] font-medium whitespace-nowrap"
+        style={{
           backgroundColor: isBlackCp ? sideColors.black : sideColors.white,
           color: isBlackCp ? sideColors.white : sideColors.black,
         }}
-        borderRadius="5px"
-        border={1}
-        borderColor="divider"
-        fontWeight="500"
       >
         {showSkeleton ? (
-          <Skeleton
-            variant="rounded"
-            animation="wave"
-            sx={{ color: "transparent" }}
-          >
-            placeholder
-          </Skeleton>
+          <span className="skeleton block h-4 w-full" />
         ) : (
           lineLabel
         )}
-      </Typography>
+      </span>
 
-      <Typography noWrap fontSize="0.9rem">
+      <span className="truncate text-[0.9rem]">
         {showSkeleton ? (
-          <Skeleton variant="rounded" animation="wave" width="20em" />
+          <span className="skeleton inline-block h-4 w-80 max-w-full align-middle" />
         ) : (
           line.pv.map((uci, i) => {
             const san = uciToSan(uci);
@@ -78,24 +59,15 @@ export default function LineEvaluation({ line }: Props) {
                 san={san}
                 color={moveColor}
                 additionalText={i < line.pv.length - 1 ? "," : ""}
-                boxProps={{
-                  onClick: () => {
-                    addMoves(line.pv.slice(0, i + 1));
-                  },
-                  sx: {
-                    cursor: "pointer",
-                    ml: i ? 0.5 : 0,
-                    transition: "opacity 0.2s ease-in-out",
-                    "&:hover": {
-                      opacity: 0.5,
-                    },
-                  },
+                className={`cursor-pointer transition-opacity hover:opacity-50 ${i ? "ml-1" : ""}`}
+                onClick={() => {
+                  addMoves(line.pv.slice(0, i + 1));
                 }}
               />
             );
           })
         )}
-      </Typography>
-    </ListItem>
+      </span>
+    </li>
   );
 }

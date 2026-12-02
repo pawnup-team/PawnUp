@@ -1,12 +1,4 @@
 import { formatClock } from "@/lib/live/clock";
-import {
-  Button,
-  CircularProgress,
-  Paper,
-  Stack,
-  Typography,
-} from "@mui/material";
-
 interface Props {
   timeControl: string;
   rated: boolean;
@@ -26,47 +18,33 @@ export default function SeekingCard({
   onCancel,
 }: Props) {
   return (
-    <Paper
-      variant="outlined"
+    <div
       role="status"
       aria-live="polite"
-      sx={{ p: 2.5, borderColor: "primary.main", borderRadius: 3 }}
+      className="pu-card flex flex-col gap-4 p-5 ring-2 ring-primary/40 sm:flex-row sm:items-center"
     >
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        gap={2}
-        alignItems={{ xs: "stretch", sm: "center" }}
-      >
-        <Stack
-          direction="row"
-          gap={2}
-          alignItems="center"
-          sx={{ flex: 1, minWidth: 0 }}
-        >
-          <CircularProgress
-            size={28}
-            thickness={5}
-            aria-hidden
-            sx={{ flex: "none" }}
-          />
-          <Stack sx={{ minWidth: 0 }}>
-            <Typography variant="subtitle1">
-              Seeking a {timeControl} {rated ? "rated" : "casual"} game
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {reconnecting
-                ? "Connection lost. Reconnecting, then seeking again."
-                : "Waiting for an opponent with the same Time Control."}{" "}
-              <span className="tabular">
-                {formatClock(elapsedSeconds * 1000).replace(/\.\d$/, "")}
-              </span>
-            </Typography>
-          </Stack>
-        </Stack>
-        <Button variant="outlined" onClick={onCancel}>
-          Cancel
-        </Button>
-      </Stack>
-    </Paper>
+      <div className="flex min-w-0 flex-1 items-center gap-4">
+        <span
+          className="loading loading-spinner loading-md shrink-0 text-primary"
+          aria-hidden
+        />
+        <div className="min-w-0">
+          <p className="font-semibold">
+            Seeking a {timeControl} {rated ? "rated" : "casual"} game
+          </p>
+          <p className="text-sm text-base-content/70">
+            {reconnecting
+              ? "Connection lost. Reconnecting, then seeking again."
+              : "Waiting for an opponent with the same Time Control."}{" "}
+            <span className="tabular">
+              {formatClock(elapsedSeconds * 1000).replace(/\.\d$/, "")}
+            </span>
+          </p>
+        </div>
+      </div>
+      <button type="button" className="btn btn-outline" onClick={onCancel}>
+        Cancel
+      </button>
+    </div>
   );
 }

@@ -1,4 +1,3 @@
-import { Checkbox, FormControlLabel, Grid2 as Grid } from "@mui/material";
 import {
   showBestMoveArrowAtom,
   showPlayerMoveIconAtom,
@@ -16,33 +15,25 @@ export default function ArrowOptions() {
   );
 
   return (
-    <Grid
-      container
-      justifyContent="space-evenly"
-      alignItems="center"
-      size={12}
-      gap={3}
-    >
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={showBestMove}
-            onChange={(_, checked) => setShowBestMove(checked)}
-          />
-        }
-        label="Show engine best move arrow"
-        sx={{ marginX: 0 }}
-      />
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={showPlayerMoveIcon}
-            onChange={(_, checked) => setShowPlayerMoveIcon(checked)}
-          />
-        }
-        label="Show played move icon"
-        sx={{ marginX: 0 }}
-      />
-    </Grid>
+    <div className="flex flex-wrap justify-evenly gap-4">
+      <label className="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          className="checkbox checkbox-primary"
+          checked={showBestMove}
+          onChange={(e) => setShowBestMove(e.target.checked)}
+        />
+        Show engine best move arrow
+      </label>
+      <label className="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          className="checkbox checkbox-primary"
+          checked={showPlayerMoveIcon}
+          onChange={(e) => setShowPlayerMoveIcon(e.target.checked)}
+        />
+        Show played move icon
+      </label>
+    </div>
   );
 }

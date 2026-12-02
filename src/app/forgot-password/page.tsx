@@ -1,30 +1,32 @@
-import { PageTitle } from "@/components/pageTitle";
+"use client";
+
+import Panel from "@/components/Panel";
 import { BRAND_NAME, CONTACT_EMAIL } from "@/constants";
-import { Box, Button, Link, Paper, Typography } from "@mui/material";
 import NextLink from "next/link";
 
 /** Until email reset exists, a forgotten password is reset by the team on request. */
 export default function ForgotPasswordPage() {
   return (
-    <Box sx={{ maxWidth: 480, mx: "auto", mt: { xs: 1, sm: 4 } }}>
-      <PageTitle title={`${BRAND_NAME} Forgot password`} />
-      <Typography variant="h1" sx={{ mb: 2 }}>
+    <div className="mx-auto mt-2 max-w-lg sm:mt-8">
+      <h1 className="mb-5 text-center text-3xl font-extrabold">
         Forgot your password?
-      </Typography>
-      <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-        <Typography sx={{ mb: 1.5 }}>
+      </h1>
+      <Panel enter highlight className="text-center sm:p-8">
+        <p className="mb-3">
           We can&apos;t email you a reset link yet. Write to{" "}
-          <Link href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</Link> from the
-          club with your {BRAND_NAME} username, and we&apos;ll set a temporary
-          password.
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 2.5 }}>
+          <a className="link-accent" href={`mailto:${CONTACT_EMAIL}`}>
+            {CONTACT_EMAIL}
+          </a>{" "}
+          from the club with your {BRAND_NAME} username, and we&apos;ll set a
+          temporary password.
+        </p>
+        <p className="mb-5 text-base-content/70">
           Then log in with it and change it from your account menu.
-        </Typography>
-        <Button component={NextLink} href="/login" variant="outlined">
+        </p>
+        <NextLink href="/login" className="btn btn-outline">
           Back to log in
-        </Button>
-      </Paper>
-    </Box>
+        </NextLink>
+      </Panel>
+    </div>
   );
 }

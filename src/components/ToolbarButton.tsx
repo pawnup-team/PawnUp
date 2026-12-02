@@ -1,4 +1,3 @@
-import { IconButton, Tooltip } from "@mui/material";
 import { Icon } from "@iconify/react";
 
 interface Props {
@@ -15,26 +14,16 @@ export const ToolbarButton = ({
   onClick,
   disabled = false,
   iconHeight = 24,
-}: Props) => {
-  const paddingX = `${Math.round(20 - (iconHeight - 24) / 2)}px`;
-
-  return (
-    <Tooltip title={tooltip} describeChild>
-      <span>
-        <IconButton
-          onClick={onClick}
-          aria-label={tooltip}
-          disabled={disabled}
-          sx={{
-            paddingX,
-            borderRadius: "8px",
-            width: "auto",
-            height: "46px",
-          }}
-        >
-          <Icon icon={icon} height={iconHeight} />
-        </IconButton>
-      </span>
-    </Tooltip>
-  );
-};
+}: Props) => (
+  <span className="tooltip" data-tip={tooltip}>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={tooltip}
+      disabled={disabled}
+      className="btn btn-ghost h-11 px-4"
+    >
+      <Icon icon={icon} height={iconHeight} />
+    </button>
+  </span>
+);

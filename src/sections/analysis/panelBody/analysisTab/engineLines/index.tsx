@@ -1,4 +1,3 @@
-import { Grid2 as Grid, Grid2Props as GridProps, List } from "@mui/material";
 import LineEvaluation from "./lineEvaluation";
 import {
   boardAtom,
@@ -8,7 +7,7 @@ import {
 import { useAtomValue } from "jotai";
 import { LineEval } from "@/types/eval";
 
-export default function EngineLines(props: GridProps) {
+export default function EngineLines({ fill }: { fill?: boolean }) {
   const board = useAtomValue(boardAtom);
   const linesNumber = useAtomValue(engineMultiPvAtom);
   const position = useAtomValue(currentPositionAtom);
@@ -24,12 +23,14 @@ export default function EngineLines(props: GridProps) {
   if (board.isCheckmate()) return null;
 
   return (
-    <Grid container justifyContent="center" alignItems="center" {...props}>
-      <List sx={{ width: "95%", padding: 0 }}>
+    <div
+      className={`flex items-center justify-center ${fill ? "w-full" : "lg:grow"}`}
+    >
+      <ul className="m-0 w-[95%] list-none p-0">
         {engineLines.map((line) => (
           <LineEvaluation key={line.multiPv} line={line} />
         ))}
-      </List>
-    </Grid>
+      </ul>
+    </div>
   );
 }

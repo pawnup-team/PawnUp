@@ -1,23 +1,6 @@
 import Slider from "@/components/slider";
 import { Color, EngineName } from "@/types/enums";
-import {
-  MenuItem,
-  Select,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  FormControl,
-  InputLabel,
-  OutlinedInput,
-  DialogActions,
-  Typography,
-  Grid2 as Grid,
-  FormGroup,
-  FormControlLabel,
-  Switch,
-  TextField,
-} from "@mui/material";
+import Modal from "@/components/Modal";
 import { useAtomLocalStorage } from "@/hooks/useAtomLocalStorage";
 import { useAtom, useSetAtom } from "jotai";
 import {
@@ -111,113 +94,95 @@ export default function GameSettingsDialog({ open, onClose }: Props) {
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-      <DialogTitle marginY={1} variant="h5">
-        Set game parameters
-      </DialogTitle>
-      <DialogContent sx={{ paddingBottom: 0 }}>
-        <Typography>
-          {ENGINE_LABELS[DEFAULT_ENGINE].small} is the default engine if your
-          device support its requirements. It offers the best balance between
-          speed and strength. {ENGINE_LABELS[STRONGEST_ENGINE].small} is the
-          strongest engine available, note that it requires a one time download
-          of 75MB.
-        </Typography>
-        <Grid
-          marginTop={4}
-          container
-          justifyContent="center"
-          alignItems="center"
-          rowGap={3}
-          size={12}
-        >
-          <Grid container justifyContent="center" size={12}>
-            <FormControl variant="outlined">
-              <InputLabel id="dialog-select-label">Engine</InputLabel>
-              <Select
-                labelId="dialog-select-label"
-                id="dialog-select"
-                displayEmpty
-                input={<OutlinedInput label="Engine" />}
-                value={engineName}
-                onChange={(e) => setEngineName(e.target.value as EngineName)}
-                sx={{ width: 280, maxWidth: "100%" }}
+    <Modal
+      open={open}
+      onClose={handleClose}
+      title="Set game parameters"
+      wide
+      actions={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={handleClose}>
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleGameStart}
+          >
+            Start game
+          </button>
+        </>
+      }
+    >
+      <p>
+        {ENGINE_LABELS[DEFAULT_ENGINE].small} is the default engine if your
+        device support its requirements. It offers the best balance between
+        speed and strength. {ENGINE_LABELS[STRONGEST_ENGINE].small} is the
+        strongest engine available, note that it requires a one time download of
+        75MB.
+      </p>
+      <div className="mt-6 flex flex-col items-center gap-5">
+        <label className="fieldset">
+          <span className="fieldset-legend">Engine</span>
+          <select
+            className="select w-72 max-w-full"
+            value={engineName}
+            onChange={(e) => setEngineName(e.target.value as EngineName)}
+          >
+            {Object.values(EngineName).map((engine) => (
+              <option
+                key={engine}
+                value={engine}
+                disabled={!isEngineSupported(engine)}
               >
-                {Object.values(EngineName).map((engine) => (
-                  <MenuItem
-                    key={engine}
-                    value={engine}
-                    disabled={!isEngineSupported(engine)}
-                  >
-                    {ENGINE_LABELS[engine].full}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+                {ENGINE_LABELS[engine].full}
+              </option>
+            ))}
+          </select>
+        </label>
 
-          <Slider
-            label="Engine Elo"
-            value={engineElo}
-            setValue={setEngineElo}
-            min={1320}
-            max={3190}
-            step={10}
-            marksFilter={374}
+        <Slider
+          label="Engine Elo"
+          value={engineElo}
+          setValue={setEngineElo}
+          min={1320}
+          max={3190}
+          step={10}
+          marksFilter={374}
+        />
+
+        <label className="flex cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            className="toggle"
+            checked={playerColor === Color.White}
+            onChange={(e) =>
+              setPlayerColor(e.target.checked ? Color.White : Color.Black)
+            }
           />
+          {playerColor === Color.White
+            ? "You play as White"
+            : "You play as Black"}
+        </label>
 
-          <FormGroup>
-            <FormControlLabel
-              control={
-                <Switch
-                  color="default"
-                  checked={playerColor === Color.White}
-                  onChange={(e) => {
-                    setPlayerColor(
-                      e.target.checked ? Color.White : Color.Black
-                    );
-                  }}
-                />
-              }
-              label={
-                playerColor === Color.White
-                  ? "You play as White"
-                  : "You play as Black"
-              }
-            />
-          </FormGroup>
+        <label className="fieldset w-full">
+          <span className="fieldset-legend">
+            Optional starting position (FEN or PGN)
+          </span>
+          <textarea
+            className="textarea w-full"
+            rows={3}
+            value={startingPositionInput}
+            onChange={(e) => setStartingPositionInput(e.target.value)}
+          />
+        </label>
 
-          <FormControl fullWidth>
-            <TextField
-              label="Optional starting position (FEN or PGN)"
-              variant="outlined"
-              multiline
-              value={startingPositionInput}
-              onChange={(e) => setStartingPositionInput(e.target.value)}
-            />
-          </FormControl>
-
-          {parsingError && (
-            <FormControl fullWidth>
-              <Typography color="salmon" textAlign="center" marginTop={1}>
-                {parsingError}
-              </Typography>
-            </FormControl>
-          )}
-        </Grid>
-      </DialogContent>
-      <DialogActions sx={{ m: 2 }}>
-        <Button
-          variant="outlined"
-          sx={{ marginRight: 2 }}
-          onClick={handleClose}
-        >
-          Cancel
-        </Button>
-        <Button variant="contained" onClick={handleGameStart}>
-          Start game
-        </Button>
-      </DialogActions>
-    </Dialog>
+        {parsingError && (
+          <p role="alert" className="text-center text-error">
+            {parsingError}
+          </p>
+        )}
+      </div>
+    </Modal>
   );
 }

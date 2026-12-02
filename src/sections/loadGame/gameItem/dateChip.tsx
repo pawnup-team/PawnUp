@@ -1,20 +1,12 @@
 import { Icon } from "@iconify/react";
-import { Chip, Tooltip } from "@mui/material";
 
-interface Props {
-  date?: string;
-}
-
-export default function DateChip({ date }: Props) {
+export default function DateChip({ date }: { date?: string }) {
   if (!date) return null;
 
   return (
-    <Tooltip title="Date Played">
-      <Chip
-        icon={<Icon icon="material-symbols:calendar-today" />}
-        label={date}
-        size="small"
-      />
-    </Tooltip>
+    <span className="badge badge-soft tooltip" data-tip="Date Played">
+      <Icon icon="material-symbols:calendar-today" />
+      {date}
+    </span>
   );
 }

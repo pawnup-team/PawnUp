@@ -1,3 +1,4 @@
+import Panel from "@/components/Panel";
 import ControlledBoard from "@/components/board/controlledBoard";
 import { useLiveGame } from "@/hooks/useLiveGame";
 import { useNow } from "@/hooks/useNow";
@@ -7,7 +8,6 @@ import { gameOverSummary } from "@/lib/live/summary";
 import { play } from "@/lib/sounds";
 import { Color } from "@/types/enums";
 import type { ColorCode, Players } from "@/types/live";
-import { Alert, Box, Paper, Snackbar, Stack, Typography } from "@mui/material";
 import { Square } from "chess.js";
 import { useEffect, useRef, useState } from "react";
 import GameOverPanel from "./GameOverPanel";
@@ -42,6 +42,13 @@ export default function GameView({
   // the board's width, so square labels and move icons scale with it
   const boardBox = useRef<HTMLDivElement>(null);
   const [boardSize, setBoardSize] = useState(400);
+  // the notice goes by itself after a few seconds
+  useEffect(() => {
+    if (!state.notice) return;
+    const timer = setTimeout(dismissNotice, 4000);
+    return () => clearTimeout(timer);
+  }, [state.notice, dismissNotice]);
+
   useEffect(() => {
     const el = boardBox.current;
     if (!el) return;
@@ -96,80 +103,80 @@ export default function GameView({
 
   const hasBanner = !connected || state.needsSync || (!!absence && !finished);
   const banners = (
-    <Stack gap={1.5} aria-live="polite">
+    <div className="flex flex-col gap-3" aria-live="polite">
       {!connected && (
-        <Alert severity="info" variant="outlined">
+        <div className="alert alert-soft alert-info">
           {status === "waking"
             ? "Waking the server. This can take up to a minute."
             : "Reconnecting… The board is read-only until the game is back."}
-        </Alert>
+        </div>
       )}
       {connected && state.needsSync && (
-        <Alert severity="info" variant="outlined">
-          Syncing the game…
-        </Alert>
+        <div className="alert alert-soft alert-info">Syncing the game…</div>
       )}
       {absence && !finished && (
-        <Alert severity="warning" variant="outlined">
-          Your opponent disconnected. They lose by abandonment in{" "}
-          <strong className="tabular">
-            {secondsUntil(absence.deadline, now, offset)} s
-          </strong>{" "}
-          unless they return.
-        </Alert>
+        <div className="alert alert-soft alert-warning">
+          <span>
+            Your opponent disconnected. They lose by abandonment in{" "}
+            <strong className="tabular">
+              {secondsUntil(absence.deadline, now, offset)} s
+            </strong>{" "}
+            unless they return.
+          </span>
+        </div>
       )}
-    </Stack>
+    </div>
   );
 
   return (
-    <Box
-      sx={{
-        maxWidth: 1080,
-        mx: "auto",
-        display: "grid",
-        gridTemplateColumns: {
-          xs: "minmax(0, 1fr)",
-          md: "minmax(0, 640px) minmax(280px, 360px)",
-        },
-        columnGap: 4,
-        rowGap: 2,
-        justifyContent: "center",
-        alignItems: "start",
-      }}
-    >
-      <Box>
-        {hasBanner && <Box sx={{ mb: 1.5 }}>{banners}</Box>}
+    <div className="pu-enter mx-auto grid max-w-[1280px] items-start justify-center gap-x-8 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
+      <div>
+        {hasBanner && <div className="mb-3">{banners}</div>}
         {bar(opponent)}
-        <Box
-          ref={boardBox}
-          sx={{
-            width: { xs: "100%", md: "min(100%, calc(100dvh - 250px))" },
-            mx: "auto",
-          }}
+        {/* The frame is padding on a wrapper, so the measured board box keeps its own width.
+            Box-shadow only: no transform or filter may sit above the board. */}
+        <div
+          className={`mx-auto w-full rounded-[3px] p-[5px] md:w-[min(100%,calc(100dvh-210px))] ${
+            myTurn ? "bg-primary" : "bg-base-300"
+          }`}
         >
-          <ControlledBoard
-            key={boardKey}
-            id="LiveGameBoard"
-            fen={displayFen(state)}
-            orientation={color === "b" ? Color.Black : Color.White}
-            canMove={canMove(state) && connected ? (color as Color) : false}
-            onMove={playMove}
-            boardSize={boardSize}
-            lastMove={last as { from: Square; to: Square } | undefined}
-          />
-        </Box>
+          <div ref={boardBox} className="w-full overflow-hidden rounded-[3px]">
+            <ControlledBoard
+              key={boardKey}
+              id="LiveGameBoard"
+              fen={displayFen(state)}
+              orientation={color === "b" ? Color.Black : Color.White}
+              canMove={canMove(state) && connected ? (color as Color) : false}
+              onMove={playMove}
+              boardSize={boardSize}
+              lastMove={last as { from: Square; to: Square } | undefined}
+            />
+          </div>
+        </div>
         {bar(color)}
-      </Box>
+      </div>
 
-      <Stack gap={2}>
-        <Typography
-          variant="h2"
-          component="p"
+      <div className="flex flex-col gap-4">
+        <div
           role="status"
-          sx={{ display: { xs: "none", md: "block" } }}
+          className={`hidden items-center gap-3 rounded-box bg-base-100 px-4 py-3 ring-2 md:flex ${
+            myTurn ? "text-accent ring-accent" : "ring-transparent"
+          }`}
         >
-          {status_}
-        </Typography>
+          <span
+            aria-hidden
+            className={`size-2.5 flex-none rounded-full ${
+              finished
+                ? "bg-base-content/30"
+                : connected
+                  ? myTurn
+                    ? "bg-current"
+                    : "bg-warning"
+                  : "bg-error"
+            }`}
+          />
+          <p className="font-display text-base font-bold">{status_}</p>
+        </div>
 
         {summary && state.gameId && (
           <GameOverPanel
@@ -184,42 +191,41 @@ export default function GameView({
           />
         )}
 
-        <Paper variant="outlined" sx={{ p: 1.5, borderRadius: 3 }}>
-          <Typography
-            variant="subtitle2"
-            sx={{ mb: 0.5, display: { xs: "none", md: "block" } }}
-          >
-            Moves
-          </Typography>
-          <Box sx={{ display: { xs: "none", md: "block" } }}>
+        <Panel className="p-4 sm:p-4">
+          <h2 className="mb-2 hidden text-base font-bold md:block">Moves</h2>
+          <div className="hidden md:block">
             <MoveList moves={state.moves} layout="list" />
-          </Box>
-          <Box sx={{ display: { xs: "block", md: "none" } }}>
+          </div>
+          <div className="md:hidden">
             <MoveList moves={state.moves} layout="strip" />
-          </Box>
-        </Paper>
+          </div>
+        </Panel>
 
         {!finished && (
-          <Stack gap={1.5}>
-            <Typography
-              variant="subtitle1"
-              role="status"
-              sx={{ display: { md: "none" }, textAlign: "center" }}
-            >
+          <div className="flex flex-col gap-3">
+            <p role="status" className="text-center font-semibold md:hidden">
               {status_}
-            </Typography>
+            </p>
             <ResignButton onResign={resign} disabled={!connected} />
-          </Stack>
+          </div>
         )}
-      </Stack>
+      </div>
 
-      <Snackbar
-        open={!!state.notice}
-        autoHideDuration={4000}
-        onClose={dismissNotice}
-        message={state.notice}
-        anchorOrigin={{ vertical: "top", horizontal: "center" }}
-      />
-    </Box>
+      {state.notice && (
+        <div className="toast toast-top toast-center z-50">
+          <div role="status" className="alert">
+            <span>{state.notice}</span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-xs"
+              aria-label="Dismiss"
+              onClick={dismissNotice}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

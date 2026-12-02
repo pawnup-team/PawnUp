@@ -23,12 +23,13 @@ export default function BoardContainer() {
     const width = screenSize.width;
     const height = screenSize.height;
 
-    // 1200 is the lg layout breakpoint
-    if (window?.innerWidth < 1200) {
+    // 1024 is the lg layout breakpoint: below it the board takes the full width, above it
+    // the board sits beside a side panel that needs about 560px
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
       return Math.min(width, height - 150);
     }
 
-    return Math.min(width - 700, height * 0.92);
+    return Math.min(width - 560, height * 0.95);
   }, [screenSize]);
 
   return (

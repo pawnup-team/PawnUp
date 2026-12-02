@@ -1,256 +1,212 @@
-import { Box, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
+"use client";
+
 import { Icon } from "@iconify/react";
 import {
-  DataGrid,
-  GridColDef,
-  GridLocaleText,
-  GRID_DEFAULT_LOCALE_TEXT,
-  GridActionsCellItem,
-  GridRowId,
-} from "@mui/x-data-grid";
-import { useCallback, useMemo } from "react";
+  ColumnDef,
+  flexRender,
+  getCoreRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+} from "@tanstack/react-table";
+import { useMemo, useState } from "react";
 import LoadGameButton from "@/sections/loadGame/loadGameButton";
 import { useGameDatabase } from "@/hooks/useGameDatabase";
-import { useRouter } from "next/router";
-import { BRAND_NAME } from "@/constants";
-import { PageTitle } from "@/components/pageTitle";
+import { useRouter } from "@/hooks/useRouter";
+import PageHeader from "@/components/PageHeader";
+import { Game } from "@/types/game";
 
-const gridLocaleText: GridLocaleText = {
-  ...GRID_DEFAULT_LOCALE_TEXT,
-  noRowsLabel: "No games found",
-};
+const label = (p: Game["white"]) =>
+  `${p.name ?? "Unknown"} (${p.rating ?? "?"})`;
+
+/** The empty state: says what the page is for and how to fill it. */
+function NoGames() {
+  return (
+    <div className="pu-card flex flex-col items-center gap-1 px-4 py-14 text-center">
+      <p className="text-lg font-bold">No games saved yet</p>
+      <p className="text-base-content/70">
+        Use Add game to add one, then analyze it here.
+      </p>
+    </div>
+  );
+}
 
 export default function GameDatabase() {
   const { games, deleteGame } = useGameDatabase(true);
   const router = useRouter();
-  const theme = useTheme();
-  const isPhone = useMediaQuery(theme.breakpoints.down("sm"));
-  const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "date", desc: true },
+  ]);
 
-  const handleDeleteGameRow = useCallback(
-    (id: GridRowId) => async () => {
-      if (typeof id !== "number") {
-        throw new Error("Unable to remove game");
-      }
-      await deleteGame(id);
-    },
-    [deleteGame]
-  );
-
-  const handleCopyGameRow = useCallback(
-    (id: GridRowId) => async () => {
-      if (typeof id !== "number") {
-        throw new Error("Unable to copy game");
-      }
-      const game = games.find((game) => game.id === id);
-      if (!game) throw new Error("Unable to copy game");
-      await navigator.clipboard?.writeText?.(game.pgn);
-    },
-    [games]
-  );
-
-  const columns: GridColDef[] = useMemo(
+  // columns marked `hide` are dropped on small screens by CSS (see className below)
+  const columns = useMemo<ColumnDef<Game>[]>(
     () => [
+      { accessorKey: "event", header: "Event", meta: { hide: "sm" } },
+      { accessorKey: "site", header: "Site", meta: { hide: "lg" } },
+      { accessorKey: "date", header: "Date" },
+      { accessorKey: "round", header: "Round", meta: { hide: "lg" } },
       {
-        field: "event",
-        headerName: "Event",
-        flex: 1,
-        minWidth: 120,
+        id: "white",
+        header: "White",
+        accessorFn: (g) => label(g.white),
+      },
+      { accessorKey: "result", header: "Result" },
+      {
+        id: "black",
+        header: "Black",
+        accessorFn: (g) => label(g.black),
       },
       {
-        field: "site",
-        headerName: "Site",
-        width: 120,
+        id: "eval",
+        header: "Analyzed",
+        accessorFn: (g) => !!g.eval,
+        cell: ({ getValue }) => (getValue() ? "Yes" : "No"),
+        meta: { hide: "sm" },
       },
       {
-        field: "date",
-        headerName: "Date",
-        width: 120,
-      },
-      {
-        field: "round",
-        headerName: "Round",
-        headerAlign: "center",
-        align: "center",
-        width: 80,
-      },
-      {
-        field: "whiteLabel",
-        headerName: "White",
-        flex: 1.2,
-        minWidth: 170,
-        headerAlign: "center",
-        align: "center",
-        valueGetter: (_, row) =>
-          `${row.white.name ?? "Unknown"} (${row.white.rating ?? "?"})`,
-      },
-      {
-        field: "result",
-        headerName: "Result",
-        headerAlign: "center",
-        align: "center",
-        width: 90,
-      },
-      {
-        field: "blackLabel",
-        headerName: "Black",
-        flex: 1.2,
-        minWidth: 170,
-        headerAlign: "center",
-        align: "center",
-        valueGetter: (_, row) =>
-          `${row.black.name ?? "Unknown"} (${row.black.rating ?? "?"})`,
-      },
-      {
-        field: "eval",
-        headerName: "Evaluation",
-        type: "boolean",
-        headerAlign: "center",
-        align: "center",
-        width: 100,
-        valueGetter: (_, row) => !!row.eval,
-      },
-      {
-        field: "openEvaluation",
-        type: "actions",
-        headerName: "Analyze",
-        width: 100,
-        cellClassName: "actions",
-        getActions: ({ id }) => {
-          return [
-            <GridActionsCellItem
-              icon={
-                <Icon icon="streamline:magnifying-glass-solid" width="20px" />
-              }
-              label="Open Evaluation"
-              onClick={() =>
-                router.push({ pathname: "/analysis", query: { gameId: id } })
-              }
-              color="inherit"
-              key={`${id}-open-eval-button`}
-            />,
-          ];
-        },
-      },
-      {
-        field: "delete",
-        type: "actions",
-        headerName: "Delete",
-        width: 100,
-        cellClassName: "actions",
-        getActions: ({ id }) => {
-          return [
-            <GridActionsCellItem
-              icon={
-                <Icon
-                  icon="mdi:delete-outline"
-                  color={theme.palette.error.main}
-                  width="20px"
-                />
-              }
-              label="Delete"
-              onClick={handleDeleteGameRow(id)}
-              color="inherit"
-              key={`${id}-delete-button`}
-            />,
-          ];
-        },
-      },
-      {
-        field: "copy pgn",
-        type: "actions",
-        headerName: "Copy pgn",
-        width: 100,
-        cellClassName: "actions",
-        getActions: ({ id }) => {
-          return [
-            <GridActionsCellItem
-              icon={
-                <Icon
-                  icon="ri:clipboard-line"
-                  color={theme.palette.info.main}
-                  width="20px"
-                />
-              }
-              label="Copy pgn"
-              onClick={handleCopyGameRow(id)}
-              color="inherit"
-              key={`${id}-copy-button`}
-            />,
-          ];
+        id: "actions",
+        header: "",
+        enableSorting: false,
+        cell: ({ row }) => {
+          const game = row.original;
+          return (
+            <div className="flex justify-end gap-1">
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm btn-square"
+                aria-label="Open Evaluation"
+                onClick={() =>
+                  router.push({
+                    pathname: "/analysis",
+                    query: { gameId: game.id },
+                  })
+                }
+              >
+                <Icon icon="streamline:magnifying-glass-solid" width="18px" />
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm btn-square"
+                aria-label="Copy pgn"
+                onClick={() => navigator.clipboard?.writeText?.(game.pgn)}
+              >
+                <Icon icon="ri:clipboard-line" width="18px" />
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm btn-square text-error"
+                aria-label="Delete"
+                onClick={() => deleteGame(game.id)}
+              >
+                <Icon icon="mdi:delete-outline" width="18px" />
+              </button>
+            </div>
+          );
         },
       },
     ],
-    [handleDeleteGameRow, handleCopyGameRow, router, theme]
+    [router, deleteGame]
   );
 
-  const columnVisibility = {
-    event: !isPhone,
-    site: !isNarrow,
-    round: !isNarrow,
-    eval: !isPhone,
-  };
+  const table = useReactTable({
+    data: games,
+    columns,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  });
+
+  const hideClass = (hide?: "sm" | "lg") =>
+    hide === "sm"
+      ? "hidden sm:table-cell"
+      : hide === "lg"
+        ? "hidden lg:table-cell"
+        : "";
 
   return (
-    <Box sx={{ maxWidth: 1200, mx: "auto" }}>
-      <PageTitle title={`${BRAND_NAME} Game Database`} />
-
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        gap={2}
-        sx={{ mb: 3 }}
+    <div className="pu-enter mx-auto max-w-6xl">
+      <PageHeader
+        title="Game Database"
+        subtitle={`You have ${games.length} game${games.length !== 1 ? "s" : ""} saved in this browser.`}
       >
-        <Box>
-          <Typography variant="h1">Game Database</Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            You have {games.length} game{games.length !== 1 && "s"} saved in
-            this browser.
-          </Typography>
-        </Box>
         <LoadGameButton />
-      </Stack>
+      </PageHeader>
 
-      <Box
-        sx={{
-          border: 1,
-          borderColor: "divider",
-          borderRadius: 3,
-          overflow: "hidden",
-          bgcolor: "background.paper",
-          display: "flex",
-          flexDirection: "column",
-          height: games.length ? "min(70vh, 640px)" : 260,
-        }}
-      >
-        <DataGrid
-          aria-label="Games list"
-          rows={games}
-          columns={columns}
-          disableColumnMenu
-          hideFooter={true}
-          localeText={gridLocaleText}
-          columnVisibilityModel={columnVisibility}
-          sx={{
-            border: 0,
-            flex: 1,
-            "& .MuiDataGrid-columnHeaders": { bgcolor: "secondary.main" },
-            "& .MuiDataGrid-columnHeaderTitle": { fontWeight: 650 },
-            "& .MuiDataGrid-cell": { borderColor: "divider" },
-          }}
-          initialState={{
-            sorting: {
-              sortModel: [
-                {
-                  field: "date",
-                  sort: "desc",
-                },
-              ],
-            },
-          }}
-        />
-      </Box>
-    </Box>
+      {games.length === 0 ? (
+        <NoGames />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="pu-table" aria-label="Games list">
+            <thead>
+              {table.getHeaderGroups().map((group) => (
+                <tr key={group.id}>
+                  {group.headers.map((header) => {
+                    const sorted = header.column.getIsSorted();
+                    return (
+                      <th
+                        key={header.id}
+                        className={hideClass(
+                          header.column.columnDef.meta?.hide
+                        )}
+                        aria-sort={
+                          sorted === "asc"
+                            ? "ascending"
+                            : sorted === "desc"
+                              ? "descending"
+                              : undefined
+                        }
+                      >
+                        {header.column.getCanSort() ? (
+                          <button
+                            type="button"
+                            className="inline-flex items-center gap-1 uppercase hover:text-base-content"
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {flexRender(
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
+                            <span aria-hidden>
+                              {sorted === "asc"
+                                ? "↑"
+                                : sorted === "desc"
+                                  ? "↓"
+                                  : ""}
+                            </span>
+                          </button>
+                        ) : (
+                          flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )
+                        )}
+                      </th>
+                    );
+                  })}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {table.getRowModel().rows.map((row) => (
+                <tr key={row.id}>
+                  {row.getVisibleCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      className={hideClass(cell.column.columnDef.meta?.hide)}
+                    >
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,4 +1,3 @@
-import { Grid2 as Grid } from "@mui/material";
 import MovesLine from "./movesLine";
 import { useMemo } from "react";
 import { useAtomValue } from "jotai";
@@ -48,16 +47,9 @@ export default function MovesPanel() {
   if (!gameMoves?.length) return null;
 
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="start"
-      gap={0.5}
-      paddingY={1}
-      sx={{ scrollbarWidth: "thin", overflowY: "auto" }}
-      maxHeight="100%"
-      size={6}
+    <div
       id="moves-panel"
+      className="flex max-h-full w-1/2 flex-wrap content-start items-start justify-center gap-1 overflow-y-auto py-2"
     >
       {gameMoves?.map((moves, idx) => (
         <MovesLine
@@ -66,6 +58,6 @@ export default function MovesPanel() {
           moveNb={idx + 1}
         />
       ))}
-    </Grid>
+    </div>
   );
 }

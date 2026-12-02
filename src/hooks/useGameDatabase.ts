@@ -4,7 +4,7 @@ import { Game } from "@/types/game";
 import { Chess } from "chess.js";
 import { openDB, DBSchema, IDBPDatabase } from "idb";
 import { atom, useAtom } from "jotai";
-import { useRouter } from "next/router";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 interface GameDatabaseSchema extends DBSchema {
@@ -101,19 +101,17 @@ export const useGameDatabase = (shouldFetchGames?: boolean) => {
     [db, loadGames]
   );
 
-  const router = useRouter();
-  const { gameId } = router.query;
+  // Read from the address bar, not useSearchParams: that would make every page using this hook
+  // (the Computer page too) wait for the client and leave its HTML empty.
+  const pathname = usePathname();
+  const [gameId, setGameId] = useState<string | null>(null);
+  useEffect(() => {
+    setGameId(new URLSearchParams(window.location.search).get("gameId"));
+  }, [pathname]);
 
   useEffect(() => {
-    switch (typeof gameId) {
-      case "string":
-        getGame(parseInt(gameId)).then((game) => {
-          setGameFromUrl(game);
-        });
-        break;
-      default:
-        setGameFromUrl(undefined);
-    }
+    if (gameId === null) setGameFromUrl(undefined);
+    else getGame(parseInt(gameId)).then((game) => setGameFromUrl(game));
   }, [gameId, setGameFromUrl, getGame]);
 
   const isReady = db !== null;

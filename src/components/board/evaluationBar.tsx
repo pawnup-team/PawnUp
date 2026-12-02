@@ -1,5 +1,4 @@
-import { sideColors } from "@/theme";
-import { Box, Grid2 as Grid, Typography } from "@mui/material";
+import { sideColors } from "@/theme/tokens";
 import { PrimitiveAtom, atom, useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
 import { getEvaluationBarValue } from "@/lib/chess";
@@ -31,86 +30,54 @@ export default function EvaluationBar({
     setEvalBar(evalBar);
   }, [position]);
 
-  return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      width={{ xs: "1.6rem", sm: "2rem" }}
-      height={height}
-      border={1}
-      borderColor="divider"
-      borderRadius={{ xs: "3px", sm: "5px" }}
-    >
-      <Box
-        sx={{
-          backgroundColor:
-            boardOrientation === Color.White
-              ? sideColors.black
-              : sideColors.white,
-          transition: "height 1s",
-        }}
-        height={`${
-          boardOrientation === Color.White
-            ? 100 - evalBar.whiteBarPercentage
-            : evalBar.whiteBarPercentage
-        }%`}
-        width="100%"
-        borderRadius={
-          evalBar.whiteBarPercentage === 100
-            ? { xs: "3px", sm: "5px" }
-            : { xs: "3px 3px 0 0", sm: "5px 5px 0 0" }
-        }
-      >
-        <Typography
-          color={boardOrientation === Color.White ? "white" : "black"}
-          textAlign="center"
-          width="100%"
-          fontSize={{ xs: "0.9rem", sm: "1rem" }}
-        >
-          {(evalBar.whiteBarPercentage < 50 &&
-            boardOrientation === Color.White) ||
-          (evalBar.whiteBarPercentage >= 50 && boardOrientation === Color.Black)
-            ? evalBar.label
-            : ""}
-        </Typography>
-      </Box>
+  const whiteBottom = boardOrientation === Color.White;
+  const topPct = whiteBottom
+    ? 100 - evalBar.whiteBarPercentage
+    : evalBar.whiteBarPercentage;
+  const full = evalBar.whiteBarPercentage === 100;
+  const topLabel =
+    (evalBar.whiteBarPercentage < 50 && whiteBottom) ||
+    (evalBar.whiteBarPercentage >= 50 && !whiteBottom);
+  const bottomLabel =
+    (evalBar.whiteBarPercentage >= 50 && whiteBottom) ||
+    (evalBar.whiteBarPercentage < 50 && !whiteBottom);
 
-      <Box
-        sx={{
-          backgroundColor:
-            boardOrientation === Color.White
-              ? sideColors.white
-              : sideColors.black,
+  return (
+    <div
+      className="flex w-[1.6rem] flex-col items-center justify-center rounded-[3px] border border-base-300 sm:w-8 sm:rounded-[5px]"
+      style={{ height }}
+    >
+      <div
+        className={`w-full text-center text-[0.9rem] sm:text-base ${
+          full
+            ? "rounded-[3px] sm:rounded-[5px]"
+            : "rounded-t-[3px] sm:rounded-t-[5px]"
+        }`}
+        style={{
+          backgroundColor: whiteBottom ? sideColors.black : sideColors.white,
+          color: whiteBottom ? "white" : "black",
           transition: "height 1s",
+          height: `${topPct}%`,
         }}
-        height={`${
-          boardOrientation === Color.White
-            ? evalBar.whiteBarPercentage
-            : 100 - evalBar.whiteBarPercentage
-        }%`}
-        width="100%"
-        display="flex"
-        alignItems="flex-end"
-        borderRadius={
-          evalBar.whiteBarPercentage === 100
-            ? { xs: "3px", sm: "5px" }
-            : { xs: "0 0 3px 3px", sm: "0 0 5px 5px" }
-        }
       >
-        <Typography
-          color={boardOrientation === Color.White ? "black" : "white"}
-          textAlign="center"
-          width="100%"
-          fontSize={{ xs: "0.9rem", sm: "1rem" }}
-        >
-          {(evalBar.whiteBarPercentage >= 50 &&
-            boardOrientation === Color.White) ||
-          (evalBar.whiteBarPercentage < 50 && boardOrientation === Color.Black)
-            ? evalBar.label
-            : ""}
-        </Typography>
-      </Box>
-    </Grid>
+        {topLabel ? evalBar.label : ""}
+      </div>
+
+      <div
+        className={`flex w-full items-end text-center text-[0.9rem] sm:text-base ${
+          full
+            ? "rounded-[3px] sm:rounded-[5px]"
+            : "rounded-b-[3px] sm:rounded-b-[5px]"
+        }`}
+        style={{
+          backgroundColor: whiteBottom ? sideColors.white : sideColors.black,
+          color: whiteBottom ? "black" : "white",
+          transition: "height 1s",
+          height: `${100 - topPct}%`,
+        }}
+      >
+        <span className="w-full">{bottomLabel ? evalBar.label : ""}</span>
+      </div>
+    </div>
   );
 }

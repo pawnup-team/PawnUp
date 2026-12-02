@@ -12,7 +12,7 @@ import { boardHueAtom, useBoardScheme } from "./states";
 import { SquareNotation } from "./notation";
 import tinycolor from "tinycolor2";
 import { areObjectsEqual, isObject } from "@/lib/object";
-import { useMediaQuery } from "@mui/material";
+import { MEDIA, useMediaQuery } from "@/hooks/useMediaQuery";
 
 export interface Props {
   currentPositionAtom: PrimitiveAtom<CurrentPosition>;
@@ -145,9 +145,7 @@ export function getSquareRenderer({
               .toHexString()
           : scheme[tone]);
 
-      const isLgOrGreater = useMediaQuery((theme) =>
-        theme.breakpoints.up("lg")
-      );
+      const isLgOrGreater = useMediaQuery(MEDIA.lg);
 
       const isBorderColumn = square[0] === "a" || square[0] === "h";
       const iconOffset = isBorderColumn && !isLgOrGreater ? 8 : 0;

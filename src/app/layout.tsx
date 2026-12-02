@@ -1,66 +1,114 @@
-import { Head, Html, Main, NextScript } from "next/document";
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import Providers from "./providers";
 import { BRAND_NAME } from "@/constants";
 import { SESSION_KEY } from "@/lib/session";
+import { cssVariables, THEME_STORAGE_KEY } from "@/theme/tokens";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-const DESCRIPTION =
-  "Play live chess and analyze your games for free with Stockfish.";
+import { DESCRIPTION, SITE_URL } from "@/lib/seo";
 
 // Runs before first paint, on "/" only, so nobody sees the landing page flash by:
 //  - old analysis links (/?gameId=..., /?lichessGameId=...) go to /analysis with their query;
 //  - a stored session (User or Guest) goes to the Lobby.
-// pages/index.tsx does the same through the router, as a fallback.
+// app/page.tsx does the same through the router, as a fallback.
 const FORWARD_FROM_LANDING = `try{var l=location;if(l.pathname==="/"){if(/[?&](gameId|lichessGameId)=/.test(l.search)){l.replace("/analysis"+l.search)}else if(!l.search&&localStorage.getItem(${JSON.stringify(SESSION_KEY)})){l.replace("/lobby")}}}catch(e){}`;
 
-export default function Document() {
+// Runs before first paint: puts the stored theme on <html> (Light unless the stored choice is
+// dark), so the first frame is already the right colour. Layout (sections/layout) keeps it in
+// sync afterwards. There is no system-theme branch on purpose.
+const APPLY_THEME = `try{document.documentElement.dataset.theme=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})==="true"?"pawnup-dark":"pawnup-light"}catch(e){document.documentElement.dataset.theme="pawnup-light"}`;
+
+const rule = (selector: string, vars: Record<string, string>, scheme: string) =>
+  `${selector}{color-scheme:${scheme};${Object.entries(vars)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(";")};background:var(--background);color:var(--foreground)}`;
+// the first frame is already the right colours: Light unless the stored choice is dark
+const THEME_CSS =
+  rule('html:not([data-theme="pawnup-dark"])', cssVariables("light"), "light") +
+  rule('html[data-theme="pawnup-dark"]', cssVariables("dark"), "dark");
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: BRAND_NAME,
+  description: DESCRIPTION,
+  applicationCategory: "GameApplication",
+  genre: "Chess",
+  operatingSystem: "Any",
+  browserRequirements: "Requires JavaScript",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  ...(SITE_URL && { url: SITE_URL }),
+};
+
+export const metadata: Metadata = {
+  // relative URLs below (canonical, images) become absolute against this
+  metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
+  title: {
+    default: `${BRAND_NAME}: play chess online, analyze with Stockfish`,
+    template: `%s | ${BRAND_NAME}`,
+  },
+  description: DESCRIPTION,
+  applicationName: BRAND_NAME,
+  keywords: [
+    "play chess online",
+    "chess analysis",
+    "Stockfish",
+    "free chess",
+    "chess game review",
+    "rated chess",
+    "chess leaderboard",
+  ],
+  alternates: { canonical: "/" },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+  },
+  openGraph: {
+    type: "website",
+    siteName: BRAND_NAME,
+    locale: "en",
+    title: BRAND_NAME,
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: BRAND_NAME,
+    description: DESCRIPTION,
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFF9F3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F0C0A" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <Html lang="en">
-      <Head>
+    // suppressHydrationWarning: APPLY_THEME sets data-theme before React hydrates
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
+        <script dangerouslySetInnerHTML={{ __html: APPLY_THEME }} />
         <script dangerouslySetInnerHTML={{ __html: FORWARD_FROM_LANDING }} />
-        <link
-          rel="apple-touch-icon"
-          sizes="180x180"
-          href="/apple-touch-icon.png"
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
         />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="32x32"
-          href="/favicon-32x32.png"
-        />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="16x16"
-          href="/favicon-16x16.png"
-        />
-        <meta name="description" content={DESCRIPTION} />
-
-        {/* OG (Social networks) */}
-        <meta property="og:title" content={BRAND_NAME} />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content={BRAND_NAME} />
-        {SITE_URL && <meta property="og:url" content={`${SITE_URL}/`} />}
-        <meta
-          property="og:image"
-          content={`${SITE_URL}/social-networks-1200x630.png`}
-        />
-        <meta property="og:description" content={DESCRIPTION} />
-
-        {/* Twitter */}
-        <meta name="twitter:title" content={BRAND_NAME} />
-        <meta name="twitter:description" content={DESCRIPTION} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta
-          name="twitter:image"
-          content={`${SITE_URL}/social-networks-1200x630.png`}
-        />
-      </Head>
+      </head>
       <body>
-        <Main />
-        <NextScript />
+        <Providers>{children}</Providers>
       </body>
-    </Html>
+    </html>
   );
 }

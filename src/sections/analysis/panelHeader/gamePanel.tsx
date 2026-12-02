@@ -1,4 +1,3 @@
-import { Grid2 as Grid, Typography } from "@mui/material";
 import { useGameDatabase } from "@/hooks/useGameDatabase";
 import { useAtomValue } from "jotai";
 import { gameAtom } from "../states";
@@ -31,27 +30,15 @@ export default function GamePanel() {
   ];
 
   return (
-    <Grid
-      container
-      justifyContent="space-evenly"
-      alignItems="center"
-      rowGap={1}
-      columnGap={3}
-      size={11}
-    >
+    <div className="flex w-[92%] flex-wrap items-center justify-evenly gap-x-6 gap-y-1">
       {cells.map(([label, value]) => (
-        <Grid
+        <p
           key={label}
-          container
-          justifyContent="center"
-          alignItems="center"
-          size={{ xs: 12, sm: "grow" }}
+          className="flex-1 basis-full text-center text-[0.9rem] sm:basis-0"
         >
-          <Typography fontSize="0.9rem" textAlign="center">
-            {label}: {value}
-          </Typography>
-        </Grid>
+          {label}: {value}
+        </p>
       ))}
-    </Grid>
+    </div>
   );
 }

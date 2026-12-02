@@ -1,6 +1,6 @@
 import { useGameDatabase } from "@/hooks/useGameDatabase";
 import { useAtomValue } from "jotai";
-import { useRouter } from "next/router";
+import { useNav } from "@/hooks/useRouter";
 import { boardAtom, gameAtom, gameEvalAtom } from "../states";
 import { getGameToSave } from "@/lib/chess";
 import { ToolbarButton } from "@/components/ToolbarButton";
@@ -10,7 +10,7 @@ export default function SaveButton() {
   const board = useAtomValue(boardAtom);
   const gameEval = useAtomValue(gameEvalAtom);
   const { addGame, setGameEval, gameFromUrl } = useGameDatabase();
-  const router = useRouter();
+  const router = useNav();
 
   const enableSave =
     !gameFromUrl && (board.history().length || game.history().length);
@@ -31,7 +31,7 @@ export default function SaveButton() {
         pathname: router.pathname,
       },
       undefined,
-      { shallow: true, scroll: false }
+      { scroll: false }
     );
   };
 

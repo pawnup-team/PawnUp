@@ -12,12 +12,10 @@ import {
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { getEvaluateGameParams } from "@/lib/chess";
 import { useGameDatabase } from "@/hooks/useGameDatabase";
-import { LoadingButton } from "@mui/lab";
 import { useEngine } from "@/hooks/useEngine";
 import { SavedEvals } from "@/types/eval";
 import { useEffect, useCallback } from "react";
 import { usePlayersData } from "@/hooks/usePlayersData";
-import { Typography } from "@mui/material";
 import { useCurrentPosition } from "../hooks/useCurrentPosition";
 
 export default function AnalyzeButton() {
@@ -107,16 +105,14 @@ export default function AnalyzeButton() {
   if (evaluationProgress) return null;
 
   return (
-    <LoadingButton
-      variant="contained"
-      size="small"
-      startIcon={<Icon icon="streamline:magnifying-glass-solid" height={12} />}
+    <button
+      type="button"
+      className="btn btn-primary btn-sm"
       onClick={handleAnalyze}
       disabled={!readyToAnalyse}
     >
-      <Typography fontSize="0.9em" fontWeight="500" lineHeight="1.4em">
-        {gameEval ? "Analyze again" : "Analyze"}
-      </Typography>
-    </LoadingButton>
+      <Icon icon="streamline:magnifying-glass-solid" height={12} />
+      {gameEval ? "Analyze again" : "Analyze"}
+    </button>
   );
 }

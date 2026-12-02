@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /game
+Disallow: /challenge

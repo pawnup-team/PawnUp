@@ -1,53 +1,22 @@
-import {
-  Grid2 as Grid,
-  LinearProgress,
-  LinearProgressProps,
-  Typography,
-  linearProgressClasses,
-} from "@mui/material";
-
-const LinearProgressBar = (
-  props: LinearProgressProps & { value: number; label: string }
-) => {
-  if (props.value === 0) return null;
+const LinearProgressBar = ({
+  value,
+  label,
+}: {
+  value: number;
+  label: string;
+}) => {
+  if (value === 0) return null;
 
   return (
-    <Grid
-      container
-      alignItems="center"
-      justifyContent="center"
-      wrap="nowrap"
-      width="90%"
-      columnGap={2}
-      size={12}
-    >
-      <Typography variant="caption" align="center">
-        {props.label}
-      </Typography>
-      <Grid sx={{ width: "100%" }}>
-        <LinearProgress
-          variant="determinate"
-          {...props}
-          sx={(theme) => ({
-            borderRadius: "5px",
-            height: "5px",
-            [`&.${linearProgressClasses.colorPrimary}`]: {
-              backgroundColor:
-                theme.palette.grey[theme.palette.mode === "light" ? 200 : 700],
-            },
-            [`& .${linearProgressClasses.bar}`]: {
-              borderRadius: 5,
-              backgroundColor: "primary.main",
-            },
-          })}
-        />
-      </Grid>
-      <Grid>
-        <Typography variant="body2" color="text.secondary">{`${Math.round(
-          props.value
-        )}%`}</Typography>
-      </Grid>
-    </Grid>
+    <div className="flex w-[90%] items-center justify-center gap-4">
+      <span className="text-center text-xs">{label}</span>
+      <progress
+        className="progress progress-primary w-full"
+        value={value}
+        max={100}
+      />
+      <span className="text-sm text-base-content/70">{`${Math.round(value)}%`}</span>
+    </div>
   );
 };
 

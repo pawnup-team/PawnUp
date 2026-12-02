@@ -1,37 +1,32 @@
 import { useEffect, useState } from "react";
 
+/** The room a board may use: the width of the page's <main> (inside its padding) and the window height. */
+const measure = () => {
+  const main = document.getElementById("main");
+  let width = window.innerWidth;
+  if (main) {
+    const style = getComputedStyle(main);
+    width =
+      main.clientWidth -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight);
+  }
+  return { width, height: window.innerHeight - 100 };
+};
+
 export const useScreenSize = () => {
-  const [screenSize, setScreenSize] = useState({
-    width: document?.querySelector(".MuiGrid2-root")?.clientWidth ?? 500,
-    height: window ? window.innerHeight - 120 : 500,
-  });
+  const [screenSize, setScreenSize] = useState({ width: 500, height: 500 });
 
   useEffect(() => {
-    const mainDiv = document?.querySelector(".MuiGrid2-root");
-    if (!mainDiv) return;
-
-    const observer = new ResizeObserver(() =>
-      setScreenSize((prev) => ({ ...prev, width: mainDiv.clientWidth }))
-    );
-    observer.observe(mainDiv);
-
+    const update = () => setScreenSize(measure());
+    update();
+    const main = document.getElementById("main");
+    const observer = main ? new ResizeObserver(update) : null;
+    if (main) observer?.observe(main);
+    window.addEventListener("resize", update);
     return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setScreenSize((prev) => ({
-        ...prev,
-        height: window.innerHeight - 100,
-      }));
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
     };
   }, []);
 

@@ -1,6 +1,5 @@
 import { formatClock } from "@/lib/live/clock";
-import { sideColors } from "@/theme";
-import { Avatar, Box, Link, Typography } from "@mui/material";
+import { sideColors } from "@/theme/tokens";
 import NextLink from "next/link";
 
 interface Props {
@@ -27,70 +26,45 @@ export default function PlayerBar({
   const low = clockMs < 10_000;
   const isWhite = colorLabel === "White";
   return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 1.5,
-        minHeight: 56,
-        py: 0.5,
-      }}
+    <div
+      // the side to move gets an accent edge; the other side stays a quiet surface
+      className={`my-1.5 flex min-h-14 items-center gap-3 rounded-box bg-base-100 px-2 py-1.5 ring-2 transition-shadow ${
+        running ? "ring-primary" : "ring-transparent"
+      }`}
     >
-      <Avatar
-        sx={{
-          width: 36,
-          height: 36,
-          fontWeight: 700,
-          bgcolor: isWhite ? sideColors.white : sideColors.black,
+      <div
+        className="flex size-9 shrink-0 items-center justify-center rounded-full border border-base-300 font-bold"
+        style={{
+          backgroundColor: isWhite ? sideColors.white : sideColors.black,
           color: isWhite ? sideColors.black : sideColors.white,
-          border: 1,
-          borderColor: "divider",
         }}
       >
         {name[0]?.toUpperCase()}
-      </Avatar>
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography variant="subtitle1" noWrap>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-semibold">
           {profile ? (
-            <Link
-              component={NextLink}
+            <NextLink
               href={`/profile?u=${encodeURIComponent(profile)}`}
-              color="inherit"
-              underline="hover"
+              className="hover:underline"
             >
               {name}
-            </Link>
+            </NextLink>
           ) : (
             name
           )}
           {isYou ? " (you)" : ""}
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
-          {colorLabel}
-        </Typography>
-      </Box>
-      <Box
-        className="tabular"
+        </p>
+        <p className="text-xs text-base-content/70">{colorLabel}</p>
+      </div>
+      <div
+        className={`tabular min-w-24 rounded-field px-3 py-2 text-center font-display text-xl leading-none font-extrabold transition-colors ${
+          running ? "bg-base-200 opacity-100" : "bg-transparent opacity-70"
+        } ${low && running ? "text-error pu-pulse" : ""}`}
         aria-label={`${colorLabel} clock`}
-        sx={{
-          fontFamily: "Archivo Variable, system-ui, sans-serif",
-          fontWeight: 800,
-          fontSize: "1.5rem",
-          lineHeight: 1,
-          px: 1.5,
-          py: 1,
-          minWidth: 96,
-          textAlign: "center",
-          borderRadius: 1.5,
-          border: 1,
-          borderColor: running ? "primary.main" : "divider",
-          bgcolor: running ? "secondary.main" : "transparent",
-          color: low && running ? "error.main" : "text.primary",
-          opacity: running ? 1 : 0.75,
-        }}
       >
         {formatClock(clockMs)}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }

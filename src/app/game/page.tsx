@@ -1,3 +1,6 @@
+"use client";
+
+import Panel from "@/components/Panel";
 import { PageTitle } from "@/components/pageTitle";
 import { BRAND_NAME } from "@/constants";
 import { useLiveGame } from "@/hooks/useLiveGame";
@@ -5,31 +8,23 @@ import { ApiError, fetchGameState, playAsGuest } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import ConnectionNote from "@/sections/lobby/connectionNote";
 import GameView from "@/sections/game/GameView";
-import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "@/hooks/useRouter";
 import { ReactNode, useEffect, useState } from "react";
 
 function Notice({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <Paper
-      variant="outlined"
-      sx={{ maxWidth: 520, mx: "auto", mt: 4, p: 3, borderRadius: 3 }}
-    >
-      <Typography variant="h1" sx={{ mb: 1 }}>
-        {title}
-      </Typography>
-      <Stack gap={2} alignItems="flex-start">
-        {children}
-      </Stack>
-    </Paper>
+    <Panel enter highlight className="mx-auto mt-8 max-w-lg text-center">
+      <h1 className="mb-2 text-2xl font-extrabold">{title}</h1>
+      <div className="flex flex-col items-center gap-4">{children}</div>
+    </Panel>
   );
 }
 
 const lobbyButton = (
-  <Button component={NextLink} href="/lobby" variant="contained">
+  <NextLink href="/lobby" className="btn btn-primary">
     Back to the Lobby
-  </Button>
+  </NextLink>
 );
 
 /** Someone who is not a player opened the link: friendly, and the finished game can be reviewed. */
@@ -43,29 +38,28 @@ function NotAPlayer({ gameId }: { gameId: string }) {
 
   return (
     <Notice title="This game is between two other players">
-      <Typography color="text.secondary">
+      <p className="text-base-content/70">
         {finished
           ? "You can look back at it in Analysis."
           : "Only the players can open a game that is still being played. Watching other people's games isn't available yet."}
-      </Typography>
-      <Stack direction="row" gap={1.5} flexWrap="wrap">
+      </p>
+      <div className="flex flex-wrap gap-3">
         {finished && (
-          <Button
-            component={NextLink}
+          <NextLink
             href={`/analysis?liveGameId=${encodeURIComponent(gameId)}`}
-            variant="contained"
+            className="btn btn-primary"
           >
             View in Analysis
-          </Button>
+          </NextLink>
         )}
         {finished ? (
-          <Button component={NextLink} href="/lobby" variant="outlined">
+          <NextLink href="/lobby" className="btn btn-outline">
             Back to the Lobby
-          </Button>
+          </NextLink>
         ) : (
           lobbyButton
         )}
-      </Stack>
+      </div>
     </Notice>
   );
 }
@@ -90,9 +84,7 @@ export default function GamePage() {
       <>
         {title}
         <Notice title="Game not found">
-          <Typography color="text.secondary">
-            This link has no game in it.
-          </Typography>
+          <p className="text-base-content/70">This link has no game in it.</p>
           {lobbyButton}
         </Notice>
       </>
@@ -103,19 +95,18 @@ export default function GamePage() {
       <>
         {title}
         <Notice title="Sign in to join this game">
-          <Typography color="text.secondary">
+          <p className="text-base-content/70">
             Log in or continue as a Guest. Only the two players can open a live
             game.
-          </Typography>
-          {guestError && (
-            <Typography color="error.main">{guestError}</Typography>
-          )}
-          <Stack direction="row" gap={1.5} flexWrap="wrap">
-            <Button component={NextLink} href="/login" variant="contained">
+          </p>
+          {guestError && <p className="text-error">{guestError}</p>}
+          <div className="flex flex-wrap gap-3">
+            <NextLink href="/login" className="btn btn-primary">
               Log in or register
-            </Button>
-            <Button
-              variant="outlined"
+            </NextLink>
+            <button
+              type="button"
+              className="btn btn-outline"
               onClick={async () => {
                 try {
                   signIn(await playAsGuest());
@@ -127,8 +118,8 @@ export default function GamePage() {
               }}
             >
               Play as Guest
-            </Button>
-          </Stack>
+            </button>
+          </div>
         </Notice>
       </>
     );
@@ -141,9 +132,9 @@ export default function GamePage() {
           <NotAPlayer gameId={id} />
         ) : (
           <Notice title="Game not found">
-            <Typography color="text.secondary">
+            <p className="text-base-content/70">
               There is no game with this link. It may have been mistyped.
-            </Typography>
+            </p>
             {lobbyButton}
           </Notice>
         )}
@@ -154,12 +145,12 @@ export default function GamePage() {
     return (
       <>
         {title}
-        <Box sx={{ maxWidth: 520, mx: "auto", mt: 4 }}>
+        <div className="mx-auto mt-8 max-w-lg">
           <ConnectionNote status={status} />
-          <Typography color="text.secondary" role="status" sx={{ mt: 2 }}>
+          <p role="status" className="mt-4 text-base-content/70">
             Joining the game…
-          </Typography>
-        </Box>
+          </p>
+        </div>
       </>
     );
 

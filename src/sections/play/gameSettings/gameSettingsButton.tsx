@@ -1,4 +1,3 @@
-import { Button } from "@mui/material";
 import { useState } from "react";
 import GameSettingsDialog from "./gameSettingsDialog";
 import { gameAtom } from "../states";
@@ -10,9 +9,13 @@ export default function GameSettingsButton() {
 
   return (
     <>
-      <Button variant="contained" onClick={() => setOpenDialog(true)}>
+      <button
+        type="button"
+        className="btn btn-primary"
+        onClick={() => setOpenDialog(true)}
+      >
         {game.history().length ? "Start new game" : "Start game"}
-      </Button>
+      </button>
 
       <GameSettingsDialog
         open={openDialog}

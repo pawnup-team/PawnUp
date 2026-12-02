@@ -1,0 +1,339 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="pawnup-dark"], [data-theme="pawnup-dark"] *));
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * PawnUp's two daisyUI themes. The values mirror src/theme/tokens.ts (`palettes`), which still
+ * feeds the pre-paint CSS variables in app/layout.tsx: change a colour in both places.
+ * One rule for surfaces: the page is base-200, a card is base-100 with no border and a faint
+ * shadow; a 1px base-300 hairline belongs only to controls and tiles.
+ */
+@plugin "daisyui/theme" {
+  name: "pawnup-light";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #fff9f3;
+  --color-base-300: #f0e2d2;
+  --color-base-content: #1e1912;
+  --color-primary: #ff8a3d;
+  --color-primary-content: #2a1608;
+  --color-secondary: #f7ece0;
+  --color-secondary-content: #1e1912;
+  --color-accent: #b14e17;
+  --color-accent-content: #ffffff;
+  --color-neutral: #1e1912;
+  --color-neutral-content: #fff9f3;
+  --color-info: #2a5c94;
+  --color-info-content: #ffffff;
+  --color-success: #2f7d4f;
+  --color-success-content: #ffffff;
+  --color-warning: #f2b44a;
+  --color-warning-content: #2a1a00;
+  --color-error: #be3a2e;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "pawnup-dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: #1a1511;
+  --color-base-200: #0f0c0a;
+  --color-base-300: #2a231c;
+  --color-base-content: #fbf3e8;
+  --color-primary: #ff9249;
+  --color-primary-content: #2a1608;
+  --color-secondary: #251f19;
+  --color-secondary-content: #fbf3e8;
+  --color-accent: #ff9249;
+  --color-accent-content: #2a1608;
+  --color-neutral: #fbf3e8;
+  --color-neutral-content: #1a1511;
+  --color-info: #7faee3;
+  --color-info-content: #0a1624;
+  --color-success: #5cc48c;
+  --color-success-content: #06210f;
+  --color-warning: #e8b04a;
+  --color-warning-content: #2a1a00;
+  --color-error: #ff8577;
+  --color-error-content: #2a0a06;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Figtree Variable", "Figtree", system-ui, sans-serif;
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background-color: var(--color-base-200);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    overflow-x: clip;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  a {
+    color: inherit;
+  }
+}
+
+@layer components {
+  /* the one card: borderless, rounded, faintly raised */
+  .pu-card {
+    background-color: var(--color-base-100);
+    border-radius: var(--radius-box);
+    box-shadow: 0 1px 2px rgb(60 35 10 / 0.08);
+  }
+  [data-theme="pawnup-dark"] .pu-card {
+    box-shadow: none;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .link-accent {
+    color: var(--color-accent);
+    text-underline-offset: 0.2em;
+  }
+  .link-accent:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Entrances. `backwards`, not `both`: once finished nothing is left on the element, so a
+   board never ends up inside a containing block it did not have (it would break the drag
+   preview). `.pu-enter` is opacity only: use it on anything that contains a board. */
+@keyframes pu-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pu-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pu-enter {
+  animation: pu-fade 280ms ease-out backwards;
+}
+.pu-rise {
+  animation: pu-rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.pu-d1 {
+  animation-delay: 60ms;
+}
+.pu-d2 {
+  animation-delay: 140ms;
+}
+.pu-d3 {
+  animation-delay: 220ms;
+}
+
+/* Gameplay never waits on, or sits inside, motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* One table look for every list in the app (Leaderboard, Game Database, Profile): no outer
+   border, no cell lines; each row is a rounded card on the page. */
+.pu-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+.pu-table th {
+  padding: 0.25rem 1rem;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+}
+.pu-table td {
+  padding: 0.8rem 1rem;
+  background-color: var(--color-base-100);
+}
+.pu-table td:first-child {
+  border-radius: var(--radius-box) 0 0 var(--radius-box);
+}
+.pu-table td:last-child {
+  border-radius: 0 var(--radius-box) var(--radius-box) 0;
+}
+.pu-table tbody tr:hover td {
+  background-color: color-mix(
+    in srgb,
+    var(--color-base-300) 45%,
+    var(--color-base-100)
+  );
+}
+.pu-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A list row in the same look as a .pu-table row (used where a row is a link). */
+.pu-row {
+  display: block;
+  background-color: var(--color-base-100);
+  border-radius: var(--radius-box);
+}
+a.pu-row:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-base-300) 45%,
+    var(--color-base-100)
+  );
+}
+
+/* ---- Motion -------------------------------------------------------------------------
+   Short, purposeful, transform/opacity only. Nothing here sits above a board (see .pu-enter),
+   and prefers-reduced-motion switches all of it off (rule above). */
+
+/* list rows and cards arrive one after another */
+@keyframes pu-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pu-stagger > * {
+  animation: pu-slide 380ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.pu-stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.pu-stagger > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+.pu-stagger > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+.pu-stagger > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+.pu-stagger > *:nth-child(5) {
+  animation-delay: 160ms;
+}
+.pu-stagger > *:nth-child(6) {
+  animation-delay: 200ms;
+}
+.pu-stagger > *:nth-child(n + 7) {
+  animation-delay: 240ms;
+}
+.pu-table tbody tr {
+  animation: pu-slide 380ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.pu-table tbody tr:nth-child(2) {
+  animation-delay: 40ms;
+}
+.pu-table tbody tr:nth-child(3) {
+  animation-delay: 80ms;
+}
+.pu-table tbody tr:nth-child(4) {
+  animation-delay: 120ms;
+}
+.pu-table tbody tr:nth-child(5) {
+  animation-delay: 160ms;
+}
+.pu-table tbody tr:nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+
+/* cards and tiles lift a little under the pointer */
+.pu-lift {
+  transition:
+    transform 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+@media (hover: hover) {
+  .pu-lift:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px -6px rgb(60 35 10 / 0.18);
+  }
+}
+
+/* buttons: a quick press */
+.btn {
+  transition:
+    transform 120ms ease-out,
+    background-color 160ms,
+    border-color 160ms,
+    color 160ms;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* the live clock of the side to move breathes when it is low */
+@keyframes pu-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.pu-pulse {
+  animation: pu-pulse 1s ease-in-out infinite;
+}
+
+/* menus, toasts and the seeking spinner ease in */
+.dropdown-content,
+.toast > * {
+  animation: pu-slide 200ms ease-out backwards;
+}

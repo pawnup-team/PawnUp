@@ -4,7 +4,6 @@ import {
   type LobbyTimeControl,
 } from "@/lib/timeControls";
 import { formatRating } from "@/lib/ratings";
-import { Box, ButtonBase, Typography } from "@mui/material";
 
 interface Props {
   selected: LobbyTimeControl | null;
@@ -22,105 +21,56 @@ export default function TimeControlGrid({
   ratings = {},
 }: Props) {
   return (
-    <Box sx={{ display: "grid", gap: 3 }}>
+    <div className="grid gap-10">
       {lobbyGroups().map(({ category, label, timeControls }) => (
-        <Box
-          key={category}
-          component="section"
-          aria-labelledby={`tc-${category}`}
-        >
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "baseline",
-              justifyContent: "space-between",
-              gap: 2,
-              mb: 1.5,
-            }}
-          >
-            <Typography id={`tc-${category}`} variant="h3" component="h2">
+        <section key={category} aria-labelledby={`tc-${category}`}>
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 id={`tc-${category}`} className="text-lg font-bold">
               {label}
-            </Typography>
+            </h2>
             {ratings[category] && (
-              <Typography
-                className="tabular"
-                variant="body2"
-                color="text.secondary"
-              >
+              <p className="tabular text-sm text-base-content/70">
                 Your rating{" "}
-                <Box component="strong" sx={{ color: "text.primary" }}>
+                <strong className="text-base-content">
                   {formatRating(
                     ratings[category].rating,
                     ratings[category].provisional
                   )}
-                </Box>
-              </Typography>
+                </strong>
+              </p>
             )}
-          </Box>
-          <Box
-            sx={{
-              display: "grid",
-              gap: 1.5,
-              gridTemplateColumns: {
-                xs: "repeat(2, minmax(0, 1fr))",
-                sm: "repeat(3, minmax(0, 1fr))",
-              },
-            }}
-          >
-            {timeControls.map((tc) => (
-              <ButtonBase
-                key={tc}
-                disabled={disabled}
-                onClick={() => onChoose(tc)}
-                aria-pressed={selected === tc}
-                aria-label={`${tc}, ${describeTimeControl(tc)}`}
-                sx={(theme) => ({
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-start",
-                  justifyContent: "center",
-                  gap: 0.25,
-                  minHeight: 76,
-                  px: 2,
-                  py: 1.5,
-                  textAlign: "left",
-                  borderRadius: `${theme.shape.borderRadius * 1.5}px`,
-                  border: 1,
-                  borderColor: selected === tc ? "primary.main" : "divider",
-                  backgroundColor:
-                    selected === tc ? "secondary.main" : "background.paper",
-                  transition:
-                    "border-color 150ms ease-out, background-color 150ms ease-out",
-                  "&:hover:not(.Mui-disabled)": {
-                    borderColor: "text.secondary",
-                  },
-                  "&.Mui-disabled": { opacity: selected === tc ? 1 : 0.5 },
-                })}
-              >
-                <Typography
-                  component="span"
-                  className="tabular"
-                  sx={{
-                    fontFamily: "Archivo Variable, system-ui, sans-serif",
-                    fontWeight: 800,
-                    fontSize: "1.5rem",
-                    lineHeight: 1.1,
-                  }}
+          </div>
+          <div className="pu-stagger grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {timeControls.map((tc) => {
+              const on = selected === tc;
+              return (
+                <button
+                  key={tc}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => onChoose(tc)}
+                  aria-pressed={on}
+                  aria-label={`${tc}, ${describeTimeControl(tc)}`}
+                  className={`pu-lift flex min-h-[76px] flex-col items-start justify-center gap-0.5 rounded-box border px-4 py-3 text-left transition-colors active:scale-[0.98] disabled:cursor-not-allowed ${
+                    on
+                      ? "border-accent bg-base-100 text-accent"
+                      : "border-base-300 bg-base-100 hover:border-primary disabled:opacity-50"
+                  }`}
                 >
-                  {tc}
-                </Typography>
-                <Typography
-                  component="span"
-                  variant="body2"
-                  color="text.secondary"
-                >
-                  {describeTimeControl(tc)}
-                </Typography>
-              </ButtonBase>
-            ))}
-          </Box>
-        </Box>
+                  <span className="tabular font-display text-xl leading-tight font-extrabold">
+                    {tc}
+                  </span>
+                  <span
+                    className={`text-sm ${on ? "" : "text-base-content/70"}`}
+                  >
+                    {describeTimeControl(tc)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
       ))}
-    </Box>
+    </div>
   );
 }

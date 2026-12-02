@@ -1,5 +1,3 @@
-import { Stack, Typography } from "@mui/material";
-
 interface Props {
   title: string;
   whiteValue: string | number;
@@ -12,20 +10,13 @@ export default function PlayersMetric({
   blackValue,
 }: Props) {
   return (
-    <Stack
-      justifyContent="center"
-      alignItems="center"
-      flexDirection="row"
-      columnGap={{ xs: "8vw", md: 10 }}
-    >
+    <div className="flex items-center justify-center gap-x-[8vw] md:gap-x-10">
       <ValueBlock value={whiteValue} color="white" />
 
-      <Typography align="center" fontSize="0.8em" noWrap>
-        {title}
-      </Typography>
+      <span className="truncate text-center text-[0.8em]">{title}</span>
 
       <ValueBlock value={blackValue} color="black" />
-    </Stack>
+    </div>
   );
 }
 
@@ -35,24 +26,14 @@ const ValueBlock = ({
 }: {
   value: string | number;
   color: "white" | "black";
-}) => {
-  return (
-    <Typography
-      align="center"
-      sx={{
-        backgroundColor: color,
-        color: color === "white" ? "black" : "white",
-      }}
-      borderRadius="5px"
-      lineHeight="1em"
-      fontSize="0.9em"
-      padding={0.8}
-      fontWeight="500"
-      border={1}
-      borderColor="divider"
-      noWrap
-    >
-      {value}
-    </Typography>
-  );
-};
+}) => (
+  <span
+    className="truncate rounded-[5px] border border-base-300 p-[0.8rem] py-2 text-center text-[0.9em] leading-none font-medium"
+    style={{
+      backgroundColor: color,
+      color: color === "white" ? "black" : "white",
+    }}
+  >
+    {value}
+  </span>
+);

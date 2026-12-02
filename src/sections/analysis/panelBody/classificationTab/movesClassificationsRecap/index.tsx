@@ -1,5 +1,4 @@
 import { usePlayersData } from "@/hooks/usePlayersData";
-import { Grid2 as Grid, Typography } from "@mui/material";
 import { gameAtom, gameEvalAtom } from "../../../states";
 import { MoveClassification } from "@/types/enums";
 import ClassificationRow from "./classificationRow";
@@ -12,33 +11,16 @@ export default function MovesClassificationsRecap() {
   if (!gameEval?.positions.length) return null;
 
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      rowGap={0.7}
-      sx={{ scrollbarWidth: "thin", overflowY: "auto" }}
-      height="100%"
-      maxHeight="22rem"
-      size={6}
-    >
-      <Grid
-        container
-        alignItems="center"
-        justifyContent="space-evenly"
-        wrap="nowrap"
-        size={12}
-      >
-        <Typography width="12rem" align="center" noWrap fontSize="0.9rem">
+    <div className="flex h-full max-h-[22rem] w-1/2 flex-wrap content-center items-center justify-center gap-y-2 overflow-y-auto">
+      <div className="flex w-full flex-nowrap items-center justify-evenly">
+        <span className="w-48 truncate text-center text-[0.9rem]">
           {white.name}
-        </Typography>
-
-        <Typography width="7rem" />
-
-        <Typography width="12rem" align="center" noWrap fontSize="0.9rem">
+        </span>
+        <span className="w-28" />
+        <span className="w-48 truncate text-center text-[0.9rem]">
           {black.name}
-        </Typography>
-      </Grid>
+        </span>
+      </div>
 
       {sortedMoveClassfications.map((classification) => (
         <ClassificationRow
@@ -46,7 +28,7 @@ export default function MovesClassificationsRecap() {
           classification={classification}
         />
       ))}
-    </Grid>
+    </div>
   );
 }
 

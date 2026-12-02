@@ -18,7 +18,7 @@ export default function CustomTooltip({
         color: "black",
         opacity: 0.9,
         border: "1px solid black",
-        borderRadius: 3,
+        borderRadius: 1,
       }}
     >
       {getLineEvalLabel(data)}

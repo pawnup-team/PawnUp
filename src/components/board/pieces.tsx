@@ -1,4 +1,3 @@
-import { Box } from "@mui/material";
 import { CustomPieces, Piece } from "react-chessboard/dist/chessboard/types";
 
 export const PIECE_CODES = [
@@ -20,10 +19,10 @@ export const PIECE_CODES = [
 export const getCustomPieces = (pieceSet: string): CustomPieces =>
   PIECE_CODES.reduce<CustomPieces>((acc, piece) => {
     acc[piece] = ({ squareWidth }) => (
-      <Box
-        width={squareWidth}
-        height={squareWidth}
-        sx={{
+      <div
+        style={{
+          width: squareWidth,
+          height: squareWidth,
           backgroundImage: `url(/piece/${pieceSet}/${piece}.svg)`,
           backgroundSize: "contain",
         }}

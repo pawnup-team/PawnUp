@@ -1,7 +1,6 @@
 import { CLASSIFICATION_COLORS } from "@/constants";
 import { Color, MoveClassification } from "@/types/enums";
 import { CurrentPosition } from "@/types/eval";
-import { useTheme } from "@mui/material";
 import { Chess, Move } from "chess.js";
 import { PrimitiveAtom, atom, useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -83,7 +82,6 @@ export default function ControlledBoard({
   const [moveClickTo, setMoveClickTo] = useState<Square | null>(null);
   const pieceSet = useAtomValue(pieceSetAtom);
   const boardHue = useAtomValue(boardHueAtom);
-  const theme = useTheme();
   const scheme = useBoardScheme();
 
   useEffect(() => {
@@ -269,12 +267,12 @@ export default function ControlledBoard({
   const customBoardStyle = useMemo(() => {
     const commonBoardStyle = {
       borderRadius: "6px",
-      boxShadow: theme.shadows[2],
+      boxShadow: "0 1px 2px rgba(60, 35, 10, 0.12)",
     };
     return boardHue
       ? { ...commonBoardStyle, filter: `hue-rotate(${boardHue}deg)` }
       : commonBoardStyle;
-  }, [boardHue, theme.shadows]);
+  }, [boardHue]);
 
   return (
     <Chessboard

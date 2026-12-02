@@ -1,7 +1,6 @@
-import { sideColors } from "@/theme";
+import { sideColors } from "@/theme/tokens";
 import { Color } from "@/types/enums";
 import { Player } from "@/types/game";
-import { Avatar, Grid2 as Grid, Stack, Typography } from "@mui/material";
 import CapturedPieces from "./capturedPieces";
 import { PrimitiveAtom, useAtomValue } from "jotai";
 import { Chess } from "chess.js";
@@ -37,68 +36,56 @@ export default function PlayerHeader({ color, player, gameAtom }: Props) {
     return getClock(comment);
   }, [game, color]);
 
+  const white = color === Color.White;
+  const side = {
+    backgroundColor: white ? sideColors.white : sideColors.black,
+    color: white ? sideColors.black : sideColors.white,
+  };
+
   return (
-    <Grid
-      container
-      justifyContent="space-between"
-      alignItems="center"
-      size={12}
-    >
-      <Stack direction="row">
-        <Avatar
-          src={player.avatarUrl}
-          alt={player.name}
-          variant="circular"
-          sx={{
-            width: 40,
-            height: 40,
-            backgroundColor:
-              color === Color.White ? sideColors.white : sideColors.black,
-            color: color === Color.White ? sideColors.black : sideColors.white,
-            border: "1px solid black",
-          }}
+    <div className="flex w-full items-center justify-between">
+      <div className="flex items-center">
+        <div
+          className="flex size-10 items-center justify-center overflow-hidden rounded-full border border-black"
+          style={side}
         >
-          {player.name[0].toUpperCase()}
-        </Avatar>
+          {player.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={player.avatarUrl}
+              alt={player.name}
+              className="size-full object-cover"
+            />
+          ) : (
+            player.name[0].toUpperCase()
+          )}
+        </div>
 
-        <Stack marginLeft={1}>
-          <Stack direction="row">
-            <Typography fontSize="0.9rem">{player.name}</Typography>
-
+        <div className="ml-2 h-min">
+          <div className="flex text-[0.9rem]">
+            <span>{player.name}</span>
             {player.rating && (
-              <Typography marginLeft={0.5} fontSize="0.9rem" fontWeight="200">
-                ({player.rating})
-              </Typography>
+              <span className="ml-1 font-extralight">({player.rating})</span>
             )}
-          </Stack>
+          </div>
 
           <CapturedPieces fen={gameFen} color={color} />
-        </Stack>
-      </Stack>
+        </div>
+      </div>
 
       {clock && (
-        <Typography
-          align="center"
-          sx={{
-            backgroundColor:
-              color === Color.White ? sideColors.white : sideColors.black,
-            color: color === Color.White ? sideColors.black : sideColors.white,
-          }}
-          borderRadius="5px"
-          padding={0.8}
-          border={1}
-          borderColor="divider"
-          width="5rem"
-          textAlign="right"
+        <div
+          className="tabular w-20 rounded-[5px] border border-base-300 p-[0.8rem] py-1.5 text-right"
+          style={side}
         >
           {clock.hours ? `${clock.hours}:` : ""}
           {getPaddedNumber(clock.minutes)}:{getPaddedNumber(clock.seconds)}
           {clock.hours || clock.minutes || clock.seconds > 20
             ? ""
             : `.${clock.tenths}`}
-        </Typography>
+        </div>
       )}
-    </Grid>
+    </div>
   );
 }
 

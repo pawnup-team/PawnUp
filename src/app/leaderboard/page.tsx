@@ -1,18 +1,11 @@
-import { PageTitle } from "@/components/pageTitle";
-import { BRAND_NAME } from "@/constants";
+"use client";
+
+import PageHeader from "@/components/PageHeader";
+import Panel from "@/components/Panel";
+import Tabs from "@/components/Tabs";
 import { fetchLeaderboard, type LeaderboardRow } from "@/lib/api";
 import { formatRating } from "@/lib/ratings";
 import { CATEGORY_LABELS, RatingCategory } from "@/lib/timeControls";
-import {
-  Alert,
-  Box,
-  Link,
-  Paper,
-  Skeleton,
-  Tab,
-  Tabs,
-  Typography,
-} from "@mui/material";
 import NextLink from "next/link";
 import { useEffect, useState } from "react";
 
@@ -55,131 +48,110 @@ export default function Leaderboard() {
   }, [category]);
 
   return (
-    <Box sx={{ maxWidth: 720, mx: "auto", py: { xs: 1, sm: 3 } }}>
-      <PageTitle title={`${BRAND_NAME} Leaderboard`} />
-      <Typography variant="h1" sx={{ mb: 2 }}>
-        Leaderboard
-      </Typography>
+    <div className="pu-enter mx-auto max-w-3xl sm:py-4">
+      <PageHeader
+        title="Leaderboard"
+        subtitle="The top 50 players by rating in each category."
+      />
 
       <Tabs
         value={category}
-        onChange={(_, value: RatingCategory) => setCategory(value)}
-        variant="fullWidth"
-        aria-label="Rating Category"
-        sx={{ mb: 2 }}
-      >
-        {CATEGORIES.map((c) => (
-          <Tab key={c} value={c} label={CATEGORY_LABELS[c]} />
-        ))}
-      </Tabs>
+        onChange={setCategory}
+        label="Rating Category"
+        fill
+        className="mb-5"
+        items={CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABELS[c] }))}
+      />
 
       {board.state === "loading" && (
-        <Box aria-busy="true">
+        <div aria-busy="true" className="flex flex-col gap-2">
           {board.slow && (
-            <Alert
-              severity="info"
-              variant="outlined"
-              role="status"
-              sx={{ mb: 2 }}
-            >
+            <div role="status" className="alert alert-soft alert-info mb-2">
               Waking the server. The free host sleeps when idle and can take up
               to a minute to start.
-            </Alert>
+            </div>
           )}
           {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} height={52} />
+            <div key={i} className="skeleton h-12 w-full" />
           ))}
-        </Box>
+        </div>
       )}
 
       {board.state === "error" && (
-        <Alert severity="error">
+        <div role="alert" className="alert alert-soft alert-error">
           Could not load the Leaderboard. Try again in a moment.
-        </Alert>
+        </div>
       )}
 
       {board.state === "ready" && board.rows.length === 0 && (
-        <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-          <Typography variant="h2" sx={{ mb: 0.5 }}>
+        <Panel enter className="p-8">
+          <h2 className="mb-1 text-xl font-bold">
             No rated {CATEGORY_LABELS[category]} games yet
-          </Typography>
-          <Typography color="text.secondary">
+          </h2>
+          <p className="text-base-content/70">
             Play a rated game with an account to appear here.{" "}
-            <Link component={NextLink} href="/lobby">
+            <NextLink href="/lobby" className="link-accent">
               Go to the Lobby
-            </Link>
-          </Typography>
-        </Paper>
+            </NextLink>
+          </p>
+        </Panel>
       )}
 
       {board.state === "ready" && board.rows.length > 0 && (
-        <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>
-          <Box
-            component="ol"
+        <div className="pu-enter">
+          <table
+            className="pu-table"
             aria-label={`${CATEGORY_LABELS[category]} Leaderboard`}
-            sx={{ listStyle: "none", m: 0, p: 0 }}
           >
-            {board.rows.map((row) => (
-              <Box
-                component="li"
-                key={row.username}
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: "2.5rem minmax(0, 1fr) auto auto",
-                  alignItems: "center",
-                  columnGap: { xs: 1.5, sm: 2.5 },
-                  px: 2,
-                  py: 1.5,
-                  borderTop: 1,
-                  borderColor: "divider",
-                  "&:first-of-type": { borderTop: 0 },
-                }}
-              >
-                <Typography className="tabular" color="text.secondary">
-                  {row.rank}
-                </Typography>
-                <Link
-                  component={NextLink}
-                  href={`/profile?u=${encodeURIComponent(row.username)}`}
-                  underline="hover"
-                  color="text.primary"
-                  noWrap
-                  sx={{ fontWeight: 650 }}
-                >
-                  {row.username}
-                </Link>
-                <Typography
-                  className="tabular"
-                  sx={{ fontWeight: 700, textAlign: "right" }}
-                  aria-label={
-                    row.provisional
-                      ? `${Math.round(row.rating)}, provisional`
-                      : undefined
-                  }
-                >
-                  {formatRating(row.rating, row.provisional)}
-                </Typography>
-                <Typography
-                  className="tabular"
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ minWidth: "4.5rem", textAlign: "right" }}
-                >
-                  {row.gamesCount} {row.gamesCount === 1 ? "game" : "games"}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ px: 2, py: 1.5, borderTop: 1, borderColor: "divider" }}
-          >
+            <thead>
+              <tr>
+                <th className="w-16 text-center">Rank</th>
+                <th>Player</th>
+                <th className="num">Rating</th>
+                <th className="num">Games</th>
+              </tr>
+            </thead>
+            <tbody>
+              {board.rows.map((row) => (
+                <tr key={row.username}>
+                  <td
+                    className={`tabular text-center font-extrabold ${
+                      row.rank <= 3 ? "text-accent" : "text-base-content/70"
+                    }`}
+                  >
+                    {row.rank}
+                  </td>
+                  <td className="w-full max-w-0 truncate">
+                    <NextLink
+                      href={`/profile?u=${encodeURIComponent(row.username)}`}
+                      className="font-semibold hover:underline"
+                    >
+                      {row.username}
+                    </NextLink>
+                  </td>
+                  <td
+                    className="num font-extrabold"
+                    aria-label={
+                      row.provisional
+                        ? `${Math.round(row.rating)}, provisional`
+                        : undefined
+                    }
+                  >
+                    {formatRating(row.rating, row.provisional)}
+                  </td>
+                  <td className="num whitespace-nowrap text-base-content/70">
+                    {row.gamesCount}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-sm text-base-content/70">
             A ? marks a Provisional Rating: the player has few games, so the
             number is still settling.
-          </Typography>
-        </Paper>
+          </p>
+        </div>
       )}
-    </Box>
+    </div>
   );
 }

@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PawnUp">
-  <rect width="64" height="64" rx="12" fill="#0E1116"/>
-  <path d="M24 14l8-8 8 8" fill="none" stroke="#EDEFF3" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="#FF7A45">
+  <defs>
+    <linearGradient id="pawnup-tile" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EE9150"/>
+      <stop offset="1" stop-color="#EE9150"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#pawnup-tile)"/>
+  <path d="M25 14l7-7 7 7" fill="none" stroke="#2A1608" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#2A1608">
     <circle cx="32" cy="26" r="7"/>
     <rect x="24" y="34" width="16" height="4" rx="2"/>
     <path d="M27 38h10c1 5 3 9 7 14H20c4-5 6-9 7-14z"/>

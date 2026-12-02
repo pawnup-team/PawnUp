@@ -1,4 +1,3 @@
-import { Button } from "@mui/material";
 import { gameAtom, playerColorAtom } from "./states";
 import { useAtomValue } from "jotai";
 import { useChessActions } from "@/hooks/useChessActions";
@@ -25,8 +24,12 @@ export default function UndoMoveButton() {
   };
 
   return (
-    <Button variant="outlined" fullWidth onClick={handleClick}>
+    <button
+      type="button"
+      className="btn btn-outline w-full"
+      onClick={handleClick}
+    >
       Undo your last move
-    </Button>
+    </button>
   );
 }

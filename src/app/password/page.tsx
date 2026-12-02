@@ -1,17 +1,10 @@
-import { PageTitle } from "@/components/pageTitle";
-import { BRAND_NAME } from "@/constants";
+"use client";
+
+import Field from "@/components/Field";
+import Panel from "@/components/Panel";
 import { useSession } from "@/hooks/useSession";
 import { ApiError, changePassword } from "@/lib/api";
 import { passwordChangeError } from "@/lib/password";
-import {
-  Alert,
-  Box,
-  Button,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
 import NextLink from "next/link";
 import { SyntheticEvent, useState } from "react";
 
@@ -56,64 +49,65 @@ export default function PasswordPage() {
   };
 
   return (
-    <Box sx={{ maxWidth: 420, mx: "auto", mt: { xs: 1, sm: 4 } }}>
-      <PageTitle title={`${BRAND_NAME} Change password`} />
-      <Typography variant="h1" sx={{ mb: 2 }}>
+    <Panel enter highlight className="mx-auto mt-2 max-w-md sm:mt-8 sm:p-8">
+      <h1 className="mb-5 text-center text-3xl font-extrabold">
         Change password
-      </Typography>
+      </h1>
 
       {!registered ? (
-        <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-          <Typography sx={{ mb: 2 }}>
+        <div className="text-center">
+          <p className="mb-4">
             {session
               ? "Guests have no password. Register an account to set one."
               : "Log in to change your password."}
-          </Typography>
-          <Button component={NextLink} href="/login" variant="contained">
+          </p>
+          <NextLink href="/login" className="btn btn-primary">
             Log in or register
-          </Button>
-        </Paper>
+          </NextLink>
+        </div>
       ) : (
-        <form onSubmit={submit} noValidate>
-          <Stack gap={2}>
-            <TextField
-              label="Current password"
-              type="password"
-              value={current}
-              onChange={(e) => setCurrent(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-            <TextField
-              label="New password"
-              type="password"
-              value={next}
-              onChange={(e) => setNext(e.target.value)}
-              autoComplete="new-password"
-              helperText="At least 8 characters"
-              required
-            />
-            <TextField
-              label="Confirm new password"
-              type="password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              autoComplete="new-password"
-              required
-            />
-            {error && <Alert severity="error">{error}</Alert>}
-            {done && (
-              <Alert severity="success" role="status">
-                Password changed. You are still signed in. Other devices where
-                you&apos;re signed in stay signed in for up to 7 days.
-              </Alert>
-            )}
-            <Button type="submit" variant="contained" disabled={busy}>
-              Change password
-            </Button>
-          </Stack>
+        <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+          <Field
+            label="Current password"
+            type="password"
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          <Field
+            label="New password"
+            type="password"
+            value={next}
+            onChange={(e) => setNext(e.target.value)}
+            autoComplete="new-password"
+            hint="At least 8 characters"
+            required
+          />
+          <Field
+            label="Confirm new password"
+            type="password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+          {error && (
+            <div role="alert" className="alert alert-soft alert-error">
+              {error}
+            </div>
+          )}
+          {done && (
+            <div role="status" className="alert alert-soft alert-success">
+              Password changed. You are still signed in. Other devices where
+              you&apos;re signed in stay signed in for up to 7 days.
+            </div>
+          )}
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            Change password
+          </button>
         </form>
       )}
-    </Box>
+    </Panel>
   );
 }

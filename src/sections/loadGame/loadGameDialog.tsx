@@ -1,21 +1,7 @@
 import { useGameDatabase } from "@/hooks/useGameDatabase";
 import { getGameFromPgn } from "@/lib/chess";
 import { GameOrigin } from "@/types/enums";
-import {
-  MenuItem,
-  Select,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  FormControl,
-  InputLabel,
-  OutlinedInput,
-  DialogActions,
-  Grid2 as Grid,
-  Snackbar,
-  Alert,
-} from "@mui/material";
+import Modal from "@/components/Modal";
 import { Chess } from "chess.js";
 import { useRef, useState } from "react";
 import GamePgnInput from "./gamePgnInput";
@@ -85,95 +71,76 @@ export default function NewGameDialog({ open, onClose, setGame }: Props) {
   };
 
   return (
-    <Dialog
+    <Modal
       open={open}
       onClose={handleClose}
-      maxWidth="md"
-      slotProps={{
-        paper: {
-          sx: {
-            position: "fixed",
-            top: 0,
-            width: "calc(100% - 10px)",
-            marginY: { xs: "3vh", sm: 5 },
-            maxHeight: { xs: "calc(100% - 5vh)", sm: "calc(100% - 64px)" },
-          },
-        },
-      }}
-    >
-      <DialogTitle marginY={1} variant="h5">
-        {setGame ? "Load a game" : "Add a game to your database"}
-      </DialogTitle>
-      <DialogContent sx={{ padding: { xs: 2, md: 3 } }}>
-        <Grid
-          container
-          marginTop={1}
-          alignItems="center"
-          justifyContent="start"
-          rowGap={2}
-        >
-          <FormControl sx={{ my: 1, mr: 2, width: 150 }}>
-            <InputLabel id="dialog-select-label">Game origin</InputLabel>
-            <Select
-              labelId="dialog-select-label"
-              id="dialog-select"
-              displayEmpty
-              input={<OutlinedInput label="Game origin" />}
-              value={gameOrigin ?? ""}
-              onChange={(e) => {
-                setGameOrigin(e.target.value as GameOrigin);
-                setParsingError("");
-              }}
-            >
-              {Object.entries(gameOriginLabel).map(([origin, label]) => (
-                <MenuItem key={origin} value={origin}>
-                  {label}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-
+      title={setGame ? "Load a game" : "Add a game to your database"}
+      wide
+      actions={
+        <>
+          <button type="button" className="btn btn-ghost" onClick={handleClose}>
+            Cancel
+          </button>
           {gameOrigin === GameOrigin.Pgn && (
-            <GamePgnInput pgn={pgn} setPgn={setPgn} />
-          )}
-
-          {gameOrigin === GameOrigin.ChessCom && (
-            <ChessComInput onSelect={handleAddGame} />
-          )}
-
-          {gameOrigin === GameOrigin.Lichess && (
-            <LichessInput onSelect={handleAddGame} />
-          )}
-
-          <Snackbar open={!!parsingError}>
-            <Alert
-              onClose={() => setParsingError("")}
-              severity="error"
-              variant="filled"
-              sx={{ width: "100%" }}
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => handleAddGame(pgn)}
             >
-              {parsingError}
-            </Alert>
-          </Snackbar>
-        </Grid>
-      </DialogContent>
-      <DialogActions sx={{ m: 2 }}>
-        <Button variant="outlined" onClick={handleClose}>
-          Cancel
-        </Button>
-        {gameOrigin === GameOrigin.Pgn && (
-          <Button
-            variant="contained"
-            sx={{ marginLeft: 2 }}
-            onClick={() => {
-              handleAddGame(pgn);
+              Add
+            </button>
+          )}
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <label className="fieldset">
+          <span className="fieldset-legend">Game origin</span>
+          <select
+            className="select w-40"
+            value={gameOrigin ?? ""}
+            onChange={(e) => {
+              setGameOrigin(e.target.value as GameOrigin);
+              setParsingError("");
             }}
           >
-            Add
-          </Button>
+            {Object.entries(gameOriginLabel).map(([origin, label]) => (
+              <option key={origin} value={origin}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {gameOrigin === GameOrigin.Pgn && (
+          <GamePgnInput pgn={pgn} setPgn={setPgn} />
         )}
-      </DialogActions>
-    </Dialog>
+
+        {gameOrigin === GameOrigin.ChessCom && (
+          <ChessComInput onSelect={handleAddGame} />
+        )}
+
+        {gameOrigin === GameOrigin.Lichess && (
+          <LichessInput onSelect={handleAddGame} />
+        )}
+
+        {parsingError && (
+          <div role="alert" className="toast toast-center z-[60]">
+            <div className="alert alert-error">
+              <span>{parsingError}</span>
+              <button
+                type="button"
+                className="btn btn-ghost btn-xs"
+                aria-label="Dismiss"
+                onClick={() => setParsingError("")}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Modal>
   );
 }
 

@@ -5,7 +5,6 @@ import {
   isGameInProgressAtom,
   playerColorAtom,
 } from "./states";
-import { Button, Grid2 as Grid, Typography } from "@mui/material";
 import { Color } from "@/types/enums";
 import { setGameHeaders } from "@/lib/chess";
 import { ENGINE_LABELS } from "@/constants";
@@ -15,7 +14,7 @@ import {
   Termination,
 } from "@/lib/termination";
 import { useGameDatabase } from "@/hooks/useGameDatabase";
-import { useRouter } from "next/router";
+import { useNav } from "@/hooks/useRouter";
 
 export default function GameRecap() {
   const game = useAtomValue(gameAtom);
@@ -23,7 +22,7 @@ export default function GameRecap() {
   const engineName = useAtomValue(enginePlayNameAtom);
   const isGameInProgress = useAtomValue(isGameInProgressAtom);
   const { addGame } = useGameDatabase();
-  const router = useRouter();
+  const router = useNav();
 
   if (isGameInProgress || !game.history().length) return null;
 
@@ -50,20 +49,15 @@ export default function GameRecap() {
   };
 
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      gap={2}
-      size={12}
-    >
-      <Grid container justifyContent="center" size={12}>
-        <Typography>{getResultLabel()}</Typography>
-      </Grid>
-
-      <Button variant="outlined" onClick={handleOpenGameAnalysis}>
+    <div className="flex w-full flex-col items-center gap-4">
+      <p>{getResultLabel()}</p>
+      <button
+        type="button"
+        className="btn btn-outline"
+        onClick={handleOpenGameAnalysis}
+      >
         Open game analysis
-      </Button>
-    </Grid>
+      </button>
+    </div>
   );
 }

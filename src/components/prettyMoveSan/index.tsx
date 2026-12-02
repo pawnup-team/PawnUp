@@ -1,12 +1,4 @@
-import {
-  Box,
-  BoxProps,
-  Typography,
-  TypographyProps,
-  useTheme,
-} from "@mui/material";
 import localFont from "next/font/local";
-import { useMemo } from "react";
 
 const chessFont = localFont({
   src: "./chess_merida_unicode.ttf",
@@ -16,49 +8,35 @@ interface Props {
   san: string;
   color: "w" | "b";
   additionalText?: string;
-  typographyProps?: TypographyProps;
-  boxProps?: BoxProps;
+  className?: string;
+  onClick?: () => void;
 }
 
+/** A move in SAN with the piece drawn as a chess glyph (inverted in light mode for contrast). */
 export default function PrettyMoveSan({
   san,
   color,
   additionalText,
-  typographyProps,
-  boxProps,
+  className,
+  onClick,
 }: Props) {
-  const theme = useTheme();
-  const isDarkMode = theme.palette.mode === "dark";
-
-  const { icon, text } = useMemo(() => {
-    const firstChar = san.charAt(0);
-
-    const isPiece = ["K", "Q", "R", "B", "N"].includes(firstChar);
-    if (!isPiece) return { text: san };
-
-    const pieceColor = isDarkMode ? color : color === "w" ? "b" : "w";
-    const icon = unicodeMap[firstChar][pieceColor];
-
-    return { icon, text: san.slice(1) };
-  }, [san, color, isDarkMode]);
+  const piece = san.charAt(0);
+  const isPiece = piece in unicodeMap;
+  const other = color === "w" ? "b" : "w";
 
   return (
-    <Box component="span" {...boxProps}>
-      {icon && (
-        <Typography
-          component="span"
-          fontFamily={chessFont.style.fontFamily}
-          {...typographyProps}
-        >
-          {icon}
-        </Typography>
+    <span className={className} onClick={onClick}>
+      {isPiece && (
+        <span style={{ fontFamily: chessFont.style.fontFamily }}>
+          <span className="dark:hidden">{unicodeMap[piece][other]}</span>
+          <span className="hidden dark:inline">{unicodeMap[piece][color]}</span>
+        </span>
       )}
-
-      <Typography component="span" noWrap {...typographyProps}>
-        {text}
+      <span className="whitespace-nowrap">
+        {isPiece ? san.slice(1) : san}
         {additionalText}
-      </Typography>
-    </Box>
+      </span>
+    </span>
   );
 }
 

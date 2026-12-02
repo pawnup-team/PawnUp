@@ -1,21 +1,23 @@
-import { PageTitle } from "@/components/pageTitle";
+"use client";
+
 import { AppIcon } from "@/components/icons";
-import { BRAND_NAME } from "@/constants";
 import { useRedirect } from "@/hooks/useRedirect";
 import { useSession } from "@/hooks/useSession";
-import Features from "@/sections/landing/Features";
 import HeroBoard from "@/sections/landing/HeroBoard";
-import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
-import { useRouter } from "next/router";
+import { Suspense } from "react";
+import { useRouter } from "@/hooks/useRouter";
 
 /**
  * The landing page for logged-out visitors. Two kinds of visitor never see it:
  *  - old analysis links (/?gameId=, /?lichessGameId=) forward to /analysis;
  *  - anyone with a session (User or Guest) goes straight to the Lobby.
- * pages/_document.tsx does both before first paint; the hooks below are the fallback.
+ * app/layout.tsx does both before first paint; the hooks below are the fallback.
+ *
+ * Layout: the hero only: headline and two actions on the left, the demo board on the right.
  */
-export default function Landing() {
+/** Forwards old analysis links and signed-in visitors. Renders nothing, so it can load late. */
+function LandingRedirect() {
   const router = useRouter();
   const { session, ready } = useSession();
 
@@ -23,120 +25,47 @@ export default function Landing() {
     "gameId" in router.query || "lichessGameId" in router.query;
   useRedirect("/analysis", isOldAnalysisLink);
   useRedirect("/lobby", ready && !!session && !isOldAnalysisLink);
+  return null;
+}
 
-  if (isOldAnalysisLink || (ready && session)) return null;
-
+export default function Landing() {
   return (
-    <Box sx={{ maxWidth: 1200, mx: "auto" }}>
-      <PageTitle
-        title={`${BRAND_NAME}: play chess online, analyze with Stockfish`}
-      />
+    <div className="mx-auto grid max-w-6xl items-center gap-10 py-6 md:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+      <Suspense>
+        <LandingRedirect />
+      </Suspense>
+      <section>
+        <h1 className="pu-rise font-display text-5xl leading-[0.95] font-extrabold sm:text-6xl lg:text-7xl">
+          Hang a queen.
+          <br />
+          <span className="text-accent">Figure out why.</span>
+        </h1>
+        <p className="pu-rise pu-d1 mt-6 max-w-md text-lg text-base-content/70">
+          Play a live game against a real person, then let Stockfish walk you
+          through every move you got wrong. Free, no ads, no account needed.
+        </p>
 
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "minmax(0, 1fr)",
-            md: "minmax(0, 1.05fr) minmax(0, 1fr)",
-          },
-          alignItems: "center",
-          columnGap: 8,
-          rowGap: 5,
-          py: { xs: 1, md: 6 },
-        }}
-      >
-        <Box>
-          <Typography
-            variant="h1"
-            sx={{
-              fontSize: { xs: "2.75rem", sm: "3.5rem", lg: "4.5rem" },
-              lineHeight: 1.02,
-              letterSpacing: "-0.03em",
-              fontStretch: "110%",
-              textWrap: "balance",
-              overflowWrap: "break-word",
-            }}
-          >
-            Turn Blunders Into Wins
-          </Typography>
-          <Typography
-            sx={{
-              mt: 2.5,
-              fontSize: { xs: "1.125rem", sm: "1.25rem" },
-              color: "text.secondary",
-              maxWidth: "34ch",
-            }}
-          >
-            Play live games, then learn from every move with Stockfish analysis.
-          </Typography>
+        <div className="pu-rise pu-d2 mt-8 flex flex-wrap items-center gap-3">
+          <NextLink href="/login" className="btn btn-primary btn-lg">
+            Play online
+            <AppIcon name="arrowRight" />
+          </NextLink>
+          <NextLink href="/computer" className="btn btn-outline btn-lg">
+            Play the computer
+          </NextLink>
+        </div>
+        <p className="mt-4 text-sm text-base-content/70">
+          Already have a game to look at?{" "}
+          <NextLink href="/analysis" className="link-accent">
+            Analyze it
+          </NextLink>
+          . Not ready to sign up? You can play as a Guest.
+        </p>
+      </section>
 
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            gap={1.5}
-            sx={{ mt: 4 }}
-            alignItems={{ xs: "stretch", sm: "center" }}
-          >
-            <Button
-              component={NextLink}
-              href="/login"
-              variant="contained"
-              size="large"
-              endIcon={<AppIcon name="arrowRight" />}
-            >
-              Play online
-            </Button>
-            <Button
-              component={NextLink}
-              href="/computer"
-              variant="outlined"
-              size="large"
-            >
-              Play the computer
-            </Button>
-            <Button component={NextLink} href="/analysis" size="large">
-              Analyze a game
-            </Button>
-          </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-            No account needed: play as a Guest.
-          </Typography>
-        </Box>
-
+      <div className="pu-enter pu-d3">
         <HeroBoard />
-      </Box>
-
-      <Features />
-
-      <Paper
-        variant="outlined"
-        sx={{
-          mb: 4,
-          p: { xs: 3, md: 5 },
-          borderRadius: 4,
-          display: "flex",
-          flexDirection: { xs: "column", sm: "row" },
-          alignItems: { xs: "flex-start", sm: "center" },
-          justifyContent: "space-between",
-          gap: 3,
-          bgcolor: "secondary.main",
-        }}
-      >
-        <Typography
-          variant="h2"
-          sx={{ fontSize: { xs: "1.5rem", md: "2rem" }, fontStretch: "108%" }}
-        >
-          Make your first move.
-        </Typography>
-        <Button
-          component={NextLink}
-          href="/login"
-          variant="contained"
-          size="large"
-          endIcon={<AppIcon name="arrowRight" />}
-        >
-          Play online
-        </Button>
-      </Paper>
-    </Box>
+      </div>
+    </div>
   );
 }

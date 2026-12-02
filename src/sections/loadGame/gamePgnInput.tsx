@@ -1,4 +1,3 @@
-import { FormControl, TextField, Button } from "@mui/material";
 import { Icon } from "@iconify/react";
 import React from "react";
 
@@ -22,24 +21,21 @@ export default function GamePgnInput({ pgn, setPgn }: Props) {
   };
 
   return (
-    <FormControl fullWidth>
-      <TextField
-        label="Enter PGN here..."
-        variant="outlined"
-        multiline
-        value={pgn}
-        onChange={(e) => setPgn(e.target.value)}
-        rows={8}
-        sx={{ mb: 2 }}
-      />
-      <Button
-        variant="contained"
-        component="label"
-        startIcon={<Icon icon="material-symbols:upload" />}
-      >
+    <div className="flex w-full flex-col gap-3">
+      <label className="fieldset">
+        <span className="fieldset-legend">Enter PGN here...</span>
+        <textarea
+          className="textarea w-full"
+          rows={8}
+          value={pgn}
+          onChange={(e) => setPgn(e.target.value)}
+        />
+      </label>
+      <label className="btn btn-primary">
+        <Icon icon="material-symbols:upload" />
         Upload PGN File
         <input type="file" hidden accept=".pgn" onChange={handleFileChange} />
-      </Button>
-    </FormControl>
+      </label>
+    </div>
   );
 }

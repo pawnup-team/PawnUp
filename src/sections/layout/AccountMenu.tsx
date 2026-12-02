@@ -1,39 +1,23 @@
 import { AppIcon } from "@/components/icons";
+import { useNav } from "@/hooks/useRouter";
 import { useSession } from "@/hooks/useSession";
-import {
-  Avatar,
-  Button,
-  Divider,
-  IconButton,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Typography,
-} from "@mui/material";
 import NextLink from "next/link";
-import { useRouter } from "next/router";
 import { useState } from "react";
 
 /** Log in, or the signed-in User / Guest with log out. Compact on phones. */
 export default function AccountMenu() {
   const { session, ready, signOut } = useSession();
-  const router = useRouter();
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const close = () => setAnchor(null);
+  const router = useNav();
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
 
   if (!ready) return null;
 
   if (!session) {
     return (
-      <Button
-        component={NextLink}
-        href="/login"
-        variant="outlined"
-        size="small"
-      >
+      <NextLink href="/login" className="btn btn-primary btn-sm">
         Log in
-      </Button>
+      </NextLink>
     );
   }
 
@@ -41,77 +25,74 @@ export default function AccountMenu() {
   const name = isGuest ? "Guest" : (username ?? "Account");
 
   return (
-    <>
-      <IconButton
-        onClick={(e) => setAnchor(e.currentTarget)}
+    <div className={`dropdown dropdown-end ${open ? "dropdown-open" : ""}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
         aria-label={`Account menu, ${name}`}
         aria-haspopup="menu"
-        aria-expanded={anchor !== null}
-        sx={{ gap: 1, px: { xs: 0.5, sm: 1 } }}
+        aria-expanded={open}
+        className="btn btn-ghost btn-sm gap-2 px-1.5 sm:px-2"
       >
-        <Avatar
-          sx={{
-            width: 28,
-            height: 28,
-            fontSize: "0.9rem",
-            fontWeight: 700,
-            bgcolor: "secondary.main",
-            color: "text.primary",
-            border: 1,
-            borderColor: "divider",
-          }}
-        >
+        <span className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-content">
           {name[0].toUpperCase()}
-        </Avatar>
-        <Typography
-          component="span"
-          variant="subtitle2"
-          sx={{ display: { xs: "none", sm: "inline" } }}
-        >
-          {name}
-        </Typography>
-      </IconButton>
-      <Menu anchorEl={anchor} open={anchor !== null} onClose={close}>
-        <MenuItem disabled sx={{ opacity: "1 !important" }}>
-          <ListItemText
-            primary={name}
-            secondary={isGuest ? "Casual games only" : "Signed in"}
-          />
-        </MenuItem>
-        <Divider />
-        {!isGuest && (
-          <MenuItem component={NextLink} href="/password" onClick={close}>
-            <ListItemIcon>
-              <AppIcon name="lock" fontSize="small" />
-            </ListItemIcon>
-            <ListItemText primary="Change password" />
-          </MenuItem>
-        )}
-        {!isGuest && username && (
-          <MenuItem
-            component={NextLink}
-            href={`/profile?u=${encodeURIComponent(username)}`}
+        </span>
+        <span className="hidden text-sm font-semibold sm:inline">{name}</span>
+      </button>
+      {open && (
+        <>
+          <button
+            type="button"
+            aria-label="Close menu"
+            tabIndex={-1}
+            className="fixed inset-0 z-40 cursor-default"
             onClick={close}
+          />
+          <ul
+            role="menu"
+            className="dropdown-content menu z-50 mt-2 w-56 rounded-box border border-base-300 bg-base-100 p-2"
           >
-            <ListItemIcon>
-              <AppIcon name="guest" fontSize="small" />
-            </ListItemIcon>
-            <ListItemText primary="My profile" />
-          </MenuItem>
-        )}
-        <MenuItem
-          onClick={() => {
-            close();
-            signOut();
-            router.push("/");
-          }}
-        >
-          <ListItemIcon>
-            <AppIcon name="logout" fontSize="small" />
-          </ListItemIcon>
-          <ListItemText primary="Log out" />
-        </MenuItem>
-      </Menu>
-    </>
+            <li className="menu-title pointer-events-none px-3 py-2">
+              <span className="text-base-content">{name}</span>
+              <span className="text-xs font-normal">
+                {isGuest ? "Casual games only" : "Signed in"}
+              </span>
+            </li>
+            {!isGuest && (
+              <li>
+                <NextLink href="/password" onClick={close}>
+                  <AppIcon name="lock" className="size-4" />
+                  Change password
+                </NextLink>
+              </li>
+            )}
+            {!isGuest && username && (
+              <li>
+                <NextLink
+                  href={`/profile?u=${encodeURIComponent(username)}`}
+                  onClick={close}
+                >
+                  <AppIcon name="guest" className="size-4" />
+                  My profile
+                </NextLink>
+              </li>
+            )}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  signOut();
+                  router.push("/");
+                }}
+              >
+                <AppIcon name="logout" className="size-4" />
+                Log out
+              </button>
+            </li>
+          </ul>
+        </>
+      )}
+    </div>
   );
 }

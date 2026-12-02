@@ -1,96 +1,67 @@
+import BackdropArt from "@/components/BackdropArt";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
 import { useServerAwake } from "@/hooks/useServerAwake";
 import { useSessionExpiry } from "@/hooks/useSessionExpiry";
-import { createAppTheme } from "@/theme";
-import { Alert, Box, CssBaseline, ThemeProvider } from "@mui/material";
-import { PropsWithChildren, useMemo } from "react";
+import { THEME_STORAGE_KEY } from "@/theme/tokens";
+import { PropsWithChildren, useEffect } from "react";
 import BottomNav, { BOTTOM_NAV_HEIGHT } from "./BottomNav";
 import Footer from "./Footer";
 import NavBar from "./NavBar";
 
-const prefersDark = (): boolean =>
-  typeof window === "undefined" || !window.matchMedia
-    ? true
-    : !window.matchMedia("(prefers-color-scheme: light)").matches;
-
 export default function Layout({ children }: PropsWithChildren) {
   const serverAwake = useServerAwake();
   useSessionExpiry();
-  // First visit: follow the system setting, and fall back to dark (chess is often played at
-  // night, on phones). After the first toggle the stored choice wins.
-  const [isDarkMode, setDarkMode] = useLocalStorage(
-    "useDarkMode",
-    prefersDark()
-  );
+  // Two themes, Light and Dark, and no third: the first visit is Light, never the operating
+  // system's setting. The choice is stored under THEME_STORAGE_KEY; app/layout.tsx reads
+  // the same key before first paint so the page never flashes the other theme.
+  const [isDarkMode, setDarkMode] = useLocalStorage(THEME_STORAGE_KEY, false);
 
-  const theme = useMemo(
-    () => createAppTheme(isDarkMode ? "dark" : "light"),
-    [isDarkMode]
-  );
+  useEffect(() => {
+    if (isDarkMode !== null)
+      document.documentElement.dataset.theme = isDarkMode
+        ? "pawnup-dark"
+        : "pawnup-light";
+  }, [isDarkMode]);
 
-  if (isDarkMode === null) return null;
+  // render on the server too: the page content must be in the HTML for crawlers
+  const dark = isDarkMode ?? false;
 
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <Box
-        component="a"
+    <>
+      <BackdropArt />
+      <a
         href="#main"
-        sx={{
-          position: "absolute",
-          left: 8,
-          top: -64,
-          zIndex: (t) => t.zIndex.tooltip,
-          px: 2,
-          py: 1,
-          borderRadius: 1,
-          bgcolor: "primary.main",
-          color: "primary.contrastText",
-          fontWeight: 650,
-          "&:focus": { top: 8 },
-        }}
+        className="btn btn-primary btn-sm absolute -top-16 left-2 z-50 focus:top-2"
       >
         Skip to content
-      </Box>
-      <Box
-        sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
-      >
-        <NavBar
-          darkMode={isDarkMode}
-          switchDarkMode={() => setDarkMode((val) => !val)}
-        />
+      </a>
+      <div className="flex min-h-dvh flex-col">
+        <NavBar darkMode={dark} switchDarkMode={() => setDarkMode(!dark)} />
         {!serverAwake && (
-          <Alert
-            severity="info"
-            variant="outlined"
-            sx={{
-              borderRadius: 0,
-              border: 0,
-              borderBottom: 1,
-              borderColor: "divider",
-            }}
+          <div
+            role="status"
+            className="alert alert-soft alert-info justify-center rounded-none"
           >
             Waking the server. The free host sleeps when idle and can take up to
             a minute to start. Analysis and playing the computer work in the
             meantime.
-          </Alert>
+          </div>
         )}
-        <Box
-          component="main"
+        <main
           id="main"
-          sx={{ flex: 1, px: { xs: 2, sm: 3, lg: 4 }, py: { xs: 2, sm: 3 } }}
+          className="min-w-0 flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8"
         >
           {children}
-        </Box>
+        </main>
         <Footer />
-        <Box
-          sx={{
-            display: { xs: "block", sm: "none" },
+        <div
+          className="sm:hidden"
+          style={{
             height: `calc(${BOTTOM_NAV_HEIGHT}px + env(safe-area-inset-bottom))`,
           }}
         />
-      </Box>
+      </div>
       <BottomNav />
-    </ThemeProvider>
+    </>
   );
 }

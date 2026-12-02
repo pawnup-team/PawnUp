@@ -1,23 +1,20 @@
-import { Grid2 as Grid, Grid2Props as GridProps } from "@mui/material";
+import type { HTMLAttributes } from "react";
 import MovesPanel from "./movesPanel";
 import MovesClassificationsRecap from "./movesClassificationsRecap";
 
-export default function ClassificationTab(props: GridProps) {
+export default function ClassificationTab(
+  props: HTMLAttributes<HTMLDivElement>
+) {
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="start"
-      size={12}
-      flexGrow={1}
+    <div
       {...props}
-      sx={
-        props.hidden ? { display: "none" } : { overflow: "hidden", ...props.sx }
-      }
+      className={`w-full grow items-start justify-center ${
+        props.hidden ? "hidden" : "flex overflow-hidden"
+      }`}
     >
       <MovesPanel />
 
       <MovesClassificationsRecap />
-    </Grid>
+    </div>
   );
 }

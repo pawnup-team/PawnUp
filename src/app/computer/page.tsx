@@ -1,58 +1,40 @@
-import { BRAND_NAME } from "@/constants";
-import { PageTitle } from "@/components/pageTitle";
+"use client";
+
 import Board from "@/sections/play/board";
 import GameInProgress from "@/sections/play/gameInProgress";
 import GameRecap from "@/sections/play/gameRecap";
 import GameSettingsButton from "@/sections/play/gameSettings/gameSettingsButton";
 import { isGameInProgressAtom } from "@/sections/play/states";
-import { Box, Grid2 as Grid, Typography } from "@mui/material";
 import { useAtomValue } from "jotai";
 
 export default function Play() {
   const isGameInProgress = useAtomValue(isGameInProgressAtom);
 
   return (
-    <Grid container gap={4} justifyContent="space-evenly" alignItems="start">
-      <PageTitle title={`${BRAND_NAME} Play vs Stockfish`} />
-
+    <div className="pu-enter flex flex-col items-stretch gap-6 md:flex-row md:gap-8">
       <Board />
 
-      <Grid
-        container
-        marginTop={{ xs: 0, md: "2.5em" }}
-        justifyContent="center"
-        alignItems="center"
-        size={{
-          xs: 12,
-          md: "grow",
-        }}
-        sx={{
-          backgroundColor: "background.paper",
-          borderColor: "divider",
-          borderWidth: 1,
-          borderStyle: "solid",
-          borderRadius: 3,
-        }}
-        padding={3}
-        rowGap={3}
-        style={{
-          maxWidth: "400px",
-        }}
+      {/* the whole right side, the same before and during a game */}
+      <section
+        aria-label="Game controls"
+        className="pu-card flex min-w-0 flex-1 flex-col items-center justify-center gap-6 p-6 sm:p-8"
       >
         {!isGameInProgress && (
-          <Box sx={{ textAlign: "center" }}>
-            <Typography variant="h1" sx={{ mb: 1 }}>
+          <div className="text-center">
+            <h1 className="mb-2 text-3xl font-extrabold sm:text-4xl">
               Play the computer
-            </Typography>
-            <Typography color="text.secondary">
+            </h1>
+            <p className="text-base-content/70">
               Set the engine&apos;s strength, then start a game.
-            </Typography>
-          </Box>
+            </p>
+          </div>
         )}
-        <GameInProgress />
+        <div className="w-full max-w-md">
+          <GameInProgress />
+        </div>
         {!isGameInProgress && <GameSettingsButton />}
         <GameRecap />
-      </Grid>
-    </Grid>
+      </section>
+    </div>
   );
 }

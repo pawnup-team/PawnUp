@@ -34,9 +34,12 @@
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    "next.config.ts"
+    "next.config.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".next/dev/types/validator.ts"
   ]
 }

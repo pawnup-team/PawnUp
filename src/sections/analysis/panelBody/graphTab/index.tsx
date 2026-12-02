@@ -1,5 +1,5 @@
-import { sideColors } from "@/theme";
-import { Box, Grid2 as Grid, Grid2Props as GridProps } from "@mui/material";
+import { sideColors } from "@/theme/tokens";
+import type { HTMLAttributes, ReactElement } from "react";
 import { useAtomValue } from "jotai";
 import {
   Area,
@@ -18,7 +18,6 @@ import {
   gameEvalAtom,
 } from "../../states";
 import { useCallback, useMemo } from "react";
-import type { ReactElement } from "react";
 import CustomTooltip from "./tooltip";
 import { ChartItemData } from "./types";
 import { PositionEval } from "@/types/eval";
@@ -27,7 +26,7 @@ import CustomDot from "./dot";
 import { MoveClassification } from "@/types/enums";
 import { useChessActions } from "@/hooks/useChessActions";
 
-export default function GraphTab(props: GridProps) {
+export default function GraphTab(props: HTMLAttributes<HTMLDivElement>) {
   const gameEval = useAtomValue(gameEvalAtom);
   const currentPosition = useAtomValue(currentPositionAtom);
   const { goToMove } = useChessActions(boardAtom);
@@ -85,25 +84,15 @@ export default function GraphTab(props: GridProps) {
   if (!gameEval) return null;
 
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      minHeight="min(10rem, 8vh)"
-      height={{ xs: "8rem", lg: "none" }}
-      maxHeight="10rem"
+    <div
       {...props}
-      sx={props.hidden ? { display: "none" } : props.sx}
-      size={12}
+      className={`w-full max-h-40 min-h-[min(10rem,8vh)] items-center justify-center h-32 lg:h-auto ${
+        props.hidden ? "hidden" : "flex"
+      }`}
     >
-      <Box
-        height="100%"
-        width={{ xs: "100%", lg: "90%" }}
-        sx={{
-          backgroundColor: sideColors.black,
-          borderRadius: "15px",
-          overflow: "hidden",
-        }}
+      <div
+        className="h-full w-full overflow-hidden rounded-[3px] lg:w-[90%]"
+        style={{ backgroundColor: sideColors.black }}
       >
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
@@ -156,8 +145,8 @@ export default function GraphTab(props: GridProps) {
             />
           </AreaChart>
         </ResponsiveContainer>
-      </Box>
-    </Grid>
+      </div>
+    </div>
   );
 }
 

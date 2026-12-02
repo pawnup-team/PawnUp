@@ -1,5 +1,4 @@
 import type { MoveInfo } from "@/types/live";
-import { Box, Typography } from "@mui/material";
 import { useEffect, useRef } from "react";
 
 interface Props {
@@ -28,84 +27,57 @@ export default function MoveList({ moves, layout }: Props) {
   const lastPly = moves.at(-1)?.ply;
 
   const cell = (move?: MoveInfo) => (
-    <Box
-      component="span"
+    <span
       aria-current={move?.ply === lastPly ? "true" : undefined}
-      sx={{
-        px: 0.75,
-        py: 0.25,
-        borderRadius: 0.75,
-        fontWeight: move?.ply === lastPly ? 700 : 500,
-        bgcolor: move?.ply === lastPly ? "secondary.main" : "transparent",
-      }}
+      className={`rounded-field px-1.5 py-0.5 ${
+        move?.ply === lastPly ? "font-bold text-accent" : "font-medium"
+      }`}
     >
       {move?.san ?? ""}
-    </Box>
+    </span>
   );
 
   if (rows.length === 0)
-    return (
-      <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
-        No moves yet.
-      </Typography>
-    );
+    return <p className="py-2 text-sm text-base-content/70">No moves yet.</p>;
 
   if (layout === "strip")
     return (
-      <Box
+      <div
         ref={ref}
         role="list"
         aria-label="Moves"
-        sx={{
-          display: "flex",
-          gap: 1.5,
-          overflowX: "auto",
-          whiteSpace: "nowrap",
-          py: 1,
-          scrollbarWidth: "thin",
-        }}
+        className="flex gap-3 overflow-x-auto py-2 text-sm whitespace-nowrap"
       >
         {rows.map((row) => (
-          <Box
-            role="listitem"
-            key={row.number}
-            sx={{ flex: "none", typography: "body2" }}
-          >
-            <Box component="span" color="text.secondary" sx={{ mr: 0.5 }}>
-              {row.number}.
-            </Box>
+          <div role="listitem" key={row.number} className="flex-none">
+            <span className="mr-1 text-base-content/70">{row.number}.</span>
             {cell(row.white)}
             {cell(row.black)}
-          </Box>
+          </div>
         ))}
-      </Box>
+      </div>
     );
 
   return (
-    <Box
+    <div
       ref={ref}
       role="table"
       aria-label="Moves"
-      sx={{ maxHeight: 320, overflowY: "auto", typography: "body2" }}
+      className="max-h-80 overflow-y-auto text-sm"
     >
       {rows.map((row) => (
-        <Box
+        <div
           role="row"
           key={row.number}
-          sx={{
-            display: "grid",
-            gridTemplateColumns: "2.5rem 1fr 1fr",
-            alignItems: "center",
-            py: 0.25,
-          }}
+          className="grid grid-cols-[2.5rem_1fr_1fr] items-center py-0.5"
         >
-          <Box role="cell" color="text.secondary">
+          <div role="cell" className="text-base-content/70">
             {row.number}.
-          </Box>
-          <Box role="cell">{cell(row.white)}</Box>
-          <Box role="cell">{cell(row.black)}</Box>
-        </Box>
+          </div>
+          <div role="cell">{cell(row.white)}</div>
+          <div role="cell">{cell(row.black)}</div>
+        </div>
       ))}
-    </Box>
+    </div>
   );
 }

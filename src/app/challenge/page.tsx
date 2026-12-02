@@ -1,3 +1,6 @@
+"use client";
+
+import Panel from "@/components/Panel";
 import { PageTitle } from "@/components/pageTitle";
 import { BRAND_NAME } from "@/constants";
 import { useLiveConnection } from "@/hooks/useLiveConnection";
@@ -15,17 +18,8 @@ import {
 import { shareOrCopy } from "@/lib/share";
 import { describeTimeControl } from "@/lib/timeControls";
 import ConnectionNote from "@/sections/lobby/connectionNote";
-import {
-  Alert,
-  Box,
-  Button,
-  Paper,
-  Skeleton,
-  Stack,
-  Typography,
-} from "@mui/material";
 import NextLink from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "@/hooks/useRouter";
 import { ReactNode, useEffect, useState } from "react";
 
 const SLOW_MS = 2500;
@@ -119,32 +113,29 @@ export default function ChallengePage() {
         });
   const open = info && info !== "not_found" ? info : null;
 
+  const waking = (
+    <div role="status" className="alert alert-soft alert-info mb-2">
+      Waking the server. The free host sleeps when idle and can take up to a
+      minute to start.
+    </div>
+  );
+
   return (
-    <Box sx={{ maxWidth: 560, mx: "auto", py: { xs: 1, sm: 4 } }}>
+    <div className="mx-auto max-w-lg sm:py-6">
       <PageTitle title={`${BRAND_NAME} invite`} />
 
       {loadFailed && (
-        <Alert severity="error" sx={{ mb: 2 }}>
+        <div role="alert" className="alert alert-soft alert-error mb-4">
           Could not load this invite. Try again in a moment.
-        </Alert>
+        </div>
       )}
 
       {screen === "loading" && !loadFailed && (
-        <Box aria-busy="true">
-          {slow && (
-            <Alert
-              severity="info"
-              variant="outlined"
-              role="status"
-              sx={{ mb: 2 }}
-            >
-              Waking the server. The free host sleeps when idle and can take up
-              to a minute to start.
-            </Alert>
-          )}
-          <Skeleton height={64} />
-          <Skeleton height={140} />
-        </Box>
+        <div aria-busy="true" className="flex flex-col gap-2">
+          {slow && waking}
+          <div className="skeleton h-16 w-full" />
+          <div className="skeleton h-36 w-full" />
+        </div>
       )}
 
       {screen === "not_found" && (
@@ -169,9 +160,10 @@ export default function ChallengePage() {
       {open && screen === "own" && (
         <Message title="This is your own invite">
           Share this link with a friend. The game starts when they accept.
-          <Stack direction="row" gap={1} sx={{ mt: 2 }}>
-            <Button
-              variant="contained"
+          <div className="mt-4 flex justify-center gap-2">
+            <button
+              type="button"
+              className="btn btn-primary"
               onClick={async () =>
                 setCopied(
                   (await shareOrCopy(
@@ -182,11 +174,11 @@ export default function ChallengePage() {
               }
             >
               {copied ? "Copied" : "Share link"}
-            </Button>
-            <Button component={NextLink} href="/lobby" variant="text">
+            </button>
+            <NextLink href="/lobby" className="btn btn-ghost">
               Back to the Lobby
-            </Button>
-          </Stack>
+            </NextLink>
+          </div>
         </Message>
       )}
 
@@ -194,108 +186,89 @@ export default function ChallengePage() {
         (screen === "sign_in" ||
           screen === "needs_account" ||
           screen === "accept") && (
-          <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-            <Typography variant="h1" sx={{ mb: 0.5 }}>
+          <Panel enter highlight className="text-center sm:p-8">
+            <h1 className="mb-1 text-2xl font-extrabold sm:text-3xl">
               {inviteHeadline(open)}
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 2.5 }}>
+            </h1>
+            <p className="mb-5 text-base-content/70">
               {describeTimeControl(open.timeControl)} per side.{" "}
               {open.rated
                 ? "Rated: the result changes both players' ratings."
                 : "Casual: no rating changes."}
-            </Typography>
+            </p>
 
             {error && (
-              <Alert severity="error" sx={{ mb: 2 }}>
+              <div role="alert" className="alert alert-soft alert-error mb-4">
                 {error}
-              </Alert>
+              </div>
             )}
 
             {screen === "accept" && (
-              <Stack gap={1.5}>
+              <div className="flex flex-col gap-3">
                 <ConnectionNote status={status} />
-                <Button
-                  variant="contained"
-                  size="large"
+                <button
+                  type="button"
+                  className="btn btn-primary btn-lg"
                   onClick={accept}
                   disabled={status !== "connected" || accepting}
                 >
                   {accepting ? "Starting the game…" : "Accept"}
-                </Button>
-              </Stack>
+                </button>
+              </div>
             )}
 
             {screen === "sign_in" && (
               <>
-                <Typography sx={{ mb: 1.5 }}>
+                <p className="mb-3">
                   {open.rated
                     ? "A rated game needs an account. Log in or register, then accept."
                     : "Log in or register, or play as a Guest, then accept."}
-                </Typography>
-                <Stack direction={{ xs: "column", sm: "row" }} gap={1.5}>
-                  <Button
-                    component={NextLink}
-                    href={loginHref}
-                    variant="contained"
-                    size="large"
-                  >
+                </p>
+                <div className="flex flex-col justify-center gap-3 sm:flex-row">
+                  <NextLink href={loginHref} className="btn btn-primary btn-lg">
                     Log in or register
-                  </Button>
+                  </NextLink>
                   {!open.rated && (
-                    <Button
-                      variant="outlined"
-                      size="large"
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-lg"
                       onClick={continueAsGuest}
                       disabled={guestBusy}
                     >
                       Play as Guest
-                    </Button>
+                    </button>
                   )}
-                </Stack>
+                </div>
               </>
             )}
 
             {screen === "needs_account" && (
               <>
-                <Typography sx={{ mb: 1.5 }}>
+                <p className="mb-3">
                   You are playing as a Guest, and a rated game needs an account.
                   Log in or register to accept it.
-                </Typography>
-                <Button
-                  component={NextLink}
-                  href={loginHref}
-                  variant="contained"
-                  size="large"
-                >
+                </p>
+                <NextLink href={loginHref} className="btn btn-primary btn-lg">
                   Log in or register
-                </Button>
+                </NextLink>
               </>
             )}
-          </Paper>
+          </Panel>
         )}
-    </Box>
+    </div>
   );
 }
 
 function Message({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-      <Typography variant="h1" sx={{ mb: 1 }}>
-        {title}
-      </Typography>
-      <Typography component="div" color="text.secondary">
-        {children}
-      </Typography>
+    <Panel enter className="text-center sm:p-8">
+      <h1 className="mb-2 text-2xl font-extrabold sm:text-3xl">{title}</h1>
+      <div className="text-base-content/70">{children}</div>
       {!title.startsWith("This is your own") && (
-        <Button
-          component={NextLink}
-          href="/lobby"
-          variant="outlined"
-          sx={{ mt: 2 }}
-        >
+        <NextLink href="/lobby" className="btn btn-outline mt-4">
           Go to the Lobby
-        </Button>
+        </NextLink>
       )}
-    </Paper>
+    </Panel>
   );
 }

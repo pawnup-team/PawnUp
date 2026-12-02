@@ -1,30 +1,21 @@
+"use client";
+
 import Board from "@/sections/analysis/board";
 import PanelHeader from "@/sections/analysis/panelHeader";
 import PanelToolBar from "@/sections/analysis/panelToolbar";
 import AnalysisTab from "@/sections/analysis/panelBody/analysisTab";
 import ClassificationTab from "@/sections/analysis/panelBody/classificationTab";
 import { boardAtom, gameAtom, gameEvalAtom } from "@/sections/analysis/states";
-import {
-  Box,
-  Divider,
-  Grid2 as Grid,
-  Tab,
-  Tabs,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import Tabs from "@/components/Tabs";
+import { MEDIA, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
-import { Icon } from "@iconify/react";
 import EngineSettingsButton from "@/sections/engineSettings/engineSettingsButton";
 import GraphTab from "@/sections/analysis/panelBody/graphTab";
-import { BRAND_NAME } from "@/constants";
-import { PageTitle } from "@/components/pageTitle";
 
 export default function GameAnalysis() {
-  const theme = useTheme();
   const [tab, setTab] = useState(0);
-  const isLgOrGreater = useMediaQuery(theme.breakpoints.up("lg"));
+  const isLgOrGreater = useMediaQuery(MEDIA.lg);
 
   const gameEval = useAtomValue(gameEvalAtom);
   const game = useAtomValue(gameAtom);
@@ -37,109 +28,44 @@ export default function GameAnalysis() {
     if (tab === 2 && !gameEval) setTab(0);
   }, [showMovesTab, gameEval, tab]);
 
-  return (
-    <Grid container gap={4} justifyContent="space-evenly" alignItems="start">
-      <PageTitle title={`${BRAND_NAME} Game Analysis`} />
+  const divider = <div className="divider mx-[5%] my-1" />;
 
+  return (
+    <div className="pu-enter flex flex-wrap items-start justify-evenly gap-8">
       <Board />
 
-      <Grid
-        container
-        justifyContent="start"
-        alignItems="center"
-        sx={{
-          backgroundColor: "background.paper",
-          borderColor: "divider",
-          borderWidth: 1,
-          borderStyle: "solid",
-          borderRadius: 3,
-        }}
-        padding={{ xs: "10px 5px 20px", sm: 2 }}
-        style={{
-          maxWidth: "1200px",
-        }}
-        rowGap={2}
-        height={{ xs: tab === 1 ? "40rem" : "auto", lg: "calc(95vh - 60px)" }}
-        display="flex"
-        flexDirection="column"
-        flexWrap="nowrap"
-        size={{
-          xs: 12,
-          lg: "grow",
-        }}
+      <div
+        className={`pu-card flex w-full max-w-[1200px] flex-col flex-nowrap items-center gap-4 px-1.5 pt-2.5 pb-5 sm:p-4 lg:h-[calc(95vh-60px)] lg:w-auto lg:grow ${
+          tab === 1 ? "h-[40rem]" : "h-auto"
+        }`}
       >
         {isLgOrGreater ? (
-          <Box width="100%">
+          <div className="w-full">
             <PanelHeader key="analysis-panel-header" />
-            <Divider sx={{ marginX: "5%", marginTop: 2.5 }} />
-          </Box>
+            {divider}
+          </div>
         ) : (
           <PanelToolBar key="review-panel-toolbar" />
         )}
 
-        {!isLgOrGreater && !gameEval && <Divider sx={{ marginX: "5%" }} />}
+        {!isLgOrGreater && !gameEval && divider}
         {!isLgOrGreater && !gameEval && (
           <PanelHeader key="analysis-panel-header" />
         )}
 
         {!isLgOrGreater && (
-          <Box
-            width="95%"
-            sx={{
-              borderBottom: 1,
-              borderColor: "divider",
-              marginX: { sm: "5%", xs: undefined },
-            }}
-          >
-            <Tabs
-              value={tab}
-              onChange={(_, newValue) => setTab(newValue)}
-              aria-label="basic tabs example"
-              variant="fullWidth"
-              sx={{ minHeight: 0 }}
-            >
-              <Tab
-                label="Analysis"
-                id="tab0"
-                icon={<Icon icon="mdi:magnify" height={15} />}
-                iconPosition="start"
-                sx={{
-                  textTransform: "none",
-                  minHeight: 15,
-                  padding: "5px 0em 12px",
-                }}
-                disableFocusRipple
-              />
-
-              <Tab
-                label="Moves"
-                id="tab1"
-                icon={<Icon icon="mdi:format-list-bulleted" height={15} />}
-                iconPosition="start"
-                sx={{
-                  textTransform: "none",
-                  minHeight: 15,
-                  display: showMovesTab ? undefined : "none",
-                  padding: "5px 0em 12px",
-                }}
-                disableFocusRipple
-              />
-
-              <Tab
-                label="Graph"
-                id="tab2"
-                icon={<Icon icon="mdi:chart-line" height={15} />}
-                iconPosition="start"
-                sx={{
-                  textTransform: "none",
-                  minHeight: 15,
-                  display: gameEval ? undefined : "none",
-                  padding: "5px 0em 12px",
-                }}
-                disableFocusRipple
-              />
-            </Tabs>
-          </Box>
+          <Tabs
+            value={tab}
+            onChange={setTab}
+            label="Analysis panels"
+            fill
+            className="w-[95%]"
+            items={[
+              { value: 0, label: "Analysis" },
+              ...(showMovesTab ? [{ value: 1, label: "Moves" }] : []),
+              ...(gameEval ? [{ value: 2, label: "Graph" }] : []),
+            ]}
+          />
         )}
 
         <GraphTab
@@ -161,21 +87,21 @@ export default function GameAnalysis() {
         />
 
         {isLgOrGreater && (
-          <Box width="100%">
-            <Divider sx={{ marginX: "5%", marginBottom: 1.5 }} />
+          <div className="w-full">
+            {divider}
             <PanelToolBar key="review-panel-toolbar" />
-          </Box>
+          </div>
         )}
 
         {!isLgOrGreater && gameEval && (
-          <Box width="100%">
-            <Divider sx={{ marginX: "5%", marginBottom: 2.5 }} />
+          <div className="w-full">
+            {divider}
             <PanelHeader key="analysis-panel-header" />
-          </Box>
+          </div>
         )}
-      </Grid>
+      </div>
 
       <EngineSettingsButton />
-    </Grid>
+    </div>
   );
 }

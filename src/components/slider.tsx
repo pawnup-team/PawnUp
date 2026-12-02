@@ -1,16 +1,5 @@
 import { Icon } from "@iconify/react";
-import {
-  ClickAwayListener,
-  Grid2 as Grid,
-  IconButton,
-  Slider as MuiSlider,
-  Popover,
-  Stack,
-  styled,
-  Typography,
-  TypographyProps,
-} from "@mui/material";
-import { MouseEvent, useState } from "react";
+import { ReactNode, useId } from "react";
 
 export interface Props {
   value: number;
@@ -18,10 +7,11 @@ export interface Props {
   min: number;
   max: number;
   label: string;
+  /** width in 12ths of the row (kept from the old grid API) */
   size?: number;
   marksFilter?: number;
   step?: number;
-  infoContent?: TypographyProps["children"];
+  infoContent?: ReactNode;
 }
 
 export default function Slider({
@@ -30,97 +20,54 @@ export default function Slider({
   label,
   value,
   setValue,
-  size,
   marksFilter,
   step = 1,
   infoContent,
 }: Props) {
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
-  const handleOpenPopover = (event: MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleClosePopover = () => {
-    setAnchorEl(null);
-  };
+  const id = useId();
+  const marks = marksFilter
+    ? Array.from({ length: max - min + 1 }, (_, i) => i + min).filter(
+        (_, i) => i % marksFilter === 0
+      )
+    : [];
 
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      size={size ?? 11}
-    >
-      <Stack direction="row" width="100%">
-        <Typography id={`input-${label}`} variant="body2">
+    <div className="w-full">
+      <div className="flex items-center gap-2 text-sm">
+        <label id={id} htmlFor={`${id}-input`}>
           {step === 1 && marksFilter ? label : `${label}: ${value}`}
-        </Typography>
-
+        </label>
         {!!infoContent && (
-          <>
-            <ClickAwayListener onClickAway={handleClosePopover}>
-              <IconButton
-                size="medium"
-                aria-owns={anchorEl ? "mouse-over-popover" : undefined}
-                aria-haspopup="true"
-                onClick={handleOpenPopover}
-                onMouseEnter={handleOpenPopover}
-                onMouseLeave={handleClosePopover}
-                sx={{ ml: 1, padding: 0 }}
-                aria-label="Help about number of threads"
-              >
-                <Icon icon="mdi:info-outline" width="1.1rem" />
-              </IconButton>
-            </ClickAwayListener>
-
-            <Popover
-              id="mouse-over-popover"
-              open={!!anchorEl}
-              anchorEl={anchorEl}
-              onClose={handleClosePopover}
-              anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-              transformOrigin={{ vertical: "top", horizontal: "center" }}
-              sx={{ pointerEvents: "none" }}
-              disableRestoreFocus
-            >
-              <Typography variant="body2" sx={{ padding: 2, maxWidth: 500 }}>
-                {infoContent}
-              </Typography>
-            </Popover>
-          </>
+          <span className="tooltip tooltip-bottom">
+            <span className="tooltip-content max-w-sm p-3 text-left text-sm">
+              {infoContent}
+            </span>
+            <Icon
+              icon="mdi:info-outline"
+              width="1.1rem"
+              aria-label="More information"
+            />
+          </span>
         )}
-      </Stack>
-
-      <CustomSlider
+      </div>
+      <input
+        id={`${id}-input`}
+        type="range"
+        className="range range-primary range-sm mt-2 w-full"
         min={min}
         max={max}
-        marks={
-          marksFilter
-            ? Array.from({ length: max - min + 1 }, (_, i) => ({
-                value: i + min,
-                label: `${i + min}`,
-              })).filter((_, i) => i % marksFilter === 0)
-            : undefined
-        }
         step={step}
-        valueLabelDisplay="off"
         value={value}
-        onChange={(_, value) => setValue(value as number)}
-        aria-labelledby={`input-${label}`}
+        aria-labelledby={id}
+        onChange={(e) => setValue(Number(e.target.value))}
       />
-    </Grid>
+      {marks.length > 0 && (
+        <div className="mt-1 flex justify-between px-1 text-xs text-base-content/70">
+          {marks.map((m) => (
+            <span key={m}>{m}</span>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
-
-const CustomSlider = styled(MuiSlider)(() => ({
-  ".MuiSlider-markLabel": {
-    fontSize: "0.8rem",
-    lineHeight: "0.8rem",
-  },
-  ".MuiSlider-thumb": {
-    width: "18px",
-    height: "18px",
-  },
-  marginBottom: "1rem",
-}));

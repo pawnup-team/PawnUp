@@ -1,3 +1,6 @@
+"use client";
+
+import Panel from "@/components/Panel";
 import { PageTitle } from "@/components/pageTitle";
 import { BRAND_NAME } from "@/constants";
 import { ApiError, fetchProfile, type Profile } from "@/lib/api";
@@ -8,19 +11,8 @@ import {
   RatingCategory,
   describeTimeControl,
 } from "@/lib/timeControls";
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Link,
-  Paper,
-  Skeleton,
-  Stack,
-  Typography,
-} from "@mui/material";
 import NextLink from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "@/hooks/useRouter";
 import { useEffect, useState } from "react";
 
 type State =
@@ -78,50 +70,43 @@ export default function ProfilePage() {
   }, [router.isReady, username]);
 
   return (
-    <Box sx={{ maxWidth: 720, mx: "auto", py: { xs: 1, sm: 3 } }}>
+    <div className="mx-auto max-w-3xl sm:py-4">
       <PageTitle title={`${username ?? "Profile"} · ${BRAND_NAME}`} />
 
       {view.state === "loading" && (
-        <Box aria-busy="true">
+        <div aria-busy="true" className="flex flex-col gap-3">
           {view.slow && (
-            <Alert
-              severity="info"
-              variant="outlined"
-              role="status"
-              sx={{ mb: 2 }}
-            >
+            <div role="status" className="alert alert-soft alert-info">
               Waking the server. The free host sleeps when idle and can take up
               to a minute to start.
-            </Alert>
+            </div>
           )}
-          <Skeleton height={56} width="50%" />
-          <Skeleton height={120} />
-          <Skeleton height={200} />
-        </Box>
+          <div className="skeleton h-14 w-1/2" />
+          <div className="skeleton h-28 w-full" />
+          <div className="skeleton h-48 w-full" />
+        </div>
       )}
 
       {view.state === "error" && (
-        <Alert severity="error">
+        <div role="alert" className="alert alert-soft alert-error">
           Could not load this profile. Try again in a moment.
-        </Alert>
+        </div>
       )}
 
       {view.state === "not_found" && (
-        <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-          <Typography variant="h1" sx={{ mb: 1 }}>
+        <Panel enter className="p-8">
+          <h1 className="mb-2 text-3xl font-extrabold">
             {username ? `No user named “${username}”` : "No user named"}
-          </Typography>
-          <Typography color="text.secondary" sx={{ mb: 2 }}>
-            Guests have no profile.
-          </Typography>
-          <Button component={NextLink} href="/leaderboard" variant="outlined">
+          </h1>
+          <p className="mb-4 text-base-content/70">Guests have no profile.</p>
+          <NextLink href="/leaderboard" className="btn btn-outline">
             See the Leaderboard
-          </Button>
-        </Paper>
+          </NextLink>
+        </Panel>
       )}
 
       {view.state === "ready" && <ProfileView profile={view.profile} />}
-    </Box>
+    </div>
   );
 }
 
@@ -129,81 +114,70 @@ function ProfileView({ profile }: { profile: Profile }) {
   const { username, joinedAt, ratings, record, recentGames } = profile;
   const byCategory = new Map(ratings.map((r) => [r.category, r]));
   return (
-    <Stack gap={3}>
-      <Box>
-        <Typography variant="h1" sx={{ overflowWrap: "anywhere" }}>
-          {username}
-        </Typography>
-        <Typography color="text.secondary">
-          Joined {dateOf(joinedAt)} · {record.wins} won, {record.losses} lost,{" "}
-          {record.draws} drawn
-        </Typography>
-      </Box>
+    <div className="flex flex-col gap-6">
+      <div className="pu-enter flex items-center gap-4 sm:gap-5">
+        <div
+          aria-hidden
+          className="grid size-16 shrink-0 place-items-center rounded-full bg-primary font-display text-3xl font-extrabold text-primary-content sm:size-20 sm:text-4xl"
+        >
+          {username[0]?.toUpperCase()}
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-3xl font-extrabold break-words sm:text-4xl">
+            {username}
+          </h1>
+          <p className="text-base-content/70">Joined {dateOf(joinedAt)}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <span className="badge badge-soft">{record.wins} won</span>
+            <span className="badge badge-soft">{record.losses} lost</span>
+            <span className="badge badge-soft">{record.draws} drawn</span>
+          </div>
+        </div>
+      </div>
 
-      <Box
-        component="section"
+      <section
         aria-label="Ratings"
-        sx={{
-          display: "grid",
-          gap: 1.5,
-          gridTemplateColumns: {
-            xs: "repeat(2, minmax(0, 1fr))",
-            sm: "repeat(4, minmax(0, 1fr))",
-          },
-        }}
+        className="pu-stagger grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
         {Object.values(RatingCategory).map((category) => {
           const rating = byCategory.get(category);
           return (
-            <Paper
-              key={category}
-              variant="outlined"
-              sx={{ p: 2, borderRadius: 3 }}
-            >
-              <Typography variant="body2" color="text.secondary">
+            <Panel key={category} highlight={!!rating} className="p-4 sm:p-4">
+              <p className="text-sm text-base-content/70">
                 {CATEGORY_LABELS[category]}
-              </Typography>
-              <Typography
-                className="tabular"
-                sx={{
-                  fontFamily: "Archivo Variable, system-ui, sans-serif",
-                  fontWeight: 800,
-                  fontSize: "1.75rem",
-                  lineHeight: 1.2,
-                }}
+              </p>
+              <p
+                className={`tabular font-display text-2xl leading-tight font-extrabold ${
+                  rating ? "text-accent" : "text-base-content/40"
+                }`}
               >
                 {rating ? formatRating(rating.rating, rating.provisional) : "—"}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
+              </p>
+              <p className="text-sm text-base-content/70">
                 {rating
                   ? `${rating.gamesCount} rated ${rating.gamesCount === 1 ? "game" : "games"}`
                   : "Unrated"}
-              </Typography>
-            </Paper>
+              </p>
+            </Panel>
           );
         })}
-      </Box>
+      </section>
 
-      <Box component="section" aria-labelledby="recent-games">
-        <Typography id="recent-games" variant="h2" sx={{ mb: 1.5 }}>
+      <section aria-labelledby="recent-games">
+        <h2 id="recent-games" className="mb-3 text-xl font-bold">
           Recent games
-        </Typography>
+        </h2>
         {recentGames.length === 0 ? (
-          <Typography color="text.secondary">No finished games yet.</Typography>
+          <p className="text-base-content/70">No finished games yet.</p>
         ) : (
-          <Paper
-            variant="outlined"
-            sx={{ borderRadius: 3, overflow: "hidden" }}
-          >
-            <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-              {recentGames.map((game) => (
-                <GameRow key={game.gameId} game={game} />
-              ))}
-            </Box>
-          </Paper>
+          <ul className="pu-stagger flex flex-col gap-2">
+            {recentGames.map((game) => (
+              <GameRow key={game.gameId} game={game} />
+            ))}
+          </ul>
         )}
-      </Box>
-    </Stack>
+      </section>
+    </div>
   );
 }
 
@@ -220,65 +194,34 @@ function GameRow({ game }: { game: Profile["recentGames"][number] }) {
     { white: "White", black: "Black" }
   );
   return (
-    <Box
-      component="li"
-      sx={{
-        borderTop: 1,
-        borderColor: "divider",
-        "&:first-of-type": { borderTop: 0 },
-      }}
-    >
-      <Link
-        component={NextLink}
+    <li>
+      <NextLink
         href={`/analysis?liveGameId=${encodeURIComponent(game.gameId)}${
           game.color === "b" ? "&orientation=black" : ""
         }`}
-        underline="none"
-        color="inherit"
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "3.5rem minmax(0, 1fr) auto",
-          alignItems: "center",
-          columnGap: 1.5,
-          px: 2,
-          py: 1.5,
-          "&:hover": { bgcolor: "action.hover" },
-        }}
+        className="pu-row grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3"
       >
-        <Typography
-          sx={{
-            fontWeight: 700,
-            color: won ? "primary.main" : "text.primary",
-          }}
-        >
+        <span className={`font-bold ${won ? "text-accent" : ""}`}>
           {outcome}
-        </Typography>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography noWrap sx={{ fontWeight: 600 }}>
-            vs {game.opponent}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-semibold">vs {game.opponent}</p>
+          <p className="text-sm text-base-content/70">
             {game.timeControl} ({describeTimeControl(game.timeControl)}) · {how}{" "}
             · {dateOf(game.finishedAt)}
-          </Typography>
-        </Box>
-        <Stack alignItems="flex-end" gap={0.25}>
-          <Chip
-            size="small"
-            variant="outlined"
-            label={game.rated ? "Rated" : "Casual"}
-          />
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-0.5">
+          <span className="badge badge-outline badge-sm">
+            {game.rated ? "Rated" : "Casual"}
+          </span>
           {game.ratingBefore !== null && game.ratingAfter !== null && (
-            <Typography
-              className="tabular"
-              variant="body2"
-              color="text.secondary"
-            >
+            <span className="tabular text-sm text-base-content/70">
               {formatDelta(game.ratingBefore, game.ratingAfter)}
-            </Typography>
+            </span>
           )}
-        </Stack>
-      </Link>
-    </Box>
+        </div>
+      </NextLink>
+    </li>
   );
 }

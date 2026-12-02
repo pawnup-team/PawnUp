@@ -1,20 +1,16 @@
 import { Icon } from "@iconify/react";
-import { Chip, Tooltip } from "@mui/material";
 
-interface Props {
+export default function TimeControlChip({
+  timeControl,
+}: {
   timeControl?: string;
-}
-
-export default function TimeControlChip({ timeControl }: Props) {
+}) {
   if (!timeControl) return null;
 
   return (
-    <Tooltip title="Time Control">
-      <Chip
-        icon={<Icon icon="material-symbols:timer-outline" />}
-        label={timeControl}
-        size="small"
-      />
-    </Tooltip>
+    <span className="badge badge-soft tooltip" data-tip="Time Control">
+      <Icon icon="material-symbols:timer-outline" />
+      {timeControl}
+    </span>
   );
 }

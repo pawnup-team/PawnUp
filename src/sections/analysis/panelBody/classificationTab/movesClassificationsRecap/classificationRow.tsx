@@ -1,5 +1,4 @@
 import { Color, MoveClassification } from "@/types/enums";
-import { Grid2 as Grid, Typography } from "@mui/material";
 import { useAtomValue } from "jotai";
 import { boardAtom, gameAtom, gameEvalAtom } from "../../../states";
 import { useMemo } from "react";
@@ -69,61 +68,39 @@ export default function ClassificationRow({ classification }: Props) {
   };
 
   return (
-    <Grid
-      container
-      justifyContent="space-evenly"
-      alignItems="center"
-      wrap="nowrap"
-      color={CLASSIFICATION_COLORS[classification]}
-      size={12}
+    <div
+      className="flex w-full flex-nowrap items-center justify-evenly"
+      style={{ color: CLASSIFICATION_COLORS[classification] }}
     >
-      <Grid
-        container
-        justifyContent="center"
-        alignItems="center"
-        width={"3rem"}
+      <div
+        className="flex w-12 items-center justify-center text-[0.9rem]"
         style={{ cursor: whiteNb ? "pointer" : "default" }}
         onClick={() => handleClick(Color.White)}
-        fontSize="0.9rem"
       >
         {whiteNb}
-      </Grid>
+      </div>
 
-      <Grid
-        container
-        justifyContent="start"
-        alignItems="center"
-        width={"7rem"}
-        gap={1}
-        wrap="nowrap"
-      >
+      <div className="flex w-28 flex-nowrap items-center gap-2">
         <Image
           src={`/icons/${classification}.png`}
           alt="move-icon"
           width={18}
           height={18}
-          style={{
-            maxWidth: "3.5vw",
-            maxHeight: "3.5vw",
-          }}
+          style={{ maxWidth: "3.5vw", maxHeight: "3.5vw" }}
         />
 
-        <Typography align="center" fontSize="0.9rem">
+        <span className="text-center text-[0.9rem]">
           {capitalize(classification)}
-        </Typography>
-      </Grid>
+        </span>
+      </div>
 
-      <Grid
-        container
-        justifyContent="center"
-        alignItems="center"
-        width={"3rem"}
+      <div
+        className="flex w-12 items-center justify-center text-[0.9rem]"
         style={{ cursor: blackNb ? "pointer" : "default" }}
         onClick={() => handleClick(Color.Black)}
-        fontSize="0.9rem"
       >
         {blackNb}
-      </Grid>
-    </Grid>
+      </div>
+    </div>
   );
 }

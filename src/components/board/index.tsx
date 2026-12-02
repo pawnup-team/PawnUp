@@ -2,7 +2,6 @@ import { useChessActions } from "@/hooks/useChessActions";
 import { Color } from "@/types/enums";
 import { CurrentPosition } from "@/types/eval";
 import { Player } from "@/types/game";
-import { Grid2 as Grid } from "@mui/material";
 import { Chess } from "chess.js";
 import { PrimitiveAtom, atom, useAtomValue } from "jotai";
 import { useCallback, useRef } from "react";
@@ -57,12 +56,9 @@ export default function Board({
   );
 
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      wrap="nowrap"
-      width={boardSize}
+    <div
+      className="flex items-center justify-center"
+      style={{ width: boardSize }}
     >
       {showEvaluationBar && (
         <EvaluationBar
@@ -72,13 +68,10 @@ export default function Board({
         />
       )}
 
-      <Grid
-        container
-        rowGap={1.5}
-        justifyContent="center"
-        alignItems="center"
-        paddingLeft={{ xs: 0.5, sm: showEvaluationBar ? 2 : 0 }}
-        size="grow"
+      <div
+        className={`flex min-w-0 grow flex-col items-center justify-center gap-3 pl-1 ${
+          showEvaluationBar ? "sm:pl-4" : "sm:pl-0"
+        }`}
       >
         <PlayerHeader
           color={boardOrientation === Color.White ? Color.Black : Color.White}
@@ -86,13 +79,7 @@ export default function Board({
           player={boardOrientation === Color.White ? blackPlayer : whitePlayer}
         />
 
-        <Grid
-          container
-          justifyContent="center"
-          alignItems="center"
-          ref={boardRef}
-          size={12}
-        >
+        <div ref={boardRef} className="flex w-full items-center justify-center">
           <ControlledBoard
             id={boardId}
             fen={game.fen()}
@@ -104,14 +91,14 @@ export default function Board({
             showBestMoveArrow={showBestMoveArrow}
             showPlayerMoveIconAtom={showPlayerMoveIconAtom}
           />
-        </Grid>
+        </div>
 
         <PlayerHeader
           color={boardOrientation}
           gameAtom={gameAtom}
           player={boardOrientation === Color.White ? whitePlayer : blackPlayer}
         />
-      </Grid>
-    </Grid>
+      </div>
+    </div>
   );
 }

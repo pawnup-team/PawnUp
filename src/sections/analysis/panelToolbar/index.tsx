@@ -1,4 +1,4 @@
-import { Stack, useMediaQuery } from "@mui/material";
+import { MEDIA, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useAtomValue } from "jotai";
 import { boardAtom } from "../states";
 import { useChessActions } from "@/hooks/useChessActions";
@@ -34,17 +34,11 @@ export default function PanelToolBar() {
     };
   }, [undoBoardMove, boardHistory, resetBoard, board]);
 
-  const isSmOrGreater = useMediaQuery((theme) => theme.breakpoints.up("sm"));
+  const isSmOrGreater = useMediaQuery(MEDIA.sm);
 
   return (
     <>
-      <Stack
-        direction="row"
-        justifyContent={{ xs: "space-around", md: "center" }}
-        alignItems="center"
-        gap={{ xs: undefined, md: 3 }}
-        width="100%"
-      >
+      <div className="flex w-full items-center justify-around md:justify-center md:gap-6">
         {isSmOrGreater && <FlipBoardButton />}
 
         <ToolbarButton
@@ -72,19 +66,14 @@ export default function PanelToolBar() {
             <SaveButton />
           </>
         )}
-      </Stack>
+      </div>
 
       {!isSmOrGreater && (
-        <Stack
-          direction="row"
-          justifyContent="space-around"
-          alignItems="center"
-          width="100%"
-        >
+        <div className="flex w-full items-center justify-around">
           <FlipBoardButton />
           <CopyPgnButton />
           <SaveButton />
-        </Stack>
+        </div>
       )}
     </>
   );

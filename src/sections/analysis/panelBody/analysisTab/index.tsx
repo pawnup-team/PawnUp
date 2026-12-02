@@ -1,9 +1,4 @@
-import {
-  Grid2 as Grid,
-  Grid2Props as GridProps,
-  Stack,
-  Typography,
-} from "@mui/material";
+import type { HTMLAttributes } from "react";
 import { useAtomValue } from "jotai";
 import { boardAtom, gameAtom, gameEvalAtom } from "../../states";
 import PlayersMetric from "./playersMetric";
@@ -11,7 +6,7 @@ import MoveInfo from "./moveInfo";
 import Opening from "./opening";
 import EngineLines from "./engineLines";
 
-export default function AnalysisTab(props: GridProps) {
+export default function AnalysisTab(props: HTMLAttributes<HTMLDivElement>) {
   const gameEval = useAtomValue(gameEvalAtom);
   const game = useAtomValue(gameAtom);
   const board = useAtomValue(boardAtom);
@@ -26,23 +21,16 @@ export default function AnalysisTab(props: GridProps) {
       boardHistory.join() === gameHistory.join());
 
   return (
-    <Grid
-      container
-      size={12}
-      justifyContent={{ xs: "center", lg: gameEval ? "start" : "center" }}
-      alignItems="center"
-      flexWrap={{ lg: gameEval ? "nowrap" : undefined }}
-      gap={2}
-      marginY={{ lg: gameEval ? 1 : undefined }}
-      paddingX={{ xs: 0, lg: "calc(4% - 2rem)" }}
+    <div
       {...props}
-      sx={props.hidden ? { display: "none" } : props.sx}
+      className={`w-full flex-wrap items-center gap-4 lg:px-[calc(4%-2rem)] ${
+        gameEval ? "lg:my-2 lg:flex-nowrap lg:justify-start" : ""
+      } justify-center ${props.hidden ? "hidden" : "flex"}`}
     >
-      <Stack
-        justifyContent="center"
-        alignItems="center"
-        rowGap={1}
-        minWidth={gameEval ? "min(25rem, 95vw)" : undefined}
+      <div
+        className={`flex flex-col items-center justify-center gap-y-2 ${
+          gameEval ? "min-w-[min(25rem,95vw)]" : ""
+        }`}
       >
         {gameEval && (
           <PlayersMetric
@@ -65,13 +53,11 @@ export default function AnalysisTab(props: GridProps) {
         <Opening />
 
         {isGameOver && (
-          <Typography align="center" fontSize="0.9rem" noWrap>
-            Game is over
-          </Typography>
+          <p className="truncate text-center text-[0.9rem]">Game is over</p>
         )}
-      </Stack>
+      </div>
 
-      <EngineLines size={{ lg: gameEval ? undefined : 12 }} />
-    </Grid>
+      <EngineLines fill={!gameEval} />
+    </div>
   );
 }

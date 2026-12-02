@@ -1,5 +1,4 @@
 import { MoveClassification } from "@/types/enums";
-import { Grid2 as Grid } from "@mui/material";
 import Image from "next/image";
 import { useAtomValue } from "jotai";
 import { boardAtom, currentPositionAtom, gameAtom } from "../../../states";
@@ -48,26 +47,12 @@ export default function MoveItem({
   };
 
   return (
-    <Grid
-      container
-      justifyContent="center"
-      alignItems="center"
-      gap={1}
-      width="5rem"
-      wrap="nowrap"
-      onClick={handleClick}
-      paddingY={0.5}
-      sx={(theme) => ({
-        cursor: isCurrentMove ? undefined : "pointer",
-        backgroundColor: isCurrentMove
-          ? theme.palette.secondary.main
-          : undefined,
-        border: isCurrentMove
-          ? `1px solid ${theme.palette.divider}`
-          : undefined,
-        borderRadius: 1,
-      })}
+    <div
       id={`move-${moveIdx}`}
+      onClick={handleClick}
+      className={`flex w-20 flex-nowrap items-center justify-center gap-2 rounded-field py-1 ${
+        isCurrentMove ? "bg-base-200 ring-1 ring-base-300" : "cursor-pointer"
+      }`}
     >
       {color && (
         <Image
@@ -75,19 +60,12 @@ export default function MoveItem({
           alt="move-icon"
           width={14}
           height={14}
-          style={{
-            maxWidth: "3.5vw",
-            maxHeight: "3.5vw",
-          }}
+          style={{ maxWidth: "3.5vw", maxHeight: "3.5vw" }}
         />
       )}
 
-      <PrettyMoveSan
-        san={san}
-        color={moveColor}
-        typographyProps={{ fontSize: "0.9rem" }}
-      />
-    </Grid>
+      <PrettyMoveSan className="text-[0.9rem]" san={san} color={moveColor} />
+    </div>
   );
 }
 

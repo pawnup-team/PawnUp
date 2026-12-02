@@ -1,5 +1,7 @@
-import { PageTitle } from "@/components/pageTitle";
-import { BRAND_NAME } from "@/constants";
+"use client";
+
+import Panel from "@/components/Panel";
+import PageHeader from "@/components/PageHeader";
 import { useLiveConnection } from "@/hooks/useLiveConnection";
 import { useNow } from "@/hooks/useNow";
 import { useSession } from "@/hooks/useSession";
@@ -13,47 +15,9 @@ import {
 } from "@/sections/lobby/seekErrors";
 import SeekingCard from "@/sections/lobby/seekingCard";
 import TimeControlGrid from "@/sections/lobby/timeControlGrid";
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Paper,
-  Stack,
-  Theme,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from "@mui/material";
 import NextLink from "next/link";
-import { useRouter } from "next/router";
+import { useNav } from "@/hooks/useRouter";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-// Three states that must not look alike: selected (accent edge), available but not selected
-// (full-strength text, solid edge) and unavailable to a Guest (dimmed text, dashed edge).
-const gameTypeButtonSx = {
-  color: "text.primary",
-  borderStyle: "solid",
-  "&:hover": { bgcolor: "action.hover" },
-  "&.Mui-selected": {
-    color: "text.primary",
-    bgcolor: "secondary.main",
-    borderColor: "primary.main",
-    boxShadow: (theme: Theme) => `inset 0 -3px 0 ${theme.palette.primary.main}`,
-    "&:hover": { bgcolor: "secondary.main" },
-  },
-  "&.Mui-disabled": {
-    color: "text.disabled",
-    borderStyle: "dashed",
-    bgcolor: "transparent",
-  },
-  // while a Seek waits the whole group is disabled, but the chosen type must stay readable
-  "&.Mui-disabled.Mui-selected": {
-    color: "text.primary",
-    borderStyle: "solid",
-    bgcolor: "secondary.main",
-  },
-};
 
 interface WantedSeek {
   timeControl: LobbyTimeControl;
@@ -68,7 +32,7 @@ interface WantedSeek {
 export default function Lobby() {
   const { connection, status, session, ready } = useLiveConnection();
   const { signIn } = useSession();
-  const router = useRouter();
+  const router = useNav();
   const [rated, setRated] = useState(false);
   const [queued, setQueued] = useState<(WantedSeek & { since: number }) | null>(
     null
@@ -177,144 +141,102 @@ export default function Lobby() {
 
   if (!ready) return null;
 
-  return (
-    <Box sx={{ maxWidth: 720, mx: "auto", py: { xs: 1, sm: 3 } }}>
-      <PageTitle title={`${BRAND_NAME} Lobby`} />
-
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        gap={2}
-        sx={{ mb: 3 }}
-      >
-        <Typography variant="h1">Lobby</Typography>
-        {session && (
-          <Chip
-            variant="outlined"
-            label={
-              isGuest
-                ? "Playing as Guest"
-                : `Signed in as ${session.participant.username}`
-            }
-          />
+  const cta = (
+    <Panel
+      enter
+      highlight
+      className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:p-6"
+    >
+      <div className="flex-1">
+        <h2 className="text-xl font-bold">Sign in to pick a game</h2>
+        <p className="mt-1 text-base-content/70">
+          Guests play casual games straight away. Register for rated games, a
+          rating and a spot on the leaderboard.
+        </p>
+        {error && (
+          <div role="alert" className="alert alert-soft alert-error mt-3">
+            {error}
+          </div>
         )}
-      </Stack>
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={continueAsGuest}
+          disabled={guestBusy}
+        >
+          Play as Guest
+        </button>
+        <NextLink href="/login" className="btn btn-outline">
+          Log in or register
+        </NextLink>
+      </div>
+    </Panel>
+  );
+
+  return (
+    <div className="pu-enter mx-auto max-w-3xl sm:py-4">
+      <PageHeader
+        title="Lobby"
+        subtitle="Pick a time control and we find you an opponent."
+      >
+        {session && (
+          <span className="badge badge-outline badge-lg">
+            {isGuest
+              ? "Playing as Guest"
+              : `Signed in as ${session.participant.username}`}
+          </span>
+        )}
+      </PageHeader>
 
       {!session ? (
-        <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}>
-          <Typography variant="h2" sx={{ mb: 1 }}>
-            Sign in to play online
-          </Typography>
-          <Typography color="text.secondary" sx={{ mb: 2.5 }}>
-            Log in or register, or continue as a Guest. Guests play casual
-            games.
-          </Typography>
-          {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
-            </Alert>
-          )}
-          <Stack direction={{ xs: "column", sm: "row" }} gap={1.5}>
-            <Button
-              component={NextLink}
-              href="/login"
-              variant="contained"
-              size="large"
-            >
-              Log in or register
-            </Button>
-            <Button
-              variant="outlined"
-              size="large"
-              onClick={continueAsGuest}
-              disabled={guestBusy}
-            >
-              Play as Guest
-            </Button>
-          </Stack>
-        </Paper>
+        <>
+          {cta}
+          {/* a look at what is on offer: the real list, switched off until you sign in */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none opacity-60 select-none"
+          >
+            <TimeControlGrid selected={null} disabled onChoose={() => {}} />
+          </div>
+        </>
       ) : (
-        <Stack gap={3}>
-          {activeGameId && (
-            <Paper
-              variant="outlined"
-              sx={{
-                p: 2.5,
-                borderRadius: 3,
-                borderColor: "primary.main",
-                display: "flex",
-                flexDirection: { xs: "column", sm: "row" },
-                alignItems: { xs: "stretch", sm: "center" },
-                justifyContent: "space-between",
-                gap: 2,
-              }}
-            >
-              <Typography variant="h2" component="p">
-                Your game is still running. Go back now, or you&apos;ll lose it
-                by abandonment.
-              </Typography>
-              <Button
-                component={NextLink}
-                href={`/game?id=${encodeURIComponent(activeGameId)}`}
-                variant="contained"
-                size="large"
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4 empty:hidden">
+            {activeGameId && (
+              <Panel
+                highlight
+                className="flex flex-col items-center gap-4 text-center"
               >
-                Return to your game
-              </Button>
-            </Paper>
-          )}
+                <p className="text-lg font-bold">
+                  Your game is still running. Go back now, or you&apos;ll lose
+                  it by abandonment.
+                </p>
+                <NextLink
+                  href={`/game?id=${encodeURIComponent(activeGameId)}`}
+                  className="btn btn-primary btn-lg"
+                >
+                  Return to your game
+                </NextLink>
+              </Panel>
+            )}
 
-          <ConnectionNote status={status} />
-          {error && (
-            <Alert severity="error" onClose={() => setError(null)}>
-              {error}
-            </Alert>
-          )}
-
-          <PlayAFriend
-            connection={connection}
-            connected={connected}
-            isGuest={isGuest}
-          />
-
-          <Box>
-            <ToggleButtonGroup
-              exclusive
-              fullWidth
-              value={effectiveRated ? "rated" : "casual"}
-              onChange={(_, value: "rated" | "casual" | null) =>
-                value && setRated(value === "rated")
-              }
-              disabled={seeking !== null}
-              aria-label="Rated or Casual"
-              sx={{ maxWidth: 360 }}
-            >
-              <ToggleButton value="casual" sx={gameTypeButtonSx}>
-                Casual
-              </ToggleButton>
-              <ToggleButton
-                value="rated"
-                disabled={isGuest}
-                aria-describedby="rated-note"
-                sx={gameTypeButtonSx}
-              >
-                Rated
-              </ToggleButton>
-            </ToggleButtonGroup>
-            <Typography
-              id="rated-note"
-              variant="body2"
-              color="text.secondary"
-              sx={{ mt: 1 }}
-            >
-              {isGuest
-                ? "Rated games need an account. As a Guest you play casual games."
-                : effectiveRated
-                  ? "Rated games change both players' ratings."
-                  : "Casual games never change a rating."}
-            </Typography>
-          </Box>
+            <ConnectionNote status={status} />
+            {error && (
+              <div role="alert" className="alert alert-soft alert-error">
+                <span className="flex-1">{error}</span>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs"
+                  aria-label="Dismiss"
+                  onClick={() => setError(null)}
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+          </div>
 
           {seeking && (
             <SeekingCard
@@ -330,14 +252,57 @@ export default function Lobby() {
             />
           )}
 
+          <div>
+            <div
+              role="group"
+              aria-label="Rated or Casual"
+              className="join w-full max-w-sm"
+            >
+              {(["casual", "rated"] as const).map((kind) => {
+                const on = (effectiveRated ? "rated" : "casual") === kind;
+                const unavailable = kind === "rated" && isGuest;
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    aria-pressed={on}
+                    aria-describedby={
+                      kind === "rated" ? "rated-note" : undefined
+                    }
+                    disabled={seeking !== null || unavailable}
+                    onClick={() => setRated(kind === "rated")}
+                    className={`btn join-item flex-1 ${
+                      on ? "btn-primary" : "btn-outline"
+                    } ${unavailable ? "border-dashed" : ""}`}
+                  >
+                    {kind === "casual" ? "Casual" : "Rated"}
+                  </button>
+                );
+              })}
+            </div>
+            <p id="rated-note" className="mt-2 text-sm text-base-content/70">
+              {isGuest
+                ? "Rated games need an account. As a Guest you play casual games."
+                : effectiveRated
+                  ? "Rated games change both players' ratings."
+                  : "Casual games never change a rating."}
+            </p>
+          </div>
+
           <TimeControlGrid
             selected={seeking?.timeControl ?? null}
             disabled={seeking !== null || !connected}
             onChoose={choose}
             ratings={ratings}
           />
-        </Stack>
+
+          <PlayAFriend
+            connection={connection}
+            connected={connected}
+            isGuest={isGuest}
+          />
+        </div>
       )}
-    </Box>
+    </div>
   );
 }

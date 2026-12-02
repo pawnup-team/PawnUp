@@ -2,7 +2,6 @@ import { SquareNotation } from "@/components/board/notation";
 import { Color } from "@/types/enums";
 import { getCustomPieces } from "@/components/board/pieces";
 import { pieceSetAtom, useBoardScheme } from "@/components/board/states";
-import { Box, Typography } from "@mui/material";
 import { Chess, Square } from "chess.js";
 import { useAtomValue } from "jotai";
 import { forwardRef, useEffect, useMemo, useState } from "react";
@@ -119,20 +118,14 @@ export default function HeroBoard() {
   );
 
   return (
-    <Box sx={{ width: "100%", maxWidth: 560, mx: "auto" }}>
-      <Box
+    <div className="mx-auto w-full max-w-[600px]">
+      <div
         role="img"
         data-ply={ply}
         data-settled={settled}
         aria-label="A chessboard replaying Morphy's Opera Game, which ends in checkmate."
-        sx={(theme) => ({
-          borderRadius: "6px",
-          overflow: "hidden",
-          boxShadow: theme.shadows[2],
-          border: 1,
-          borderColor: "divider",
-          pointerEvents: "none",
-        })}
+        // a quiet frame: the board inside stays flat and untinted
+        className="pu-card pointer-events-none p-1.5 [&>div]:overflow-hidden [&>div]:rounded-lg"
       >
         <Chessboard
           id="landing-hero"
@@ -145,16 +138,12 @@ export default function HeroBoard() {
           customSquareStyles={lastMoveStyles}
           customSquare={HeroSquare}
           showBoardNotation={false}
-          customBoardStyle={{ borderRadius: 0 }}
+          customBoardStyle={{ borderRadius: 8 }}
         />
-      </Box>
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{ display: "block", mt: 1.5 }}
-      >
+      </div>
+      <p className="mt-3 text-xs text-base-content/70">
         Morphy&apos;s Opera Game, Paris 1858
-      </Typography>
-    </Box>
+      </p>
+    </div>
   );
 }

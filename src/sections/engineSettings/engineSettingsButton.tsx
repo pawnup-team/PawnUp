@@ -1,4 +1,3 @@
-import { Fab } from "@mui/material";
 import { useState } from "react";
 import EngineSettingsDialog from "./engineSettingsDialog";
 import { Icon } from "@iconify/react";
@@ -8,21 +7,15 @@ export default function EngineSettingsButton() {
 
   return (
     <>
-      <Fab
+      <button
+        type="button"
         title="Engine settings"
-        color="secondary"
-        size="small"
-        sx={{
-          top: "auto",
-          right: 16,
-          bottom: 16,
-          left: "auto",
-          position: "fixed",
-        }}
+        aria-label="Engine settings"
+        className="btn btn-circle btn-secondary fixed right-4 bottom-4 z-20 shadow"
         onClick={() => setOpenDialog(true)}
       >
         <Icon icon="mdi:settings" height={20} />
-      </Fab>
+      </button>
 
       <EngineSettingsDialog
         open={openDialog}

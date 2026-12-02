@@ -1,5 +1,4 @@
 import type { ConnectionStatus } from "@/lib/live/connection";
-import { Alert } from "@mui/material";
 
 const NOTES: Partial<Record<ConnectionStatus, string>> = {
   idle: "Connecting to the server…",
@@ -19,8 +18,8 @@ export default function ConnectionNote({
   const note = NOTES[status];
   if (!note) return null;
   return (
-    <Alert severity="info" variant="outlined" role="status">
+    <div role="status" className="alert alert-soft alert-info text-left">
       {note}
-    </Alert>
+    </div>
   );
 }
