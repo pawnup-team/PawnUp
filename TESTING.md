@@ -17,7 +17,8 @@ Each of the five rules of [DESIGN.md](DESIGN.md), the tests that pin it down, an
 ## Known gaps
 
 - The browser end-to-end runs (pairing, Clocks on two screens, Reconnection, Challenges, the production smoke tests) are Playwright scripts kept outside the repository. Their results are in our working notes, not in CI.
-- The React components have no component tests: the frontend tests cover the pure modules (reducer, Clock display, contract, Ratings, Challenge links), not rendering.
+- The React components have no component tests: the frontend tests cover the pure modules (reducer, Clock display, contract, Ratings, Challenge links), not rendering. That includes the daisyUI/Tailwind interface, the landing page and the Computer page layout, which we checked by hand and with headless-browser screenshots.
+- The search and sharing output (titles, canonical links, `noindex`, share images, sitemap) is checked by reading the built `out/` folder, not by a test in CI.
 - The Engine and Analysis code inherited from Chesskit is tested only where we changed it.
 - Password reset is team-assisted: there is no email reset, so a User who forgot their password writes to us and we run `backend/scripts/reset_password.py`.
 - A password change does not revoke tokens already issued: they are stateless JWTs, so an old token stays valid until it expires (up to 7 days).

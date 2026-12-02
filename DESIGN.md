@@ -48,7 +48,7 @@ const { playMove } = useChessActions(gameAtom);
 const result = playMove({ from: source, to: target, promotion: ... });
 ```
 
-**After:** `ControlledBoardProps` ([controlledBoard.tsx:21](src/components/board/controlledBoard.tsx#L21)) takes the Position to draw as a FEN, `fen` ([controlledBoard.tsx:24](src/components/board/controlledBoard.tsx#L24)), who may move, `canMove` ([controlledBoard.tsx:27](src/components/board/controlledBoard.tsx#L27)), and reports a Move as `onMove` ([controlledBoard.tsx:32](src/components/board/controlledBoard.tsx#L32)); it never changes the Position. Two owners use it: the Live Game page, `ControlledBoard` ([GameView.tsx:150](src/sections/game/GameView.tsx#L150)), where the server owns the Position, and `Board`, used on the Analysis page and against the Computer Opponent, `ControlledBoard` ([index.tsx:96](src/components/board/index.tsx#L96)), which wraps it around its own chess.js state.
+**After:** `ControlledBoardProps` ([controlledBoard.tsx:20](src/components/board/controlledBoard.tsx#L20)) takes the Position to draw as a FEN, `fen` ([controlledBoard.tsx:23](src/components/board/controlledBoard.tsx#L23)), who may move, `canMove` ([controlledBoard.tsx:26](src/components/board/controlledBoard.tsx#L26)), and reports a Move as `onMove` ([controlledBoard.tsx:31](src/components/board/controlledBoard.tsx#L31)); it never changes the Position. Two owners use it: the Live Game page, `ControlledBoard` ([GameView.tsx:144](src/sections/game/GameView.tsx#L144)), where the server owns the Position, and `Board`, used on the Analysis page and against the Computer Opponent, `ControlledBoard` ([index.tsx:83](src/components/board/index.tsx#L83)), which wraps it around its own chess.js state.
 
 **Why:** in a Live Game the server alone accepts or rejects a Move (R2), so a Board that applied Moves itself would show Positions the server never accepted. With the Board depending only on `onMove`, each owner decides: the Live Game sends the Move to the server as a Pending Move.
 
@@ -88,7 +88,7 @@ service = GameService(games, users, time)                     # runtime.py
 **Tools, and what for.**
 - Claude (chat): planning; writing and reviewing the prompt for each piece of work and the write-up that came back.
 - Claude Code: implementation, tests, browser end-to-end runs (Playwright) and screenshots.
-- Design skills used as checklists for the UI: unslop-ui, impeccable and hallmark.
+- Design skills used as checklists for the UI: unslop-ui, impeccable and hallmark. The later move from the Pages Router to the App Router and from MUI to Tailwind and daisyUI, the search and sharing metadata, and the landing page were also done with Claude Code; none of it touches the domain or the five rules.
 
 Most of the code was written by Claude Code under our direction. We set every task, rule and commit owner; we reviewed each piece of work through its test results, browser checks and screenshots before pushing; and each of us has read, and can explain, the code cited under their name in this document and in TESTING.md.
 

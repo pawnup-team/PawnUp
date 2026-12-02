@@ -7,7 +7,7 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 | Term | Definition | Aliases to avoid | Named in code at |
 |---|---|---|---|
 | **Game** | One chess game between two Players, from its starting Position to its Result. | match, round, session | `Game` — `src/types/game.ts:3`; `GameRecord` — `backend/pawnup/ports.py:61`; `GameRow` — `backend/pawnup/adapters/db/models.py:44` |
-| **Player** | One side's participant in one Game, as recorded in that Game (name, Rating, Color). | user (for the game side), opponent (as a type name) | `Player` — `src/types/game.ts:18`; `Players` — `src/types/live.ts:25`; `PlayerBar` — `src/sections/game/PlayerBar.tsx:19` |
+| **Player** | One side's participant in one Game, as recorded in that Game (name, Rating, Color). | user (for the game side), opponent (as a type name) | `Player` — `src/types/game.ts:18`; `Players` — `src/types/live.ts:25`; `PlayerBar` — `src/sections/game/PlayerBar.tsx:18` |
 | **Color** | The side a Player controls: White or Black. | side, team | `Color` — `src/types/enums.ts:26`; `Color` — `backend/pawnup/domain/live_game.py:10` |
 | **Move** | One legal action by one Color, written in SAN (`Nf3`) for people and UCI (`g1f3`) for engines. | ply (outside engine maths), turn, action | `MoveRecord` — `backend/pawnup/ports.py:40`; `MoveRow` — `backend/pawnup/adapters/db/models.py:99`; `LiveGame.apply_move` — `backend/pawnup/domain/live_game.py:65` |
 | **Position** | The arrangement of the board at one moment, identified by its FEN. | board state, snapshot, frame | `LiveGame.fen` — `backend/pawnup/domain/live_game.py:54`; `displayFen` — `src/lib/live/reducer.ts:223` |
@@ -25,7 +25,7 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 
 | Term | Definition | Aliases to avoid | Named in code at |
 |---|---|---|---|
-| **Live Game** | A Game being played on the server, which alone accepts or rejects each Move. | active game, ongoing match, room | `LiveGame` — `backend/pawnup/domain/live_game.py:45`; `LiveSession` — `backend/pawnup/services/game_service.py:139`; `reduceLiveGame` — `src/lib/live/reducer.ts:123`; `GameView` — `src/sections/game/GameView.tsx:28`; `src/pages/game.tsx` |
+| **Live Game** | A Game being played on the server, which alone accepts or rejects each Move. | active game, ongoing match, room | `LiveGame` — `backend/pawnup/domain/live_game.py:45`; `LiveSession` — `backend/pawnup/services/game_service.py:139`; `reduceLiveGame` — `src/lib/live/reducer.ts:123`; `GameView` — `src/sections/game/GameView.tsx:28`; `src/app/game/page.tsx` |
 | **Participant** | Whoever is signed in to play: a User or a Guest. | client, connection, account | `Participant` — `backend/pawnup/domain/rating_eligibility.py:7`; `ParticipantRef` — `backend/pawnup/ports.py:49`; `ParticipantInfo` — `backend/pawnup/adapters/ws/messages.py:24` |
 | **Pending Move** | The Player's own Move shown on their board before the server has accepted it. | optimistic move, local move, guess | `LiveGameState.pending` — `src/lib/live/reducer.ts:40`; `playMove` — `src/hooks/useLiveGame.ts:55` |
 | **Reconnection** | A Player returning to their own Live Game after losing the connection, within the Abandonment Timeout. | resume, rejoin | `GameService.player_connected` — `backend/pawnup/services/game_service.py:388`; `JoinGame` — `backend/pawnup/adapters/ws/messages.py:68`; `reconnectDelayMs` — `src/lib/live/connection.ts:57` |
@@ -54,10 +54,10 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 | **Rating Window** | The largest Rating gap Matchmaking allows between two Seeks. | rating range, tolerance, bracket | `RatingWindow` — `backend/pawnup/domain/matchmaking.py:28`; `FixedRatingWindow` — `backend/pawnup/domain/matchmaking.py:33` |
 | **Widening Rating Window** | A Rating Window that starts at 100, grows 10 per second a Seek has waited, and stops at 1000. | expanding range, relaxing search | `WideningRatingWindow` — `backend/pawnup/domain/matchmaking.py:41` |
 | **Time Control List** | The fixed list of Time Controls a Seek may ask for. | presets, game modes | `LOBBY_TIME_CONTROLS` — `backend/pawnup/domain/time_control.py:23`; `LOBBY_TIME_CONTROLS` — `src/lib/timeControls.ts:10` |
-| **Challenge** | An invitation from one Participant, for one Time Control, Rated or Casual, that anyone holding its link may accept to start a Live Game without Matchmaking. | invite (outside UI copy), invitation, duel, match request | `Challenge` — `backend/pawnup/domain/challenge.py:17`; `can_accept` — `backend/pawnup/domain/challenge.py:26`; `ChallengeService` — `backend/pawnup/services/challenge_service.py:63`; `CreateChallenge` — `backend/pawnup/adapters/ws/messages.py:90`; `get_challenge` — `backend/pawnup/adapters/api/challenges.py:21`; `challengeLink` — `src/lib/challenge.ts:7`; `PlayAFriend` — `src/sections/lobby/playAFriend.tsx:50`; `src/pages/challenge.tsx` |
-| **Lobby** | The page where a Participant chooses Rated or Casual and a Time Control to create a Seek. | queue page, matchmaking (for the page) | `src/pages/lobby.tsx`; `TimeControlGrid` — `src/sections/lobby/timeControlGrid.tsx:18` |
-| **Leaderboard** | The top 50 Users by Rating in one Rating Category. | rankings, top list, hall of fame | `get_leaderboard` — `backend/pawnup/adapters/api/leaderboard.py:29`; `SqlRatingRepository.leaderboard` — `backend/pawnup/adapters/db/repositories.py:242`; `src/pages/leaderboard.tsx` |
-| **Profile** | The public page of one User: their Ratings, record and Recent games. | user page, account page | `get_profile` — `backend/pawnup/adapters/api/users.py:52`; `SqlProfileRepository` — `backend/pawnup/adapters/db/profile.py:15`; `src/pages/profile.tsx` |
+| **Challenge** | An invitation from one Participant, for one Time Control, Rated or Casual, that anyone holding its link may accept to start a Live Game without Matchmaking. | invite (outside UI copy), invitation, duel, match request | `Challenge` — `backend/pawnup/domain/challenge.py:17`; `can_accept` — `backend/pawnup/domain/challenge.py:26`; `ChallengeService` — `backend/pawnup/services/challenge_service.py:63`; `CreateChallenge` — `backend/pawnup/adapters/ws/messages.py:90`; `get_challenge` — `backend/pawnup/adapters/api/challenges.py:21`; `challengeLink` — `src/lib/challenge.ts:7`; `PlayAFriend` — `src/sections/lobby/playAFriend.tsx:40`; `src/app/challenge/page.tsx` |
+| **Lobby** | The page where a Participant chooses Rated or Casual and a Time Control to create a Seek. | queue page, matchmaking (for the page) | `src/app/lobby/page.tsx`; `TimeControlGrid` — `src/sections/lobby/timeControlGrid.tsx:17` |
+| **Leaderboard** | The top 50 Users by Rating in one Rating Category. | rankings, top list, hall of fame | `get_leaderboard` — `backend/pawnup/adapters/api/leaderboard.py:29`; `SqlRatingRepository.leaderboard` — `backend/pawnup/adapters/db/repositories.py:242`; `src/app/leaderboard/page.tsx` |
+| **Profile** | The public page of one User: their Ratings, record and Recent games. | user page, account page | `get_profile` — `backend/pawnup/adapters/api/users.py:52`; `SqlProfileRepository` — `backend/pawnup/adapters/db/profile.py:15`; `src/app/profile/page.tsx` |
 | **Recent games** | The 20 Games a User most recently finished, as listed on their Profile. | history, match history, game log | `ProfileGame` — `backend/pawnup/ports.py:135`; `RECENT_GAMES` — `backend/pawnup/adapters/api/users.py:13` |
 
 ## Analyzing
@@ -65,9 +65,9 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 | Term | Definition | Aliases to avoid | Named in code at |
 |---|---|---|---|
 | **Engine** | The chess program (Stockfish, in the browser) that analyzes Games and plays as the Computer Opponent. | AI, bot, computer (in code) | `UciEngine` — `src/lib/engine/uciEngine.ts:21`; `EngineName` — `src/types/enums.ts:7` |
-| **Computer Opponent** | The Engine playing one Color against a person, at a chosen Engine Elo. | bot, AI, CPU | `src/pages/computer.tsx`; `src/sections/play/` |
+| **Computer Opponent** | The Engine playing one Color against a person, at a chosen Engine Elo. | bot, AI, CPU | `src/app/computer/page.tsx`; `src/sections/play/` |
 | **Engine Elo** | The strength the Engine is limited to when it is the Computer Opponent. | level, difficulty, rating | `engineEloAtom` — `src/sections/play/states.ts:11` |
-| **Analysis** | Running the Engine over every Position of a Game, and the page that shows it. | review, scan, check | `src/pages/analysis.tsx`; `AnalyzeButton` — `src/sections/analysis/panelHeader/analyzeButton.tsx:23` |
+| **Analysis** | Running the Engine over every Position of a Game, and the page that shows it. | review, scan, check | `src/app/analysis/page.tsx`; `AnalyzeButton` — `src/sections/analysis/panelHeader/analyzeButton.tsx:21` |
 | **Evaluation** | The Engine's number for a Position: centipawns or mate-in-N, from White's side. | score, eval bar value | `LineEval.cp` — `src/types/eval.ts:13`; `LineEval.mate` — `src/types/eval.ts:14` |
 | **Line** | One sequence of best Moves the Engine found from a Position. | variation, PV (in UI), continuation | `LineEval` — `src/types/eval.ts:11` |
 | **Best Move** | The first Move of the top Line. | top move, engine move, suggestion | `PositionEval.bestMove` — `src/types/eval.ts:5` |
@@ -84,9 +84,9 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 | **Estimated Elo** | The strength a Color played like in one Game, estimated from Accuracy; not a Rating. | performance rating, game rating | `computeEstimatedElo` — `src/lib/engine/helpers/estimateElo.ts:4`; `GameEval.estimatedElo` — `src/types/eval.ts:39` |
 | **Evaluation Graph** | The chart of Evaluation over the Moves of a Game. | eval chart, advantage graph | `src/sections/analysis/panelBody/graphTab/` |
 | **Opening** | The named opening a Game followed, e.g. "Sicilian Defense: Najdorf". | ECO name, book line | `PositionEval.opening` — `src/types/eval.ts:7`; `src/data/openings.ts` |
-| **Analysis Board** | The board on the Analysis page where a person explores Moves freely. | sandbox, explorer, editor | `boardAtom` — `src/sections/analysis/states.ts:11`; `ControlledBoard` — `src/components/board/controlledBoard.tsx:49` |
+| **Analysis Board** | The board on the Analysis page where a person explores Moves freely. | sandbox, explorer, editor | `boardAtom` — `src/sections/analysis/states.ts:11`; `ControlledBoard` — `src/components/board/controlledBoard.tsx:48` |
 | **Game Origin** | Where an imported Game came from: PGN, Chess.com or Lichess. | source, provider, platform | `GameOrigin` — `src/types/enums.ts:1` |
-| **Game Database** | The collection of Games a person has saved in their browser. | library, archive, history | `useGameDatabase` — `src/hooks/useGameDatabase.ts:20`; `src/pages/database.tsx` |
+| **Game Database** | The collection of Games a person has saved in their browser. | library, archive, history | `useGameDatabase` — `src/hooks/useGameDatabase.ts:20`; `src/app/database/page.tsx` |
 
 ## Relationships
 
@@ -150,6 +150,7 @@ Each entry names the word(s), the conflict, and which one wins.
 22. **"Snapshot" vs "Position".** `GameSnapshot` is a Live Game's whole state at one moment (Position, Moves, Clocks, Players); a Position is only the board. **Winner: Position = the board at one moment.** `GameSnapshot` keeps its class name (see Code drift) and is never called a Position.
 23. **"History" vs "Game Database" vs "Recent games".** **Winner: Recent games = the 20 latest finished Games on a Profile; Game Database = the Games a person saved in their browser.** Never "history" for either.
 24. **"Invite" vs "Challenge".** The UI says "Play a friend", "Create invite link" and "invites you"; code, docs and the WebSocket contract say Challenge (`create_challenge`, `ChallengeService`). **Winner: Challenge in code and docs; "invite" only in UI copy,** as with Computer Opponent (ambiguity 13).
+25. **"Play" means three things in the interface:** the nav item "Play" opens the Lobby (`/lobby`); `/play` is an old URL that only forwards to the Computer page (`/computer`); and the `src/sections/play/` folder holds the Computer Opponent code. **Winner: Lobby = where a Participant starts a Seek or Challenge; Computer Opponent = playing the Engine.** "Play" stays only as the nav label and the folder name.
 
 ## Code drift
 
@@ -160,7 +161,7 @@ Reported, not renamed: places where code or UI copy still uses another word, and
 | Game | `Match` | `Match` — `backend/pawnup/services/matchmaking_service.py:33` | The two Seats and the Live Game that `start_match` returns, for Matchmaking and for an accepted Challenge alike; renaming a class at the feature freeze is riskier than the benefit (ambiguity 14). |
 | Live Game state | `GameSnapshot` | `GameSnapshot` — `backend/pawnup/services/game_service.py:106` | A read-only copy of a Live Game's state; kept at the freeze (ambiguity 22). |
 | Live Game | `room` | `Hub._rooms` — `backend/pawnup/adapters/ws/hub.py:70` | The set of sockets watching one Live Game; a socket concept, not a domain one, so kept. |
-| User | "player" in UI copy | `src/pages/leaderboard.tsx:178` | "the player has few games" reads better to people than "the user"; there is no "Player" column header. |
+| User | "player" in UI copy | `src/app/leaderboard/page.tsx:153` | "the player has few games" reads better to people than "the user"; there is no "Player" column header. |
 | Result | game score | `update` — `backend/pawnup/domain/glicko2.py:75` | Glicko-2's own maths term for a Result from one side (1, 0.5, 0); kept so the code matches Glickman's paper. |
 | Player (in a Live Game) | `Seat` | `Seat` — `backend/pawnup/services/game_service.py:46` | A Participant at one Color, with the name to show; `start_match` seats two of them, for Matchmaking and for an accepted Challenge alike; kept at the freeze. |
 | Game | `gameAtom` | `gameAtom` — `src/sections/analysis/states.ts:10` | Holds a chess.js instance; inherited from Chesskit (ambiguity 1). |
@@ -168,7 +169,7 @@ Reported, not renamed: places where code or UI copy still uses another word, and
 | Book Move | `MoveClassification.Opening` | `MoveClassification.Opening` — `src/types/enums.ts:21` | Stored in saved evals; renaming would break them (ambiguity 5). |
 | Color | `boardOrientationAtom` (a boolean) | `boardOrientationAtom` — `src/sections/analysis/states.ts:14` | Inherited from Chesskit (ambiguity 10). |
 | Computer Opponent | `play` | `src/sections/play/` | The folder kept its Chesskit name when the page moved to `/computer`. |
-| Challenge | "invite link", "invites you" in UI copy | `PlayAFriend` — `src/sections/lobby/playAFriend.tsx:50` | Friendlier for people than "Challenge"; code and docs keep Challenge (ambiguity 24). |
+| Challenge | "invite link", "invites you" in UI copy | `PlayAFriend` — `src/sections/lobby/playAFriend.tsx:40` | Friendlier for people than "Challenge"; code and docs keep Challenge (ambiguity 24). |
 | Time Control | `5m`, `10m+5` | `getGameTimeControl` — `src/lib/chessCom.ts:92` | Chess.com's own format for imported games. |
 
 ## Not built (stretch)

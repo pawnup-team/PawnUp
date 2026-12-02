@@ -34,13 +34,17 @@ npm ci; npm run dev
 
 Open http://localhost:3000. The database is published on port 5433 so it does not clash with a Postgres already on 5432. To change the local passwords, edit `backend/.env` and set the same `POSTGRES_PASSWORD` in your environment for `docker compose`.
 
+### Search and sharing (SEO)
+
+Each page's title, description and canonical link come from its route's `layout.tsx` (`pageMetadata` in `src/lib/seo.ts`); sign-in, password, Live Game, Challenge, Profile and Game Database pages are `noindex`. The landing, Lobby, Computer, Analysis and Leaderboard pages have a share image in the site's colours (`opengraph-image.tsx`, drawn by `src/lib/ogImage.tsx`). `public/robots.txt` and `public/manifest.webmanifest` are static; after `npm run build`, `scripts/seo.mjs` writes `out/sitemap.xml` and adds its line to `robots.txt`. Set `NEXT_PUBLIC_SITE_URL` (the public address, no trailing slash) at build time, or canonical links, share images and the sitemap point at localhost or are skipped.
+
 ## Tests
 
 ```powershell
 # backend (needs the database container for the repository and auth tests)
 cd backend; .venv\Scripts\ruff check .; .venv\Scripts\pytest
 # frontend
-npm run lint; npm test; npm run build
+npm run lint; npm test; npm run build   # build also writes the sitemap
 ```
 
 CI runs the same checks on every push (`.github/workflows/ci.yml`).
@@ -51,10 +55,11 @@ Password reset for a User who forgot theirs and contacted us (email reset is not
 
 ## Project structure
 
-- `src/` – the Next.js 16 frontend (Pages Router, static export):
+- `src/` – the Next.js 16 frontend (App Router, static export; styled with Tailwind CSS 4 and daisyUI 5, light and dark themes in `src/app/globals.css`; the shell is `src/sections/layout/`):
   - `/lobby` – create a Seek (Matchmaking) or a Challenge link to play a friend (`/challenge?id=`); `/game?id=` – a Live Game over the WebSocket (`src/lib/live/`: the WebSocket client, the game-state reducer, the Clock display);
   - `/leaderboard` and `/profile?u=` – Ratings per Rating Category, record and Recent games;
-  - `/analysis`, `/computer`, `/database` – Engine Analysis, play against Stockfish, and the browser's Game Database (inherited from Chesskit).
+  - `/analysis`, `/computer`, `/database` – Engine Analysis, play against Stockfish, and the browser's Game Database (inherited from Chesskit); `/play` only forwards to `/computer`;
+  - `/` – the landing page for logged-out visitors (a board replaying Morphy's Opera Game); anyone with a session goes straight to `/lobby`.
 - `backend/pawnup/domain/` – the rules, pure: Moves and Terminations, the Clock, Matchmaking and the Rating Window, Challenges, Rating Eligibility and Glicko-2. It imports only the standard library and python-chess, and owns its own ports (the `TimeSource` the Clock reads lives in `domain/clock.py`); `backend/tests/domain/test_domain_is_pure.py` enforces it.
 - `backend/pawnup/services/` – the use cases: `GameService` (Live Games, Clocks, Abandonment, rebuild after a restart), Matchmaking, `ChallengeService` and `RatingService` (applies Glicko-2 once per Rated Game). Live Games, Seeks and Challenges are kept in memory, so the backend runs as ONE server instance.
 - `backend/pawnup/adapters/` – the edges: the WebSocket hub and message contract (`ws`), REST (`api`: auth, games, leaderboard, users, challenges), auth tokens (`auth`), Postgres repositories (`db`). `ports.py` holds the repository interfaces they implement; `runtime.py` wires everything together.
