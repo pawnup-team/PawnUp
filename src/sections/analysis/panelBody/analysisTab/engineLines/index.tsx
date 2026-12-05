@@ -24,7 +24,7 @@ export default function EngineLines({ fill }: { fill?: boolean }) {
 
   return (
     <div
-      className={`flex items-center justify-center ${fill ? "w-full" : "lg:grow"}`}
+      className={`flex w-full min-w-0 items-center justify-center ${fill ? "" : "lg:grow"}`}
     >
       <ul className="m-0 w-[95%] list-none p-0">
         {engineLines.map((line) => (

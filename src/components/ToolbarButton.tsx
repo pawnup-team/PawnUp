@@ -15,7 +15,9 @@ export const ToolbarButton = ({
   disabled = false,
   iconHeight = 24,
 }: Props) => (
-  <span className="tooltip" data-tip={tooltip}>
+  // A hidden tooltip is still laid out, centred under its button, and the edge one pushed phones
+  // sideways. Phones have no hover (aria-label names the button), so tooltips start at `sm`.
+  <span className="sm:tooltip" data-tip={tooltip}>
     <button
       type="button"
       onClick={onClick}

@@ -45,7 +45,7 @@ export default function LineEvaluation({ line }: Props) {
         )}
       </span>
 
-      <span className="truncate text-[0.9rem]">
+      <span className="w-0 min-w-0 flex-1 truncate text-[0.9rem]">
         {showSkeleton ? (
           <span className="skeleton inline-block h-4 w-80 max-w-full align-middle" />
         ) : (
