@@ -129,7 +129,7 @@ export default function GameView({
   );
 
   return (
-    <div className="pu-enter mx-auto grid max-w-[1280px] items-start justify-center gap-x-8 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
+    <div className="pu-enter mx-auto grid max-w-[1280px] grid-cols-1 items-start justify-center gap-x-8 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
       <div>
         {hasBanner && <div className="mb-3">{banners}</div>}
         {bar(opponent)}
