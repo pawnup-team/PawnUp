@@ -74,7 +74,7 @@ export default function NewGameDialog({ open, onClose, setGame }: Props) {
     <Modal
       open={open}
       onClose={handleClose}
-      title={setGame ? "Load a game" : "Add a game to your database"}
+      title={setGame ? "Load a game" : "Add a game to your saved games"}
       wide
       actions={
         <>

@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Your saved chess games",
+  title: "Saved games",
   description: "Games you saved in this browser, ready to open in analysis.",
   path: "/database",
   noindex: true,

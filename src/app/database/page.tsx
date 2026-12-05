@@ -127,7 +127,7 @@ export default function GameDatabase() {
   return (
     <div className="pu-enter mx-auto max-w-6xl">
       <PageHeader
-        title="Game Database"
+        title="Saved games"
         subtitle={`You have ${games.length} game${games.length !== 1 ? "s" : ""} saved in this browser.`}
       >
         <LoadGameButton />

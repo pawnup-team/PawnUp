@@ -28,12 +28,7 @@ const bodies = {
       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
     </>
   ),
-  database: (
-    <>
-      <ellipse cx="12" cy="6" rx="8" ry="3" />
-      <path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
-    </>
-  ),
+  saved: <path d="M6 4h12v17l-6-4-6 4z" />,
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />

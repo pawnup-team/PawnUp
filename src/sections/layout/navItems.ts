@@ -11,7 +11,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Play", href: "/lobby", icon: "play" },
   { label: "Computer", href: "/computer", icon: "computer" },
   { label: "Analysis", href: "/analysis", icon: "analysis" },
-  { label: "Database", href: "/database", icon: "database" },
+  { label: "Saved games", href: "/database", icon: "saved" },
   { label: "Leaderboard", href: "/leaderboard", icon: "leaderboard" },
 ];
 
