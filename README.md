@@ -4,6 +4,24 @@ A web chess app: play other people with server-enforced moves and clocks, or pla
 
 **Live URL:** https://pawn-up.vercel.app
 
+## Outside use
+
+As of 5 Dec 2026:
+
+- Registered users: 12 (10 outside the team)
+- Outside users who played at least one game: 3
+- Games: 11 (3 rated; 4 between two registered Users)
+- Feedback form responses: 6, average overall rating 4.0 out of 5
+  (Google Form; the response log is available to the examiner on request)
+
+The user and game counts come from `backend/scripts/usage_report.py`,
+run read-only against the production database with the team's usernames
+given at run time; it prints counts and dates, no personal data.
+
+Limitation: Guests have no account, so a Guest's games are counted as
+games but the person behind them cannot be counted or told apart from
+the team.
+
 ## Run it locally
 
 Needs Git and Docker Desktop (running). Three commands:
