@@ -86,7 +86,7 @@ The words PawnUp is about. Use them in code, UI copy, issues, docs and conversat
 | **Opening** | The named opening a Game followed, e.g. "Sicilian Defense: Najdorf". | ECO name, book line | `PositionEval.opening` — `src/types/eval.ts:7`; `src/data/openings.ts` |
 | **Analysis Board** | The board on the Analysis page where a person explores Moves freely. | sandbox, explorer, editor | `boardAtom` — `src/sections/analysis/states.ts:11`; `ControlledBoard` — `src/components/board/controlledBoard.tsx:48` |
 | **Game Origin** | Where an imported Game came from: PGN, Chess.com or Lichess. | source, provider, platform | `GameOrigin` — `src/types/enums.ts:1` |
-| **Game Database** | The collection of Games a person has saved in their browser. | library, archive, history | `useGameDatabase` — `src/hooks/useGameDatabase.ts:20`; `src/app/database/page.tsx` |
+| **Saved Games** | The collection of Games a person has saved in their browser. | database, history, library, archive | `useGameDatabase` — `src/hooks/useGameDatabase.ts:20`; `src/app/database/page.tsx` |
 
 ## Relationships
 
@@ -148,7 +148,7 @@ Each entry names the word(s), the conflict, and which one wins.
 20. **"Time Control" is written two ways:** `5+3` everywhere, and `300+3` in the PGN `TimeControl` header. **Winner: `5+3` everywhere except PGN output,** converted in one place, `game_to_pgn` in `backend/pawnup/domain/pgn.py`.
 21. **"Category"** means a **Rating Category** in code (`RatingCategory`, `category` parameters) and was also listed for the puzzle **Theme**. **Winner: Rating Category.** "Category" is never used for a Theme.
 22. **"Snapshot" vs "Position".** `GameSnapshot` is a Live Game's whole state at one moment (Position, Moves, Clocks, Players); a Position is only the board. **Winner: Position = the board at one moment.** `GameSnapshot` keeps its class name (see Code drift) and is never called a Position.
-23. **"History" vs "Game Database" vs "Recent games".** **Winner: Recent games = the 20 latest finished Games on a Profile; Game Database = the Games a person saved in their browser.** Never "history" for either.
+23. **"History" vs "Database" vs "Saved Games" vs "Recent games".** **Winner: Recent games = the 20 latest finished Games on a Profile; Saved Games = the Games a person saved in their browser** (UI copy: "Saved games"). Never "history" for either, and never "database" for the person's collection: a database is the server's Postgres.
 24. **"Invite" vs "Challenge".** The UI says "Play a friend", "Create invite link" and "invites you"; code, docs and the WebSocket contract say Challenge (`create_challenge`, `ChallengeService`). **Winner: Challenge in code and docs; "invite" only in UI copy,** as with Computer Opponent (ambiguity 13).
 25. **"Play" means three things in the interface:** the nav item "Play" opens the Lobby (`/lobby`); `/play` is an old URL that only forwards to the Computer page (`/computer`); and the `src/sections/play/` folder holds the Computer Opponent code. **Winner: Lobby = where a Participant starts a Seek or Challenge; Computer Opponent = playing the Engine.** "Play" stays only as the nav label and the folder name.
 
@@ -169,6 +169,7 @@ Reported, not renamed: places where code or UI copy still uses another word, and
 | Book Move | `MoveClassification.Opening` | `MoveClassification.Opening` — `src/types/enums.ts:21` | Stored in saved evals; renaming would break them (ambiguity 5). |
 | Color | `boardOrientationAtom` (a boolean) | `boardOrientationAtom` — `src/sections/analysis/states.ts:14` | Inherited from Chesskit (ambiguity 10). |
 | Computer Opponent | `play` | `src/sections/play/` | The folder kept its Chesskit name when the page moved to `/computer`. |
+| Saved Games | route `/database`, `useGameDatabase` | `useGameDatabase` — `src/hooks/useGameDatabase.ts:20`; `src/app/database/page.tsx` | Chesskit's names: the route is kept so links and bookmarks keep working, and renaming the hook would be churn at the freeze. The page and every label say "Saved games". |
 | Challenge | "invite link", "invites you" in UI copy | `PlayAFriend` — `src/sections/lobby/playAFriend.tsx:40` | Friendlier for people than "Challenge"; code and docs keep Challenge (ambiguity 24). |
 | Time Control | `5m`, `10m+5` | `getGameTimeControl` — `src/lib/chessCom.ts:92` | Chess.com's own format for imported games. |
 
