@@ -37,7 +37,9 @@ export default function AccountMenu() {
         <span className="flex size-7 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-content">
           {name[0].toUpperCase()}
         </span>
-        <span className="hidden text-sm font-semibold sm:inline">{name}</span>
+        <span className="hidden max-w-32 truncate text-sm font-semibold lg:inline">
+          {name}
+        </span>
       </button>
       {open && (
         <>

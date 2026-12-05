@@ -55,7 +55,7 @@ export default function Layout({ children }: PropsWithChildren) {
         </main>
         <Footer />
         <div
-          className="sm:hidden"
+          className="md:hidden"
           style={{
             height: `calc(${BOTTOM_NAV_HEIGHT}px + env(safe-area-inset-bottom))`,
           }}

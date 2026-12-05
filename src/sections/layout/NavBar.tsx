@@ -12,8 +12,9 @@ interface Props {
 }
 
 /**
- * Top bar. Desktop: logo, the five destinations, theme, account.
- * Phones: logo, theme, account only; the destinations live in the bottom tab bar (BottomNav).
+ * Top bar. From `md`: logo, the five destinations, theme, account. Below it the destinations do
+ * not fit beside the rest, so they live in the bottom tab bar (BottomNav). The theme's label and
+ * the account name show only from `lg`, where there is room for them.
  */
 export default function NavBar({ darkMode, switchDarkMode }: Props) {
   const { pathname } = useNav();
@@ -35,7 +36,7 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
 
         <nav
           aria-label="Primary"
-          className="ml-2 hidden items-center gap-1 sm:flex"
+          className="ml-2 hidden items-center gap-1 md:flex"
         >
           {NAV_ITEMS.map(({ label, href }, index) => (
             <NextLink
@@ -64,7 +65,7 @@ export default function NavBar({ darkMode, switchDarkMode }: Props) {
           }
         >
           <AppIcon name={darkMode ? "sun" : "moon"} className="size-4" />
-          <span className="hidden sm:inline">
+          <span className="hidden lg:inline">
             {darkMode ? "Light" : "Dark"}
           </span>
         </button>

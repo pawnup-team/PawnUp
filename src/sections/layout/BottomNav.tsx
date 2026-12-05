@@ -8,14 +8,14 @@ export const BOTTOM_NAV_HEIGHT = 64;
 
 /**
  * Phone navigation: five destinations in a tab bar at the bottom of the screen, where the
- * thumb rests. Hidden from the `sm` breakpoint up (the top bar carries the links there).
+ * thumb rests. Hidden from the `md` breakpoint up (the top bar carries the links there).
  */
 export default function BottomNav() {
   const { pathname } = useNav();
   const active = activeIndex(pathname);
 
   return (
-    <nav aria-label="Primary" className="dock sm:hidden">
+    <nav aria-label="Primary" className="dock md:hidden">
       {NAV_ITEMS.map(({ label, href, icon }, index) => (
         <NextLink
           key={href}
